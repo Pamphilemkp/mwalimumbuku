@@ -11,7 +11,7 @@ import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
 import { Label } from '@/src/components/ui/label';
 import { Textarea } from '@/src/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/src/components/ui/select';
+
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/src/components/ui/dialog';
 import { NotebookPen, FileText, CheckCircle2, Clock, User as UserIcon, Filter } from 'lucide-react';
 import { format } from 'date-fns';
@@ -22,30 +22,41 @@ import PaginationControls from '@/src/components/PaginationControls';
 import { cn } from '@/src/lib/utils';
 import { HomeworkFileButton } from '@/src/components/HomeworkFileButton';
 
+async function loadSubmissions() {
+  // Admins can see all; teachers see their courses' submissions via RLS
+  const { data, error } = await supabase
+    .from('homework_submissions')
+    .select('*, assignments(title, due_date, course_id, allow_resubmit, courses(title, subject, teacher_id))')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  // homework_submissions.user_id has no foreign key to profiles, so names are read separately.
+  const ids = Array.from(new Set((data ?? []).map((row) => row.user_id)));
+  const { data: people, error: peopleError } = ids.length
+    ? await supabase.from('profiles').select('user_id, full_name, student_code').in('user_id', ids)
+    : { data: [], error: null };
+  if (peopleError) throw peopleError;
+  const byId = new Map((people ?? []).map((p) => [p.user_id, p]));
+  return (data ?? []).map((row) => ({ ...row, profiles: byId.get(row.user_id) ?? null }));
+}
+
+type Submission = Awaited<ReturnType<typeof loadSubmissions>>[number];
+
 export default function TeacherSubmissionsPage() {
   const { user, role } = useAuth();
   const qc = useQueryClient();
   const [filter, setFilter] = useState<'all' | 'pending' | 'graded'>('all');
-  const [selected, setSelected] = useState<any | null>(null);
+  const [selected, setSelected] = useState<Submission | null>(null);
   const [grade, setGrade] = useState('');
   const [comment, setComment] = useState('');
   const [saving, setSaving] = useState(false);
 
   const { data: submissions, isLoading } = useQuery({
     queryKey: ['teacher-submissions', user?.id, role],
-    queryFn: async () => {
-      // Admins can see all; teachers see their courses' submissions via RLS
-      const { data, error } = await supabase
-        .from('homework_submissions')
-        .select('*, assignments(title, due_date, course_id, allow_resubmit, courses(title, subject, teacher_id)), profiles:user_id(full_name, student_code)')
-        .order('created_at', { ascending: false });
-      if (error) throw error;
-      return data;
-    },
+    queryFn: loadSubmissions,
     enabled: !!user,
   });
 
-  const filtered = (submissions ?? []).filter((s: any) => {
+  const filtered = (submissions ?? []).filter((s) => {
     if (filter === 'pending') return s.status !== 'graded';
     if (filter === 'graded') return s.status === 'graded';
     return true;
@@ -53,7 +64,7 @@ export default function TeacherSubmissionsPage() {
 
   const pagination = usePagination(filtered, 5);
 
-  const openGrade = (s: any) => {
+  const openGrade = (s: Submission) => {
     setSelected(s);
     setGrade(s.grade !== null && s.grade !== undefined ? String(s.grade) : '');
     setComment(s.teacher_comment ?? '');
@@ -61,6 +72,7 @@ export default function TeacherSubmissionsPage() {
 
   const saveGrade = useMutation({
     mutationFn: async () => {
+      if (!selected) throw new Error('Aucune soumission sélectionnée.');
       const g = grade === '' ? null : Number(grade);
       if (g !== null && (isNaN(g) || g < 0 || g > 100)) {
         throw new Error('La note doit être un nombre entre 0 et 100.');
@@ -76,7 +88,7 @@ export default function TeacherSubmissionsPage() {
       qc.invalidateQueries({ queryKey: ['teacher-submissions'] });
       setSelected(null);
     },
-    onError: (e: any) => toast.error(e?.message || 'Échec de l\'enregistrement.'),
+    onError: (e) => toast.error(e?.message || 'Échec de l\'enregistrement.'),
     onSettled: () => setSaving(false),
   });
 
@@ -92,13 +104,13 @@ export default function TeacherSubmissionsPage() {
       toast.success('Devoir renvoyé. L\'élève peut soumettre une nouvelle version.');
       qc.invalidateQueries({ queryKey: ['teacher-submissions'] });
     },
-    onError: (e: any) => toast.error(e?.message || 'Le renvoi a échoué.'),
+    onError: (e) => toast.error(e?.message || 'Le renvoi a échoué.'),
   });
 
   const counts = {
     all: submissions?.length ?? 0,
-    pending: submissions?.filter((s: any) => s.status !== 'graded').length ?? 0,
-    graded: submissions?.filter((s: any) => s.status === 'graded').length ?? 0,
+    pending: submissions?.filter((s) => s.status !== 'graded').length ?? 0,
+    graded: submissions?.filter((s) => s.status === 'graded').length ?? 0,
   };
 
   return (
@@ -144,7 +156,7 @@ export default function TeacherSubmissionsPage() {
           {!isLoading && filtered.length === 0 && (
             <p className="text-sm text-muted-foreground">Aucune soumission dans cette catégorie.</p>
           )}
-          {pagination.paginatedItems.map((s: any) => (
+          {pagination.paginatedItems.map((s) => (
             <div key={s.id} className="rounded-xl border border-border bg-card p-4 hover:shadow-sm transition-shadow">
               <div className="flex items-start justify-between gap-3 flex-wrap">
                 <div className="min-w-0 flex-1">

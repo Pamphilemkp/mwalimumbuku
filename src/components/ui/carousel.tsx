@@ -95,7 +95,8 @@ const Carousel = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivEl
         return;
       }
 
-      onSelect(api);
+      // Read the initial scroll state after this effect has finished instead of inside it.
+      queueMicrotask(() => onSelect(api));
       api.on("reInit", onSelect);
       api.on("select", onSelect);
 

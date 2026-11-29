@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { supabase } from '@/src/integrations/supabase/client';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/src/hooks/useAuth';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import { Button } from '@/src/components/ui/button';
@@ -12,33 +12,23 @@ import { Switch } from '@/src/components/ui/switch';
 import { toast } from '@/src/components/ui/sonner';
 import { Settings, Gamepad2, Wrench, Save } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { errorMessage } from '@/src/lib/errors';
+import { usePlatformSettings, DEFAULT_GAME_SETTINGS, DEFAULT_TOOLBOX_SETTINGS, type GameSettings, type ToolboxSettings } from '@/src/hooks/usePlatformSettings';
+import type { Json } from '@/src/integrations/supabase/types';
 
 export default function AdminSettingsPage() {
   const { user } = useAuth();
   const { lang } = useLanguage();
   const qc = useQueryClient();
 
-  const { data: settings, isLoading } = useQuery({
-    queryKey: ['platform-settings'],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('platform_settings').select('*');
-      if (error) throw error;
-      const map: Record<string, any> = {};
-      data?.forEach((s: any) => { map[s.key] = s.value; });
-      return map;
-    },
-  });
-
-  const [gameSettings, setGameSettings] = useState({ easy_time: 120, medium_time: 90, hard_time: 60, points_multiplier: 1 });
-  const [toolboxSettings, setToolboxSettings] = useState({ calculator: true, spellcheck: true, dictation: true, tts: true, recorder: true });
-
-  useEffect(() => {
-    if (settings?.game_settings) setGameSettings(settings.game_settings);
-    if (settings?.toolbox_settings) setToolboxSettings(settings.toolbox_settings);
-  }, [settings]);
+  const { data: settings, isLoading } = usePlatformSettings();
+  const [gameDraft, setGameSettings] = useState<GameSettings | null>(null);
+  const [toolboxDraft, setToolboxSettings] = useState<ToolboxSettings | null>(null);
+  const gameSettings = gameDraft ?? { ...DEFAULT_GAME_SETTINGS, ...((settings?.game_settings ?? {}) as Partial<GameSettings>) };
+  const toolboxSettings = toolboxDraft ?? { ...DEFAULT_TOOLBOX_SETTINGS, ...((settings?.toolbox_settings ?? {}) as Partial<ToolboxSettings>) };
 
   const saveSettings = useMutation({
-    mutationFn: async ({ key, value }: { key: string; value: any }) => {
+    mutationFn: async ({ key, value }: { key: string; value: Json }) => {
       const { error } = await supabase
         .from('platform_settings')
         .update({ value, updated_by: user!.id, updated_at: new Date().toISOString() })
@@ -49,7 +39,7 @@ export default function AdminSettingsPage() {
       toast.success(lang === 'fr' ? 'Paramètres sauvegardés' : 'Settings saved');
       qc.invalidateQueries({ queryKey: ['platform-settings'] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   if (isLoading) return <div className="animate-pulse h-40 bg-muted rounded-2xl" />;
@@ -84,22 +74,22 @@ export default function AdminSettingsPage() {
           <div className="space-y-2">
             <Label>{lang === 'fr' ? 'Temps Facile (sec)' : 'Easy Time (sec)'}</Label>
             <Input type="number" value={gameSettings.easy_time}
-              onChange={(e) => setGameSettings(s => ({ ...s, easy_time: parseInt(e.target.value) || 0 }))} />
+              onChange={(e) => setGameSettings({ ...gameSettings, easy_time: parseInt(e.target.value) || 0 })} />
           </div>
           <div className="space-y-2">
             <Label>{lang === 'fr' ? 'Temps Moyen (sec)' : 'Medium Time (sec)'}</Label>
             <Input type="number" value={gameSettings.medium_time}
-              onChange={(e) => setGameSettings(s => ({ ...s, medium_time: parseInt(e.target.value) || 0 }))} />
+              onChange={(e) => setGameSettings({ ...gameSettings, medium_time: parseInt(e.target.value) || 0 })} />
           </div>
           <div className="space-y-2">
             <Label>{lang === 'fr' ? 'Temps Difficile (sec)' : 'Hard Time (sec)'}</Label>
             <Input type="number" value={gameSettings.hard_time}
-              onChange={(e) => setGameSettings(s => ({ ...s, hard_time: parseInt(e.target.value) || 0 }))} />
+              onChange={(e) => setGameSettings({ ...gameSettings, hard_time: parseInt(e.target.value) || 0 })} />
           </div>
           <div className="space-y-2">
             <Label>{lang === 'fr' ? 'Multiplicateur de points' : 'Points Multiplier'}</Label>
             <Input type="number" step="0.1" value={gameSettings.points_multiplier}
-              onChange={(e) => setGameSettings(s => ({ ...s, points_multiplier: parseFloat(e.target.value) || 1 }))} />
+              onChange={(e) => setGameSettings({ ...gameSettings, points_multiplier: parseFloat(e.target.value) || 1 })} />
           </div>
         </div>
 
@@ -129,7 +119,7 @@ export default function AdminSettingsPage() {
                   : { calculator: 'Calculator', spellcheck: 'Spell Check', dictation: 'Dictation', tts: 'Text-to-Speech', recorder: 'Recorder' }[tool]
               }</Label>
               <Switch checked={toolboxSettings[tool]}
-                onCheckedChange={(v) => setToolboxSettings(s => ({ ...s, [tool]: v }))} />
+                onCheckedChange={(v) => setToolboxSettings({ ...toolboxSettings, [tool]: v })} />
             </div>
           ))}
         </div>

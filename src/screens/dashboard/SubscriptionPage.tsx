@@ -13,6 +13,7 @@ import { cn } from '@/src/lib/utils';
 import { useSearchParams } from '@/src/lib/next-router';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/src/components/ui/tabs';
+import { errorMessage } from '@/src/lib/errors';
 
 export default function SubscriptionPage() {
   const { user } = useAuth();
@@ -69,7 +70,7 @@ export default function SubscriptionPage() {
       return data as { url: string };
     },
     onSuccess: (data) => { if (data.url) window.open(data.url, '_blank'); },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   const manageSubscription = useMutation({
@@ -80,7 +81,7 @@ export default function SubscriptionPage() {
       return data as { url: string };
     },
     onSuccess: (data) => { if (data.url) window.open(data.url, '_blank'); },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   const isPremium = stripeStatus?.subscribed || (subscription?.tier === 'premium' && subscription?.is_active);
@@ -250,7 +251,7 @@ function PaymentHistorySection() {
           <p className="text-sm text-muted-foreground">{lang === 'fr' ? 'Aucun paiement enregistré.' : 'No payments yet.'}</p>
         ) : (
           <ul className="space-y-2">
-            {payments.map((p: any) => (
+            {payments.map((p) => (
               <li key={p.id} className="flex items-center justify-between rounded-lg border border-border/60 p-2.5 text-sm">
                 <div>
                   <p className="font-medium text-foreground">{p.amount} {p.currency}</p>
@@ -271,7 +272,7 @@ function PaymentHistorySection() {
           <p className="text-sm text-muted-foreground">{lang === 'fr' ? 'Aucun renouvellement.' : 'No renewals yet.'}</p>
         ) : (
           <ul className="space-y-2">
-            {renewals.map((r: any) => (
+            {renewals.map((r) => (
               <li key={r.id} className="rounded-lg border border-border/60 p-2.5 text-sm">
                 <p className="font-medium text-foreground capitalize">{r.tier}</p>
                 <p className="text-xs text-muted-foreground">

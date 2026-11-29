@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+
 import { useTeacherCourses, useTogglePublish } from '@/src/hooks/useCourses';
 import { Badge } from '@/src/components/ui/badge';
 import { Button } from '@/src/components/ui/button';
@@ -50,7 +50,7 @@ export default function TeacherCourses() {
                 <Badge variant={course.is_published ? 'default' : 'outline'}>
                   {course.is_published ? 'Published' : 'Draft'}
                 </Badge>
-                {(course as any).is_premium && (
+                {course.is_premium && (
                   <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20">
                     <Crown className="mr-1 h-3 w-3" /> Premium
                   </Badge>

@@ -19,6 +19,6 @@ export function useSubscription() {
   });
 }
 
-export function isPremium(subscription: any) {
+export function isPremium(subscription: { tier?: string | null; is_active?: boolean | null } | null | undefined) {
   return subscription?.tier === 'premium' && subscription?.is_active;
 }

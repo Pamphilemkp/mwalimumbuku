@@ -7,15 +7,16 @@ import { Badge } from '@/src/components/ui/badge';
 import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
 import { Label } from '@/src/components/ui/label';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/src/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/src/components/ui/dialog';
 import { BookOpen, UserPlus, Trash2, Eye, EyeOff, Edit, Search, Crown } from 'lucide-react';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { toast } from '@/src/components/ui/sonner';
 import { Link } from '@/src/lib/next-router';
 import { motion } from 'framer-motion';
-import { cn } from '@/src/lib/utils';
+
 import { usePagination } from '@/src/hooks/usePagination';
 import PaginationControls from '@/src/components/PaginationControls';
+import { errorMessage } from '@/src/lib/errors';
 
 export default function AdminCourses() {
   const qc = useQueryClient();
@@ -66,7 +67,7 @@ export default function AdminCourses() {
       if (error) throw error;
     },
     onSuccess: () => { toast.success('Statut mis à jour.'); qc.invalidateQueries({ queryKey: ['admin-all-courses'] }); },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   const deleteCourse = useMutation({
@@ -85,7 +86,7 @@ export default function AdminCourses() {
       if (error) throw error;
     },
     onSuccess: () => { toast.success('Cours supprimé.'); qc.invalidateQueries({ queryKey: ['admin-all-courses'] }); },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   const assignStudent = useMutation({
@@ -109,7 +110,7 @@ export default function AdminCourses() {
       setAssignDialog(null);
       qc.invalidateQueries({ queryKey: ['admin-course-enrollments'] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   const filtered = courses?.filter(c => {

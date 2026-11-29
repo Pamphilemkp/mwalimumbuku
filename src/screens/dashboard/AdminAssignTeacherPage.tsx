@@ -5,14 +5,14 @@ import { motion } from 'framer-motion';
 import { supabase } from '@/src/integrations/supabase/client';
 import { Card } from '@/src/components/ui/card';
 import { Badge } from '@/src/components/ui/badge';
-import { GraduationCap, BookOpen, Users } from 'lucide-react';
+import { GraduationCap, BookOpen } from 'lucide-react';
 
 export default function AdminAssignTeacherPage() {
   const { data: teachers, isLoading } = useQuery({
     queryKey: ['admin-teachers-overview'],
     queryFn: async () => {
       const { data: roles } = await supabase.from('user_roles').select('user_id').eq('role', 'teacher');
-      const ids = (roles ?? []).map((r: any) => r.user_id);
+      const ids = (roles ?? []).map((r) => r.user_id);
       if (!ids.length) return [];
       const [{ data: profiles }, { data: tprofiles }, { data: courses }] = await Promise.all([
         supabase.from('profiles').select('user_id, full_name, phone, city').in('user_id', ids),
@@ -20,9 +20,9 @@ export default function AdminAssignTeacherPage() {
         supabase.from('courses').select('id, title, subject, level, teacher_id').in('teacher_id', ids),
       ]);
       return ids.map(id => {
-        const p = profiles?.find((x: any) => x.user_id === id);
-        const tp = tprofiles?.find((x: any) => x.user_id === id);
-        const tc = (courses ?? []).filter((c: any) => c.teacher_id === id);
+        const p = profiles?.find((x) => x.user_id === id);
+        const tp = tprofiles?.find((x) => x.user_id === id);
+        const tc = (courses ?? []).filter((c) => c.teacher_id === id);
         return { id, profile: p, teacherProfile: tp, courses: tc };
       });
     },
@@ -36,7 +36,7 @@ export default function AdminAssignTeacherPage() {
         </div>
         <div>
           <h1 className="font-display text-2xl font-bold">Enseignants & affectations</h1>
-          <p className="text-sm text-muted-foreground">Vue d'ensemble des enseignants et de leurs cours.</p>
+          <p className="text-sm text-muted-foreground">Vue d&apos;ensemble des enseignants et de leurs cours.</p>
         </div>
       </div>
 
@@ -44,7 +44,7 @@ export default function AdminAssignTeacherPage() {
       {teachers && teachers.length === 0 && <p className="text-sm text-muted-foreground">Aucun enseignant.</p>}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        {teachers?.map((t: any) => (
+        {teachers?.map((t) => (
           <Card key={t.id} className="p-4 space-y-3">
             <div>
               <h3 className="font-display text-lg font-semibold">{t.profile?.full_name || 'Sans nom'}</h3>
@@ -67,7 +67,7 @@ export default function AdminAssignTeacherPage() {
               </p>
               <ul className="mt-1 space-y-1 text-sm">
                 {t.courses.length === 0 && <li className="text-xs text-muted-foreground">Aucun cours créé.</li>}
-                {t.courses.map((c: any) => (
+                {t.courses.map((c) => (
                   <li key={c.id} className="rounded border border-border px-2 py-1">
                     {c.title} <span className="text-xs text-muted-foreground">— {c.subject} / {c.level}</span>
                   </li>

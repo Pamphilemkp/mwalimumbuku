@@ -34,7 +34,7 @@ export async function SchoolAssignmentNotice() {
     <section className="rounded-xl border border-border bg-card p-5">
       <h2 className="font-display text-lg font-semibold">Aucune école assignée</h2>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        Ce compte n'est inscrit dans aucune école. Le catalogue commun reste disponible. Les classes, les devoirs de classe et les présences apparaîtront lorsqu'une école aura fait l'inscription.
+        Ce compte n&apos;est inscrit dans aucune école. Le catalogue commun reste disponible. Les classes, les devoirs de classe et les présences apparaîtront lorsqu&apos;une école aura fait l&apos;inscription.
       </p>
     </section>
   );

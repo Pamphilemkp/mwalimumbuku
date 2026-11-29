@@ -11,6 +11,8 @@ import SpeechToText from '@/src/components/SpeechToText';
 import TextToSpeech from '@/src/components/TextToSpeech';
 import AudioRecorder from '@/src/components/AudioRecorder';
 import { useToolboxSettings } from '@/src/hooks/usePlatformSettings';
+import { appendText } from '@/lib/toolbox/speech';
+import { toast } from '@/src/components/ui/sonner';
 
 const ALL_TOOL_IDS = ['calculator', 'spellcheck', 'dictation', 'tts', 'recorder'] as const;
 const TOOL_ICONS: Record<string, React.ElementType> = { calculator: Calculator, spellcheck: SpellCheck, dictation: Mic, tts: Volume2, recorder: FileText };
@@ -65,7 +67,7 @@ export default function ToolboxPage() {
           {activeTool === 'dictation' && (
             <div className="space-y-4">
               <div className="flex items-center gap-3">
-                <SpeechToText onResult={(text) => setDictatedText((prev) => prev + ' ' + text)} />
+                <SpeechToText onResult={(text) => setDictatedText((prev) => appendText(prev, text))} />
                 <span className="text-sm text-muted-foreground">{t.toolbox.clickAndSpeak}</span>
               </div>
               <div className="rounded-xl bg-muted p-4 min-h-[120px]">
@@ -73,8 +75,8 @@ export default function ToolboxPage() {
               </div>
               {dictatedText && (
                 <div className="flex gap-2">
-                  <button onClick={() => navigator.clipboard.writeText(dictatedText)} className="text-sm text-primary hover:underline">{t.toolbox.copyText}</button>
-                  <button onClick={() => setDictatedText('')} className="text-sm text-muted-foreground hover:underline">{t.toolbox.clear}</button>
+                  <button onClick={async () => { try { await navigator.clipboard.writeText(dictatedText); toast.success(t.toolbox.copied); } catch { toast.error(t.toolbox.copyFailed); } }} className="min-h-11 px-2 text-sm text-primary hover:underline">{t.toolbox.copyText}</button>
+                  <button onClick={() => setDictatedText('')} className="min-h-11 px-2 text-sm text-muted-foreground hover:underline">{t.toolbox.clear}</button>
                 </div>
               )}
             </div>

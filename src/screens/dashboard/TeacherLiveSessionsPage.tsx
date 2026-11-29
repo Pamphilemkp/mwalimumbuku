@@ -16,6 +16,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/components/ui/card';
 import { Video, Plus, Trash2, ExternalLink, Calendar } from 'lucide-react';
 import { toast } from '@/src/components/ui/sonner';
+import { errorMessage } from '@/src/lib/errors';
+import { isInFuture } from '@/src/lib/time';
 
 export default function TeacherLiveSessionsPage() {
   const { user, role } = useAuth();
@@ -40,10 +42,18 @@ export default function TeacherLiveSessionsPage() {
   const { data: sessions } = useQuery({
     queryKey: ['live-sessions', user?.id, role],
     queryFn: async () => {
-      let q = (supabase as any).from('live_sessions').select('*, courses(title)').order('scheduled_at', { ascending: false });
+      let q = supabase.from('live_sessions').select('*').order('scheduled_at', { ascending: false });
       if (role === 'teacher') q = q.eq('teacher_id', user!.id);
-      const { data } = await q;
-      return data ?? [];
+      const { data, error } = await q;
+      if (error) throw error;
+      // live_sessions.course_id has no foreign key to courses, so titles are read separately.
+      const ids = Array.from(new Set((data ?? []).map((row) => row.course_id)));
+      const { data: titles, error: titleError } = ids.length
+        ? await supabase.from('courses').select('id, title').in('id', ids)
+        : { data: [], error: null };
+      if (titleError) throw titleError;
+      const byId = new Map((titles ?? []).map((c) => [c.id, c]));
+      return (data ?? []).map((row) => ({ ...row, courses: byId.get(row.course_id) ?? null }));
     },
     enabled: !!user,
     refetchOnWindowFocus: true,
@@ -62,12 +72,12 @@ export default function TeacherLiveSessionsPage() {
       setOpen(false); setTitle(''); setDesc(''); setLink(''); setWhen(''); setCourseId('');
       qc.invalidateQueries({ queryKey: ['live-sessions'] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   const del = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await (supabase as any).from('live_sessions').delete().eq('id', id);
+      const { error } = await supabase.from('live_sessions').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['live-sessions'] }),
@@ -118,9 +128,8 @@ export default function TeacherLiveSessionsPage() {
         {(!sessions || sessions.length === 0) && (
           <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">Aucune session programmée.</CardContent></Card>
         )}
-        {sessions?.map((s: any) => {
-          const dt = new Date(s.scheduled_at);
-          const upcoming = dt.getTime() > Date.now();
+        {sessions?.map((s) => {
+          const upcoming = isInFuture(s.scheduled_at);
           return (
             <Card key={s.id}>
               <CardHeader className="pb-3">

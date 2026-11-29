@@ -26,6 +26,8 @@ export default function MathGame({
   const [streak, setStreak] = useState(0);
   const [score, setScore] = useState(0);
   const [banner, setBanner] = useState<Banner | null>(null);
+  const [locked, setLocked] = useState(false);
+  const [finished, setFinished] = useState(false);
   const done = useRef(false);
   const busy = useRef(false);
   const answersRef = useRef<string[]>([]);
@@ -36,6 +38,7 @@ export default function MathGame({
   function finish(finalAnswers: string[]) {
     if (done.current) return;
     done.current = true;
+    setFinished(true);
     onComplete({ game: "math", answers: finalAnswers, atMs: stamps.current.slice(0, finalAnswers.length) });
   }
 
@@ -43,6 +46,7 @@ export default function MathGame({
     if (done.current || busy.current || !problem) return;
     if (mark() === null) return;
     busy.current = true;
+    setLocked(true);
     const expected = mathValue(problem);
     const text = answer.trim();
     const correct = /^-?\d+$/.test(text) && Number(text) === expected;
@@ -77,6 +81,7 @@ export default function MathGame({
         setAnswer("");
         setBanner(null);
         busy.current = false;
+        setLocked(false);
       }
     }, 1100);
   }
@@ -95,7 +100,7 @@ export default function MathGame({
         right={<GameTimer deadlineMs={deadlineMs} onTimeUp={() => finish(answersRef.current)} />}
       />
       <Progress value={(index / round.problems.length) * 100} className="h-2 bg-muted" />
-      {problem && !done.current ? (
+      {problem && !finished ? (
         <PlaySurface>
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
             <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10 text-2xl font-bold text-primary">{problem.a}</span>
@@ -115,7 +120,7 @@ export default function MathGame({
               }}
               className="h-12 min-w-0 flex-1 rounded-lg border border-border bg-background px-3 text-center text-lg font-bold"
             />
-            <Button type="button" className="h-12 w-12" onClick={checkAnswer} disabled={answer.trim().length === 0 || busy.current} aria-label={t.games.answer}>
+            <Button type="button" className="h-12 w-12" onClick={checkAnswer} disabled={answer.trim().length === 0 || locked} aria-label={t.games.answer}>
               <Check className="h-5 w-5" />
             </Button>
           </div>

@@ -1,4 +1,5 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useCallback } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { createSupportTicketAction, sendSupportMessageAction } from '@/features/portals/actions';
 import { supabase } from '@/src/integrations/supabase/client';
 import { supportObjectPath, validateSupportFile, SUPPORT_URL_SECONDS } from '@/lib/storage/support-files';
@@ -39,70 +40,54 @@ export interface SupportMessage {
 
 export function useTickets(staffMode = false) {
   const { user } = useAuth();
-  const [tickets, setTickets] = useState<SupportTicket[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const load = useCallback(async () => {
-    if (!user) return;
-    setLoading(true);
-    let q = (supabase as any).from('support_tickets').select('*').order('last_message_at', { ascending: false });
-    if (!staffMode) q = q.eq('user_id', user.id);
-    const { data } = await q;
-    setTickets((data ?? []) as SupportTicket[]);
-    setLoading(false);
-  }, [user, staffMode]);
-
-  useEffect(() => {
-    load();
-    const timer = window.setInterval(load, 15000);
-    const onFocus = () => load();
-    window.addEventListener('focus', onFocus);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener('focus', onFocus);
-    };
-  }, [load]);
-
-  return { tickets, loading, reload: load };
+  const query = useQuery({
+    queryKey: ['support-tickets', staffMode, user?.id],
+    enabled: !!user,
+    // Polls only while the tab is visible (react-query pauses it in the background).
+    refetchInterval: 15000,
+    refetchOnWindowFocus: true,
+    queryFn: async () => {
+      let q = supabase.from('support_tickets').select('*').order('last_message_at', { ascending: false });
+      if (!staffMode) q = q.eq('user_id', user!.id);
+      const { data, error } = await q;
+      if (error) throw error;
+      return (data ?? []) as SupportTicket[];
+    },
+  });
+  const { refetch } = query;
+  const reload = useCallback(async () => { await refetch(); }, [refetch]);
+  return { tickets: query.data ?? [], loading: query.isLoading, reload };
 }
 
 export function useTicketMessages(ticketId: string | null) {
-  const [messages, setMessages] = useState<SupportMessage[]>([]);
-  const [typingUsers, setTypingUsers] = useState<string[]>([]);
   const { user } = useAuth();
-
-  const load = useCallback(async () => {
-    if (!ticketId) return;
-    const { data } = await (supabase as any)
-      .from('support_messages').select('*').eq('ticket_id', ticketId).order('created_at');
-    setMessages((data ?? []) as SupportMessage[]);
-
-    // mark unread (not mine) as read
-    if (user) {
-      await (supabase as any).from('support_messages')
-        .update({ is_read: true })
-        .eq('ticket_id', ticketId).eq('is_read', false).neq('sender_id', user.id);
-    }
-  }, [ticketId, user]);
-
-  useEffect(() => {
-    setMessages([]);
-    setTypingUsers([]);
-    if (!ticketId) return;
-    load();
-    const timer = window.setInterval(load, 15000);
-    const onFocus = () => load();
-    window.addEventListener('focus', onFocus);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener('focus', onFocus);
-    };
-  }, [ticketId, load, user?.id]);
+  const query = useQuery({
+    queryKey: ['support-messages', ticketId, user?.id],
+    enabled: !!ticketId,
+    refetchInterval: 15000,
+    refetchOnWindowFocus: true,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('support_messages').select('*').eq('ticket_id', ticketId!).order('created_at');
+      if (error) throw error;
+      // mark unread (not mine) as read
+      if (user) {
+        await supabase.from('support_messages')
+          .update({ is_read: true })
+          .eq('ticket_id', ticketId!).eq('is_read', false).neq('sender_id', user.id);
+      }
+      return (data ?? []) as SupportMessage[];
+    },
+  });
+  const messages = query.data ?? [];
+  const typingUsers: string[] = [];
+  const { refetch } = query;
+  const load = useCallback(async () => { await refetch(); }, [refetch]);
 
   const sendMessage = async (body: string, attachment?: { url: string; type: 'image'|'voice'|'file'; name: string }) => {
     if (!ticketId || !user) return;
     if (attachment) {
-      await (supabase as any).from('support_messages').insert({
+      await supabase.from('support_messages').insert({
         ticket_id: ticketId, sender_id: user.id, body: body || null,
         attachment_url: attachment.url, attachment_type: attachment.type, attachment_name: attachment.name,
       });
@@ -114,7 +99,7 @@ export function useTicketMessages(ticketId: string | null) {
 
   const setTyping = async () => {
     if (!ticketId || !user) return;
-    await (supabase as any).from('support_typing')
+    await supabase.from('support_typing')
       .upsert({ ticket_id: ticketId, user_id: user.id, updated_at: new Date().toISOString() });
   };
 
@@ -135,7 +120,7 @@ export async function createTicket(input: {
   if (input.attachment) {
     const { data: auth } = await supabase.auth.getUser();
     if (auth.user) {
-      await (supabase as any).from('support_messages').insert({
+      await supabase.from('support_messages').insert({
         ticket_id: created.id, sender_id: auth.user.id, body: null,
         attachment_url: input.attachment.url, attachment_type: input.attachment.type, attachment_name: input.attachment.name,
       });

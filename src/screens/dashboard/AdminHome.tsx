@@ -1,6 +1,5 @@
 "use client";
 
-import { useAuth } from '@/src/hooks/useAuth';
 import { supabase } from '@/src/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { Users, BookOpen, BarChart3, Shield, TrendingUp, DollarSign, MessageCircle, Settings } from 'lucide-react';
@@ -10,7 +9,6 @@ import { useLanguage } from '@/src/i18n/LanguageContext';
 import { cn } from '@/src/lib/utils';
 
 export default function AdminHome() {
-  const { user } = useAuth();
   const { t, lang } = useLanguage();
 
   const { data: userCount } = useQuery({

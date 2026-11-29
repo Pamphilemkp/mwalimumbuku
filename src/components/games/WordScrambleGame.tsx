@@ -24,6 +24,7 @@ export default function WordScrambleGame({
   const [guess, setGuess] = useState("");
   const [banner, setBanner] = useState<Banner | null>(null);
   const [score, setScore] = useState(0);
+  const [locked, setLocked] = useState(false);
   const guesses = useRef<string[]>([]);
   const done = useRef(false);
   const busy = useRef(false);
@@ -40,6 +41,7 @@ export default function WordScrambleGame({
     if (done.current || busy.current || !item || guess.trim().length === 0) return;
     if (mark() === null) return;
     busy.current = true;
+    setLocked(true);
     const correct = foldWord(guess) === item.word;
     guesses.current = [...guesses.current, guess];
     if (correct) {
@@ -64,6 +66,7 @@ export default function WordScrambleGame({
         setGuess("");
         setBanner(null);
         busy.current = false;
+        setLocked(false);
       }
     }, 1200);
   }
@@ -104,7 +107,7 @@ export default function WordScrambleGame({
               className="h-12 min-w-0 flex-1 rounded-lg border border-border bg-background px-3"
               autoCapitalize="characters"
             />
-            <Button type="button" className="h-12 w-12" onClick={checkAnswer} disabled={guess.trim().length === 0 || busy.current} aria-label={t.games.answer}>
+            <Button type="button" className="h-12 w-12" onClick={checkAnswer} disabled={guess.trim().length === 0 || locked} aria-label={t.games.answer}>
               <Check className="h-5 w-5" />
             </Button>
           </div>

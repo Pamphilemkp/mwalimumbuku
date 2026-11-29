@@ -4,7 +4,7 @@ import { useState, useEffect, createContext, useContext, useCallback, ReactNode 
 import { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/src/integrations/supabase/client';
 import { AppRole, getUserRole } from '@/src/lib/auth';
-import { useQueryClient } from '@tanstack/react-query';
+
 
 interface AuthContextType {
   session: Session | null;
@@ -41,11 +41,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setRole(null);
     // Clear all cached data
     try {
-      const qc = (window as any).__queryClient;
+      const qc = (window as Window & { __queryClient?: { clear(): void } }).__queryClient;
       if (qc) qc.clear();
     } catch {}
     // Hard redirect to clear all state
-    window.location.href = '/login';
+    window.location.replace(new URL('/login', window.location.origin).href);
   }, []);
 
   useEffect(() => {

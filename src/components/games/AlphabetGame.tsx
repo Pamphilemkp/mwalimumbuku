@@ -22,6 +22,8 @@ export default function AlphabetGame({
   const [stageIndex, setStageIndex] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
   const [banner, setBanner] = useState<Banner | null>(null);
+  const [locked, setLocked] = useState(false);
+  const [finished, setFinished] = useState(false);
   const done = useRef(false);
   const lock = useRef(false);
   const clean = useRef(true);
@@ -35,6 +37,7 @@ export default function AlphabetGame({
   const finish = useCallback((orders: string[][]) => {
     if (done.current) return;
     done.current = true;
+    setFinished(true);
     onComplete({ game: "alphabet", orders, atMs: stamps.current.slice(0, orders.reduce((sum, order) => sum + order.length, 0)) });
   }, [onComplete, stamps]);
 
@@ -58,6 +61,7 @@ export default function AlphabetGame({
     ordersRef.current = [...ordersRef.current, next];
     selectedRef.current = [];
     lock.current = true;
+    setLocked(true);
     window.setTimeout(() => {
       const last = stageRef.current + 1 >= round.stages.length;
       if (last) {
@@ -76,6 +80,7 @@ export default function AlphabetGame({
       setStageIndex(stageRef.current);
       setSelected([]);
       lock.current = false;
+      setLocked(false);
     }, 1000);
   }, [finish, mark, round.stages, t]);
 
@@ -134,7 +139,7 @@ export default function AlphabetGame({
             <button
               key={`${stageIndex}-${letter}`}
               type="button"
-              disabled={selected.includes(letter) || lock.current || done.current}
+              disabled={selected.includes(letter) || locked || finished}
               onClick={() => choose(letter)}
               className={cn(
                 "flex h-12 w-12 items-center justify-center rounded-lg border text-lg font-bold",
@@ -146,7 +151,7 @@ export default function AlphabetGame({
           ))}
         </div>
         <div className="flex justify-center">
-          <Button type="button" variant="outline" className="h-11 px-4" onClick={undo} disabled={lock.current || done.current || selected.length === 0}>
+          <Button type="button" variant="outline" className="h-11 px-4" onClick={undo} disabled={locked || finished || selected.length === 0}>
             {t.games.undo}
           </Button>
         </div>

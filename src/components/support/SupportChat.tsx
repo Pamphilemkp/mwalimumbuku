@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { useTicketMessages, uploadSupportFile, supportFileUrl, SupportTicket } from '@/src/hooks/useSupport';
 import { SUPPORT_URL_SECONDS } from '@/lib/storage/support-files';
 import { useAuth } from '@/src/hooks/useAuth';
@@ -11,7 +12,8 @@ import { toast } from 'sonner';
 import { cn } from '@/src/lib/utils';
 
 function SupportFile({ url, name, kind }: { url: string; name: string; kind: 'image' | 'voice' | 'file' }) {
-  const [href, setHref] = useState<string | null>(null);
+  const [signed, setSigned] = useState<{ url: string; href: string | null } | null>(null);
+  const href = signed?.url === url ? signed.href : null;
   useEffect(() => {
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -19,12 +21,11 @@ function SupportFile({ url, name, kind }: { url: string; name: string; kind: 'im
     const load = () => {
       supportFileUrl(url).then((signed) => {
         if (!active) return;
-        setHref(signed);
+        setSigned({ url, href: signed });
         if (!signed) return;
         timer = setTimeout(load, refreshMs);
       });
     };
-    setHref(null);
     load();
     return () => {
       active = false;
@@ -32,7 +33,7 @@ function SupportFile({ url, name, kind }: { url: string; name: string; kind: 'im
     };
   }, [url]);
   if (!href) return <p className="mt-1 text-xs opacity-70">{name || 'Fichier'}</p>;
-  if (kind === 'image') return <img src={href} alt={name} className="mt-1 max-h-60 rounded-lg" />;
+  if (kind === 'image') return <Image src={href} alt={name} width={480} height={320} unoptimized className="mt-1 h-auto max-h-60 w-auto rounded-lg" />;
   if (kind === 'voice') return <audio src={href} controls className="mt-1 w-full" />;
   return (
     <a href={href} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 underline">
@@ -121,7 +122,7 @@ export default function SupportChat({ ticket }: { ticket: SupportTicket }) {
           );
         })}
         {typingUsers.length > 0 && (
-          <div className="text-xs text-muted-foreground italic">En train d'écrire…</div>
+          <div className="text-xs text-muted-foreground italic">En train d&apos;écrire…</div>
         )}
       </div>
 

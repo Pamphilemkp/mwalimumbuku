@@ -72,7 +72,9 @@ export default function ColorMatchGame({
   }
 
   const chooseRef = useRef(choose);
-  chooseRef.current = choose;
+  useEffect(() => {
+    chooseRef.current = choose;
+  });
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

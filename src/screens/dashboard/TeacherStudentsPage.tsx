@@ -49,23 +49,23 @@ export default function TeacherStudentsPage() {
         supabase.from('profiles').select('user_id, full_name, phone, student_code, avatar_url').in('user_id', studentIds),
         supabase.from('parent_student').select('parent_id, student_id').in('student_id', studentIds),
         supabase.from('results').select('user_id, is_correct, points_earned').in('user_id', studentIds),
-        (supabase as any).from('student_profiles').select('user_id, class_level, weak_subjects, school_name').in('user_id', studentIds),
+        supabase.from('student_profiles').select('user_id, class_level, weak_subjects, school_name').in('user_id', studentIds),
       ]);
-      const parentIds = Array.from(new Set((parents ?? []).map((p: any) => p.parent_id)));
+      const parentIds = Array.from(new Set((parents ?? []).map((p) => p.parent_id)));
       const { data: parentProfiles } = parentIds.length
         ? await supabase.from('profiles').select('user_id, full_name, phone').in('user_id', parentIds)
-        : { data: [] as any[] };
+        : { data: [] as { user_id: string; full_name: string; phone: string | null }[] };
 
       return studentIds.map((sid) => {
         const p = (profiles ?? []).find(x => x.user_id === sid);
-        const sp = (studentProfiles ?? []).find((x: any) => x.user_id === sid);
+        const sp = (studentProfiles ?? []).find((x) => x.user_id === sid);
         const myEnrolls = (enrolls ?? []).filter(e => e.user_id === sid);
         const myResults = (results ?? []).filter(r => r.user_id === sid);
         const correct = myResults.filter(r => r.is_correct).length;
         const total = myResults.length;
         const points = myResults.reduce((s, r) => s + (r.points_earned || 0), 0);
-        const myParents = (parents ?? []).filter((x: any) => x.student_id === sid).map((x: any) => {
-          return (parentProfiles ?? []).find((pp: any) => pp.user_id === x.parent_id);
+        const myParents = (parents ?? []).filter((x) => x.student_id === sid).map((x) => {
+          return (parentProfiles ?? []).find((pp) => pp.user_id === x.parent_id);
         }).filter(Boolean);
         const enrolledCourses = myEnrolls.map(e => (courses ?? []).find(c => c.id === e.course_id)?.title).filter(Boolean);
         return {
@@ -110,10 +110,10 @@ export default function TeacherStudentsPage() {
   const reverseLatest = async (studentId: string) => {
     const text = reason.trim();
     if (text.length < 3) return;
-    const { data, error } = await (supabase as any).from('reward_ledger').select('id, kind, reverses_id').eq('user_id', studentId).order('created_at', { ascending: false }).limit(20);
+    const { data, error } = await supabase.from('reward_ledger').select('id, kind, reverses_id').eq('user_id', studentId).order('created_at', { ascending: false }).limit(20);
     if (error) { toast.error(error.message); return; }
-    const reversed = new Set((data ?? []).filter((row: { kind: string }) => row.kind === 'reversal').map((row: { reverses_id: string }) => row.reverses_id));
-    const entry = (data ?? []).find((row: { id: string; kind: string }) => row.kind === 'game_xp' && !reversed.has(row.id));
+    const reversed = new Set((data ?? []).filter((row) => row.kind === 'reversal').map((row) => row.reverses_id));
+    const entry = (data ?? []).find((row) => row.kind === 'game_xp' && !reversed.has(row.id));
     if (!entry) { toast.error('Aucun XP de jeu à corriger.'); return; }
     const result = await reverseRewardAction(entry.id, text);
     if (!result.ok) { toast.error(result.message); return; }
@@ -123,7 +123,7 @@ export default function TeacherStudentsPage() {
 
   const sendReco = async () => {
     if (!recoFor || !message.trim() || !user) return;
-    const { error } = await (supabase as any).from('teacher_recommendations').insert({
+    const { error } = await supabase.from('teacher_recommendations').insert({
       teacher_id: user.id, student_id: recoFor, message: message.trim(), priority,
     });
     if (error) { toast.error(error.message); return; }
@@ -182,7 +182,7 @@ export default function TeacherStudentsPage() {
                     <div className="space-y-3">
                       <div>
                         <Label>Priorité</Label>
-                        <Select value={priority} onValueChange={(v) => setPriority(v as any)}>
+                        <Select value={priority} onValueChange={(v) => setPriority(v as 'low' | 'normal' | 'high')}>
                           <SelectTrigger><SelectValue /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="low">Faible</SelectItem>
@@ -231,7 +231,7 @@ export default function TeacherStudentsPage() {
               </div>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <Input value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Motif d'une correction d'XP" />
-                <Button type="button" variant="outline" onClick={() => void reverseLatest(s.id)} disabled={reason.trim().length < 3}>Corriger l'XP</Button>
+                <Button type="button" variant="outline" onClick={() => void reverseLatest(s.id)} disabled={reason.trim().length < 3}>Corriger l&apos;XP</Button>
               </div>
 
               {s.weakSubjects.length > 0 && (
@@ -244,7 +244,7 @@ export default function TeacherStudentsPage() {
               {s.parents.length > 0 && (
                 <div className="border-t border-border pt-2">
                   <p className="text-xs font-semibold text-foreground mb-1">Parents:</p>
-                  {s.parents.map((p: any, i: number) => (
+                  {s.parents.map((p, i: number) => (
                     <div key={i} className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                       <span><Mail className="inline h-3 w-3" /> {p?.full_name}</span>
                       {p?.phone && <span><Phone className="inline h-3 w-3" /> {p.phone}</span>}
@@ -255,7 +255,7 @@ export default function TeacherStudentsPage() {
 
               {s.courses.length > 0 && (
                 <div className="flex flex-wrap gap-1">
-                  {s.courses.map((c: any, i: number) => <Badge key={i} variant="outline" className="text-[10px]">{c}</Badge>)}
+                  {s.courses.map((c, i: number) => <Badge key={i} variant="outline" className="text-[10px]">{c}</Badge>)}
                 </div>
               )}
             </CardContent>

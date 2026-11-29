@@ -1044,6 +1044,45 @@ export type Database = {
           },
         ]
       }
+      reward_ledger: {
+        Row: {
+          amount: number
+          attempt_id: string | null
+          created_at: string
+          id: string
+          idempotency_key: string | null
+          kind: string
+          local_day: string | null
+          reason: string | null
+          reverses_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          attempt_id?: string | null
+          created_at?: string
+          id?: string
+          idempotency_key?: string | null
+          kind: string
+          local_day?: string | null
+          reason?: string | null
+          reverses_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          attempt_id?: string | null
+          created_at?: string
+          id?: string
+          idempotency_key?: string | null
+          kind?: string
+          local_day?: string | null
+          reason?: string | null
+          reverses_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       student_profiles: {
         Row: {
           academic_goals: string | null

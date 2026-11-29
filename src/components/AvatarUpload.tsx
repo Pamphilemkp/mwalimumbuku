@@ -6,6 +6,8 @@ import { useAuth } from '@/src/hooks/useAuth';
 import { Button } from '@/src/components/ui/button';
 import { Camera, Loader2, User } from 'lucide-react';
 import { toast } from '@/src/components/ui/sonner';
+import { errorMessage } from '@/src/lib/errors';
+import Image from 'next/image';
 
 interface Props {
   value?: string | null;
@@ -32,8 +34,8 @@ export default function AvatarUpload({ value, onChange }: Props) {
       const { data } = supabase.storage.from('avatars').getPublicUrl(path);
       onChange(data.publicUrl);
       toast.success('Photo téléchargée');
-    } catch (err: any) {
-      toast.error(err.message || 'Erreur lors du téléchargement');
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, 'Erreur lors du téléchargement'));
     } finally {
       setUploading(false);
     }
@@ -43,7 +45,7 @@ export default function AvatarUpload({ value, onChange }: Props) {
     <div className="flex items-center gap-4">
       <div className="relative h-20 w-20 overflow-hidden rounded-full border-2 border-border bg-muted">
         {value ? (
-          <img src={value} alt="Avatar" className="h-full w-full object-cover" />
+          <Image src={value} alt="Avatar" width={80} height={80} unoptimized className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
             <User className="h-8 w-8 text-muted-foreground" />

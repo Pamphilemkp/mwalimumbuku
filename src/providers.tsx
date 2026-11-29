@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/src/components/ui/toaster";
 import { Toaster as Sonner } from "@/src/components/ui/sonner";
@@ -24,9 +24,9 @@ export function ProductProviders({ children }: { children: ReactNode }) {
       }),
   );
 
-  if (typeof window !== "undefined") {
+  useEffect(() => {
     (window as Window & { __queryClient?: QueryClient }).__queryClient = queryClient;
-  }
+  }, [queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>

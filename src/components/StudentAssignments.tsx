@@ -6,13 +6,12 @@ import { supabase } from '@/src/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/components/ui/card';
 import { Badge } from '@/src/components/ui/badge';
-import { Button } from '@/src/components/ui/button';
+
 import { FileText, Clock, AlertTriangle, CheckCircle2, ChevronDown, ChevronUp, Upload } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { format, isPast, differenceInDays } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useLanguage } from '@/src/i18n/LanguageContext';
 import HomeworkUpload from '@/src/components/HomeworkUpload';
 import { HomeworkFileButton } from '@/src/components/HomeworkFileButton';
 import { usePagination } from '@/src/hooks/usePagination';
@@ -20,7 +19,6 @@ import PaginationControls from '@/src/components/PaginationControls';
 
 export default function StudentAssignments() {
   const { user } = useAuth();
-  const { t } = useLanguage();
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   // Fetch assignments for enrolled courses
@@ -100,7 +98,7 @@ export default function StudentAssignments() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        {pagination.paginatedItems.map((a: any) => {
+        {pagination.paginatedItems.map((a) => {
           const sub = submissionMap.get(a.id);
           const due = new Date(a.due_date);
           const overdue = isPast(due) && !sub;
@@ -125,10 +123,10 @@ export default function StudentAssignments() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap mb-1">
                     <Badge variant="secondary" className="text-[10px]">
-                      {(a as any).courses?.subject}
+                      {a.courses?.subject}
                     </Badge>
                     <Badge variant="outline" className="text-[10px]">
-                      {(a as any).courses?.title}
+                      {a.courses?.title}
                     </Badge>
                   </div>
                   <h4 className="font-semibold text-sm text-foreground">{a.title}</h4>

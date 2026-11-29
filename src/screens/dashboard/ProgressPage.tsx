@@ -51,7 +51,7 @@ export default function ProgressPage() {
             {results?.slice(0, 20).map((r) => (
               <div key={r.id} className="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
                 {r.is_correct ? <CheckCircle2 className="h-4 w-4 text-primary shrink-0" /> : <XCircle className="h-4 w-4 text-destructive shrink-0" />}
-                <span className="text-sm text-foreground flex-1">{(r as any).exercises?.question ?? t.studentHome.exercise}</span>
+                <span className="text-sm text-foreground flex-1">{r.exercises?.question ?? t.studentHome.exercise}</span>
                 <span className="text-xs text-muted-foreground">+{r.points_earned}pts</span>
               </div>
             ))}

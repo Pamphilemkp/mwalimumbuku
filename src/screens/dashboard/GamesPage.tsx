@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/src/i18n/LanguageContext";
 import { cn } from "@/src/lib/utils";
@@ -81,7 +81,7 @@ export default function GamesPage() {
     setPhase("playing");
   };
 
-  const submit = async () => {
+  const submit = useCallback(async () => {
     if (!payload.current || sent.current) return;
     sent.current = true;
     setBusy(true);
@@ -99,13 +99,13 @@ export default function GamesPage() {
       setResult(response);
     }
     setPhase("finished");
-  };
+  }, []);
 
-  const complete = (events: unknown) => {
+  const complete = useCallback((events: unknown) => {
     if (payload.current) return;
     payload.current = events;
     void submit();
-  };
+  }, [submit]);
 
   const gameView = useMemo(() => {
     if (!round) return null;
@@ -115,7 +115,7 @@ export default function GamesPage() {
     if (round.game === "alphabet") return <AlphabetGame round={round} deadlineMs={deadlineMs} onComplete={complete} />;
     if (round.game === "colors") return <ColorMatchGame round={round} deadlineMs={deadlineMs} onComplete={complete} />;
     return <TypingGame round={round} deadlineMs={deadlineMs} onComplete={complete} />;
-  }, [round, deadlineMs]);
+  }, [round, deadlineMs, complete]);
 
   return (
     <div className="space-y-6">
@@ -163,8 +163,8 @@ export default function GamesPage() {
 
         {phase === "ready" && activeGame ? (
           <motion.div key="ready" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mx-auto max-w-lg space-y-5 py-6 text-center">
-            <h2 className="font-display text-2xl font-bold">{t.games.list[activeGame]?.label}</h2>
-            <p className="text-sm text-muted-foreground">{t.games.list[activeGame]?.desc}</p>
+            <h2 className="font-display text-2xl font-bold">{t.games.list[activeGame as GameId]?.label}</h2>
+            <p className="text-sm text-muted-foreground">{t.games.list[activeGame as GameId]?.desc}</p>
             <GameGuide game={activeGame as GameId} />
             <div className="flex justify-center"><DifficultySelector value={difficulty} onChange={setDifficulty} /></div>
             <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">

@@ -1,7 +1,6 @@
 "use client";
 
-import { isActiveLink } from '@/lib/portals/access';
-import { missingSchema } from '@/lib/portals/schema';
+import { fetchLinkedChildren } from '@/src/hooks/useLinkedChildren';
 import { useAuth } from '@/src/hooks/useAuth';
 import { supabase } from '@/src/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
@@ -18,20 +17,7 @@ export default function ParentHome() {
 
   const { data: children, isLoading: loadingChildren } = useQuery({
     queryKey: ['parent-children', user?.id],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('parent_student')
-        .select('student_id, status, profiles!parent_student_student_id_fkey(full_name, avatar_url)')
-        .eq('parent_id', user!.id);
-      if (error && missingSchema(error)) {
-        const fallback = await supabase.from('parent_student')
-          .select('student_id, profiles!parent_student_student_id_fkey(full_name, avatar_url)')
-          .eq('parent_id', user!.id);
-        if (fallback.error) throw fallback.error;
-        return fallback.data ?? [];
-      }
-      if (error) throw error;
-      return (data ?? []).filter((row) => isActiveLink(row.status));
-    },
+    queryFn: () => fetchLinkedChildren(user!.id),
     enabled: !!user,
   });
 
@@ -111,7 +97,7 @@ export default function ParentHome() {
       ) : (
         <div className="space-y-6">
           <h2 className="font-display text-xl font-semibold text-foreground">{t.parentHome.childrenOverview}</h2>
-          {children?.map((child: any) => {
+          {children?.map((child) => {
             const childResults = results?.filter(r => r.user_id === child.student_id) ?? [];
             const childEnrollments = enrollments?.filter(e => e.user_id === child.student_id) ?? [];
             const childMoods = moods?.filter(m => m.user_id === child.student_id) ?? [];
@@ -162,7 +148,7 @@ export default function ParentHome() {
                     <div>
                       <p className="text-xs font-medium text-muted-foreground mb-2">{t.parentHome.enrolledCourses}</p>
                       <div className="flex flex-wrap gap-2">
-                        {childEnrollments.map((e: any) => (
+                        {childEnrollments.map((e) => (
                           <span key={e.id} className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
                             <BookOpen className="h-3 w-3" />
                             {e.courses?.title || 'Cours'}

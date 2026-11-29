@@ -9,11 +9,12 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
 import { Label } from '@/src/components/ui/label';
-import { Users, Plus, Crown, ExternalLink } from 'lucide-react';
+import { Users, Plus, Crown } from 'lucide-react';
 import { toast } from '@/src/components/ui/sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/src/components/ui/dialog';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { Badge } from '@/src/components/ui/badge';
+import { errorMessage } from '@/src/lib/errors';
 
 export default function ChildrenPage() {
   const { user } = useAuth();
@@ -54,7 +55,7 @@ export default function ChildrenPage() {
   const linkByUserId = useMutation({
     mutationFn: async (studentId: string) => { const { error } = await supabase.rpc('link_parent_child', { _student_id: studentId }); if (error) throw error; },
     onSuccess: () => { toast.success(t.children.childLinked); setStudentEmail(''); setDialogOpen(false); qc.invalidateQueries({ queryKey: ['parent-children'] }); },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   const upgradeChild = useMutation({
@@ -67,7 +68,7 @@ export default function ChildrenPage() {
       return data as { url: string };
     },
     onSuccess: (data) => { if (data.url) window.open(data.url, '_blank'); },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   const getChildSub = (studentId: string) => childSubscriptions?.find(s => s.user_id === studentId);
@@ -101,7 +102,7 @@ export default function ChildrenPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {children?.map((c: any) => {
+          {children?.map((c) => {
             const sub = getChildSub(c.student_id);
             const isPremium = sub?.tier === 'premium' && sub?.is_active;
             return (

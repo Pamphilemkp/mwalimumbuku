@@ -4,12 +4,12 @@ import { supabase } from '@/src/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { useTeacherCourses } from '@/src/hooks/useCourses';
 import { Skeleton } from '@/src/components/ui/skeleton';
-import { Badge } from '@/src/components/ui/badge';
+
 import { CheckCircle2, XCircle, Users, BookOpen, TrendingUp, Search, Eye } from 'lucide-react';
 import { Input } from '@/src/components/ui/input';
 import { Button } from '@/src/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/src/components/ui/dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/src/components/ui/tabs';
+
 import { Progress } from '@/src/components/ui/progress';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -109,7 +109,7 @@ export default function TeacherResults() {
     if (!search) return true;
     const profile = profileMap.get(id);
     const s = search.toLowerCase();
-    return profile?.full_name?.toLowerCase().includes(s) || (profile as any)?.student_code?.toLowerCase().includes(s);
+    return profile?.full_name?.toLowerCase().includes(s) || profile?.student_code?.toLowerCase().includes(s);
   });
 
   const selectedProfile = selectedStudent ? profileMap.get(selectedStudent) : null;
@@ -175,7 +175,7 @@ export default function TeacherResults() {
                   return (
                     <tr key={studentId} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
                       <td className="px-4 py-3 font-medium text-foreground">{profile?.full_name || 'Élève'}</td>
-                      <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{(profile as any)?.student_code || '—'}</td>
+                      <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{profile?.student_code || '—'}</td>
                       <td className="px-4 py-3 text-muted-foreground">{stats.total}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
@@ -203,7 +203,7 @@ export default function TeacherResults() {
         <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              {selectedProfile?.full_name || 'Élève'} — <span className="font-mono text-sm text-muted-foreground">{(selectedProfile as any)?.student_code}</span>
+              {selectedProfile?.full_name || 'Élève'} — <span className="font-mono text-sm text-muted-foreground">{selectedProfile?.student_code}</span>
             </DialogTitle>
           </DialogHeader>
           {selectedStats && (
@@ -229,7 +229,7 @@ export default function TeacherResults() {
                 <div>
                   <h4 className="font-medium text-foreground mb-2">Cours inscrits</h4>
                   <div className="space-y-1">
-                    {selectedEnrollments.map((e: any) => (
+                    {selectedEnrollments.map((e) => (
                       <div key={e.id} className="flex items-center gap-2 rounded-lg bg-muted/40 px-3 py-2 text-sm">
                         <BookOpen className="h-3.5 w-3.5 text-primary" />
                         <span className="text-foreground">{e.courses?.title || 'Cours'}</span>

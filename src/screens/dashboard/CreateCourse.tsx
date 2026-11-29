@@ -13,6 +13,7 @@ import { toast } from '@/src/components/ui/sonner';
 import { BookOpen, Crown, ChevronRight, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { cn } from '@/src/lib/utils';
+import { errorMessage } from '@/src/lib/errors';
 
 const SUBJECTS = ['Mathematics', 'Science', 'English', 'French', 'History', 'Geography', 'Computer Science', 'Arts', 'Music', 'Physical Education'];
 
@@ -48,7 +49,7 @@ export default function CreateCourse() {
         toast.success('Course created! Now add lessons and exercises.');
         navigate(`/dashboard/courses/${data.id}/edit`);
       },
-      onError: (e: any) => toast.error(e.message),
+      onError: (e: unknown) => toast.error(errorMessage(e)),
     });
   };
 

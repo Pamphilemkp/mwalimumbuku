@@ -13,6 +13,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "supabase/**",
     ".lovable/**",
+    "e2e/**",
   ]),
 ]);
 

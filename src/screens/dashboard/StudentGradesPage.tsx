@@ -74,7 +74,7 @@ export default function StudentGradesPage() {
           </div>
           <div>
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground">Mes notes & points</h1>
-            <p className="text-sm text-muted-foreground">Suivez vos résultats d'exercices et les notes de vos devoirs.</p>
+            <p className="text-sm text-muted-foreground">Suivez vos résultats d&apos;exercices et les notes de vos devoirs.</p>
           </div>
         </div>
       </motion.div>
@@ -116,7 +116,7 @@ export default function StudentGradesPage() {
           <CardContent>
             <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={[...graded].reverse().map((g: any, i) => ({
+                <LineChart data={[...graded].reverse().map((g, i) => ({
                   name: `#${i + 1}`,
                   note: g.grade,
                   label: g.assignments?.title?.slice(0, 20) ?? '',
@@ -150,7 +150,7 @@ export default function StudentGradesPage() {
           {(!submissions || submissions.length === 0) && (
             <p className="text-sm text-muted-foreground">Aucun devoir soumis pour le moment.</p>
           )}
-          {subPagination.paginatedItems.map((s: any) => (
+          {subPagination.paginatedItems.map((s) => (
             <div key={s.id} className="rounded-xl border border-border bg-card p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -191,7 +191,7 @@ export default function StudentGradesPage() {
           {(!results || results.length === 0) && (
             <p className="text-sm text-muted-foreground">Aucun exercice complété pour le moment.</p>
           )}
-          {exPagination.paginatedItems.map((r: any) => (
+          {exPagination.paginatedItems.map((r) => (
             <div key={r.id} className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
               <div className={cn('flex h-8 w-8 items-center justify-center rounded-full', r.is_correct ? 'bg-primary/10' : 'bg-destructive/10')}>
                 {r.is_correct ? <Award className="h-4 w-4 text-primary" /> : <Target className="h-4 w-4 text-destructive" />}

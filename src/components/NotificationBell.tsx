@@ -90,7 +90,7 @@ export default function NotificationBell() {
                   {lang === 'fr' ? 'Aucune notification' : 'No notifications'}
                 </p>
               ) : (
-                notifications.map((n: any) => (
+                notifications.map((n) => (
                   <button
                     key={n.id}
                     onClick={() => { if (!n.is_read) markRead.mutate(n.id); }}

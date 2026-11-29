@@ -11,8 +11,19 @@ import { Label } from '@/src/components/ui/label';
 import { Textarea } from '@/src/components/ui/textarea';
 import { toast } from '@/src/components/ui/sonner';
 import { useQueryClient } from '@tanstack/react-query';
+import { errorMessage } from '@/src/lib/errors';
+import { mergeKnown } from '@/src/lib/form';
 
 const STEPS = ['Identité', 'Coordonnées', 'Qualifications', 'Enseignement', 'Disponibilités'];
+
+const DEFAULTS = {
+    full_name: '', avatar_url: '', phone: '', address: '', country: 'RDC', city: '',
+    preferred_language: 'fr', qualification: '', years_experience: 0,
+    subjects_taught: '', levels_handled: '', certifications: '', bio: '',
+    availability_mon: '', availability_tue: '', availability_wed: '', availability_thu: '',
+    availability_fri: '', availability_sat: '', availability_sun: '',
+  };
+type FormState = typeof DEFAULTS;
 
 export default function TeacherOnboarding() {
   const { user } = useAuth();
@@ -21,13 +32,7 @@ export default function TeacherOnboarding() {
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
   const edited = useRef(false);
-  const [data, setData] = useState<any>({
-    full_name: '', avatar_url: '', phone: '', address: '', country: 'RDC', city: '',
-    preferred_language: 'fr', qualification: '', years_experience: 0,
-    subjects_taught: '', levels_handled: '', certifications: '', bio: '',
-    availability_mon: '', availability_tue: '', availability_wed: '', availability_thu: '',
-    availability_fri: '', availability_sat: '', availability_sun: '',
-  });
+  const [data, setData] = useState<FormState>({ ...DEFAULTS });
 
   useEffect(() => {
     const userId = user?.id;
@@ -39,9 +44,8 @@ export default function TeacherOnboarding() {
         supabase.from('teacher_profiles').select('*').eq('user_id', userId).maybeSingle(),
       ]);
       if (cancelled || edited.current) return;
-      const av: any = tp?.availability ?? {};
-      setData((d: any) => ({
-        ...d, ...(p ?? {}), ...(tp ?? {}),
+      const av = (tp?.availability ?? {}) as Record<string, string>;
+      setData((d) => mergeKnown(d, p, tp, {
         subjects_taught: (tp?.subjects_taught ?? []).join(', '),
         levels_handled: (tp?.levels_handled ?? []).join(', '),
         certifications: (tp?.certifications ?? []).join(', '),
@@ -53,9 +57,9 @@ export default function TeacherOnboarding() {
     return () => { cancelled = true; };
   }, [user?.id]);
 
-  const set = (k: string, v: any) => {
+  const set = (k: keyof FormState, v: string | number) => {
     edited.current = true;
-    setData((d: any) => ({ ...d, [k]: v }));
+    setData((d) => ({ ...d, [k]: v }));
   };
 
   const saveStep = async (nextStep: number, complete = false) => {
@@ -72,7 +76,7 @@ export default function TeacherOnboarding() {
       await supabase.from('teacher_profiles').upsert({
         user_id: user.id,
         qualification: data.qualification,
-        years_experience: parseInt(data.years_experience) || 0,
+        years_experience: Number(data.years_experience) || 0,
         subjects_taught: data.subjects_taught.split(',').map((s: string) => s.trim()).filter(Boolean),
         levels_handled: data.levels_handled.split(',').map((s: string) => s.trim()).filter(Boolean),
         certifications: data.certifications.split(',').map((s: string) => s.trim()).filter(Boolean),
@@ -90,8 +94,8 @@ export default function TeacherOnboarding() {
       } else {
         setStep(nextStep);
       }
-    } catch (err: any) {
-      toast.error(err.message || 'Erreur');
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, 'Erreur'));
     } finally {
       setSaving(false);
     }
@@ -109,7 +113,7 @@ export default function TeacherOnboarding() {
       title="Bienvenue, enseignant"
       subtitle="Configurons votre profil pédagogique"
       currentStep={step} totalSteps={STEPS.length} stepTitle={STEPS[step]}
-      canProceed={validate()} isSubmitting={saving}
+      canProceed={Boolean(validate())} isSubmitting={saving}
       onPrev={() => setStep((s) => Math.max(0, s - 1))}
       onNext={() => saveStep(step + 1)}
       onFinish={() => saveStep(STEPS.length, true)}
@@ -131,7 +135,7 @@ export default function TeacherOnboarding() {
       {step === 2 && (
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2"><Label>Qualification *</Label><Input value={data.qualification} onChange={(e) => set('qualification', e.target.value)} placeholder="ex. Licence en Mathématiques" /></div>
-          <div><Label>Années d'expérience</Label><Input type="number" value={data.years_experience} onChange={(e) => set('years_experience', e.target.value)} /></div>
+          <div><Label>Années d&apos;expérience</Label><Input type="number" value={data.years_experience} onChange={(e) => set('years_experience', e.target.value)} /></div>
           <div className="sm:col-span-2"><Label>Certifications (séparées par virgules)</Label><Input value={data.certifications} onChange={(e) => set('certifications', e.target.value)} /></div>
         </div>
       )}
@@ -151,13 +155,16 @@ export default function TeacherOnboarding() {
           {[
             ['mon', 'Lundi'], ['tue', 'Mardi'], ['wed', 'Mercredi'], ['thu', 'Jeudi'],
             ['fri', 'Vendredi'], ['sat', 'Samedi'], ['sun', 'Dimanche'],
-          ].map(([k, label]) => (
+          ].map(([k, label]) => {
+            const field = `availability_${k}` as keyof FormState;
+            return (
             <div key={k} className="grid grid-cols-3 items-center gap-3">
               <Label className="col-span-1">{label}</Label>
               <Input className="col-span-2" placeholder="ex. 14h-18h"
-                value={data[`availability_${k}`]} onChange={(e) => set(`availability_${k}`, e.target.value)} />
+                value={data[field]} onChange={(e) => set(field, e.target.value)} />
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </OnboardingWizard>

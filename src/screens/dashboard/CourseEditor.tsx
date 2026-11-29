@@ -20,6 +20,7 @@ import { Skeleton } from '@/src/components/ui/skeleton';
 import { Popover, PopoverContent, PopoverTrigger } from '@/src/components/ui/popover';
 import { Calendar as CalendarUI } from '@/src/components/ui/calendar';
 import { format } from 'date-fns';
+import { errorMessage } from '@/src/lib/errors';
 
 export default function CourseEditor() {
   const { courseId } = useParams();
@@ -159,7 +160,7 @@ export default function CourseEditor() {
           setLessonVideoUrl('');
           setLessonDialogOpen(false);
         },
-        onError: (e: any) => toast.error(e.message),
+        onError: (e: unknown) => toast.error(errorMessage(e)),
       }
     );
   };
@@ -201,7 +202,7 @@ export default function CourseEditor() {
           setExPoints(10);
           setExerciseDialogOpen(false);
         },
-        onError: (e: any) => toast.error(e.message),
+        onError: (e: unknown) => toast.error(errorMessage(e)),
       }
     );
   };
@@ -224,7 +225,7 @@ export default function CourseEditor() {
           setAssignDueDate(undefined);
           setAssignmentDialogOpen(false);
         },
-        onError: (e: any) => toast.error(e.message),
+        onError: (e: unknown) => toast.error(errorMessage(e)),
       }
     );
   };
@@ -266,10 +267,10 @@ export default function CourseEditor() {
           >
             {course?.archived ? 'Restore' : 'Archive'}
           </Button>
-          {(course as any)?.deadline && (
+          {course?.deadline && (
             <Badge variant="outline" className="gap-1">
               <Calendar className="h-3 w-3" />
-              Deadline: {format(new Date((course as any).deadline), 'PPP')}
+              Deadline: {format(new Date(course.deadline), 'PPP')}
             </Badge>
           )}
         </div>

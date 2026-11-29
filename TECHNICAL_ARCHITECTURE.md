@@ -43,7 +43,7 @@ There is one `package.json` and one npm lockfile. `npm run dev` runs `next dev`.
 | Public env | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, optional `NEXT_PUBLIC_SITE_URL` |
 | Cookies | `httpOnly: false` so the browser client can read them. `sameSite: lax`. `path: /`. `secure: true` when `NODE_ENV` is `production` |
 | Cache | Proxy responses, including anonymous redirects, send `Cache-Control: private, no-store`. Auth redirects also send `Referrer-Policy: no-referrer` |
-| Headers | `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` with camera, microphone, geolocation, and payment disabled. No script content-security policy |
+| Headers | `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` with camera, geolocation, and payment disabled. Microphone is allowed for the app origin only (`microphone=(self)`) because the toolbox recorder, dictation, the vocal calculator and support voice notes need it. No script content-security policy |
 | Tests | `node --test` on auth decisions, redirects, rate limits, recovery, role checks, env access, cookie flags, and proxy headers. No live Supabase calls |
 | Roles | `student`, `parent`, `teacher`, `admin` only. The signed-in user cannot submit a role |
 

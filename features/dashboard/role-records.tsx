@@ -31,7 +31,7 @@ export async function RoleRecords() {
         <section className="rounded-xl border border-border bg-card p-5">
           <h2 className="font-display text-lg font-semibold">Aucune classe assignée</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Les classes apparaissent ici lorsqu'une école vous affecte à une matière.
+            Les classes apparaissent ici lorsqu&apos;une école vous affecte à une matière.
           </p>
         </section>
       );

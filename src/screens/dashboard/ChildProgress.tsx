@@ -1,6 +1,6 @@
 "use client";
 
-import { isActiveLink } from '@/lib/portals/access';
+import { fetchLinkedChildren } from '@/src/hooks/useLinkedChildren';
 import { missingSchema } from '@/lib/portals/schema';
 import { useAuth } from '@/src/hooks/useAuth';
 import { supabase } from '@/src/integrations/supabase/client';
@@ -16,21 +16,7 @@ export default function ChildProgress() {
 
   const { data: children } = useQuery({
     queryKey: ['parent-children', user?.id],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('parent_student')
-        .select('student_id, status, profiles!parent_student_student_id_fkey(full_name)')
-        .eq('parent_id', user!.id);
-      if (error && missingSchema(error)) {
-        const fallback = await supabase.from('parent_student')
-          .select('student_id, profiles!parent_student_student_id_fkey(full_name)')
-          .eq('parent_id', user!.id);
-        if (fallback.error) throw fallback.error;
-        return fallback.data ?? [];
-      }
-      if (error) throw error;
-      return (data ?? []).filter((row) => isActiveLink(row.status));
-    },
+    queryFn: () => fetchLinkedChildren(user!.id),
     enabled: !!user,
   });
 
@@ -98,7 +84,7 @@ export default function ChildProgress() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-display text-3xl font-bold text-foreground">Children's Progress</h1>
+        <h1 className="font-display text-3xl font-bold text-foreground">Children&apos;s Progress</h1>
         <p className="mt-1 text-muted-foreground">Detailed performance analytics for each child.</p>
       </div>
 
@@ -107,7 +93,7 @@ export default function ChildProgress() {
       ) : (
         <Tabs defaultValue={children?.[0]?.student_id} className="space-y-6">
           <TabsList className="flex-wrap h-auto gap-1">
-            {children?.map((child: any) => (
+            {children?.map((child) => (
               <TabsTrigger key={child.student_id} value={child.student_id} className="gap-2">
                 <Users className="h-3.5 w-3.5" />
                 {child.profiles?.full_name || 'Student'}
@@ -115,7 +101,7 @@ export default function ChildProgress() {
             ))}
           </TabsList>
 
-          {children?.map((child: any) => {
+          {children?.map((child) => {
             const childResults = results?.filter((r) => r.user_id === child.student_id) ?? [];
             const childEnrollments = enrollments?.filter((e) => e.user_id === child.student_id) ?? [];
             const childMoods = moods?.filter((m) => m.user_id === child.student_id) ?? [];
@@ -191,7 +177,7 @@ export default function ChildProgress() {
                     <p className="text-sm text-muted-foreground">Not enrolled in any courses yet.</p>
                   ) : (
                     <div className="space-y-2">
-                      {childEnrollments.map((e: any) => (
+                      {childEnrollments.map((e) => (
                         <div key={e.id} className="flex items-center gap-3 rounded-lg bg-muted/40 px-4 py-3">
                           <BookOpen className="h-4 w-4 text-primary" />
                           <div className="flex-1">
@@ -212,7 +198,7 @@ export default function ChildProgress() {
                   <div className="rounded-xl border border-border bg-card p-5">
                     <h3 className="font-display font-semibold text-foreground mb-3">Recent Moods</h3>
                     <div className="flex flex-wrap gap-2">
-                      {childMoods.slice(0, 10).map((m: any) => (
+                      {childMoods.slice(0, 10).map((m) => (
                         <div key={m.id} className="flex items-center gap-1.5 rounded-full bg-muted/40 px-3 py-1.5 text-xs">
                           <span>{moodEmoji[m.mood] || '😊'}</span>
                           <span className="text-muted-foreground capitalize">{m.mood}</span>

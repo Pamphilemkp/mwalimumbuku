@@ -15,6 +15,7 @@ import {
   PlusCircle, ClipboardList, CreditCard, MessageCircle, BookOpen, FileText, Gamepad2, Wrench, Play, Settings, NotebookPen, GraduationCap,
   HeartHandshake, Megaphone, UserCheck, LifeBuoy, Video, UsersRound, CalendarCheck,
 } from 'lucide-react';
+import Image from 'next/image';
 
 interface NavItem {
   labelKey: string;
@@ -132,7 +133,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         sidebarOpen ? 'translate-x-0' : '-translate-x-full'
       )}>
         <div className="flex h-16 items-center gap-2 border-b border-border px-6">
-          <img src={logo} alt="Mwalimu Mbuku" className="h-10 w-10 object-contain" />
+          <Image src={logo} alt="Mwalimu Mbuku" width={96} height={96} className="h-10 w-10 object-contain" />
           <span className="font-display text-lg font-bold text-foreground">Mwalimu</span>
           <button className="ml-auto lg:hidden" onClick={() => setSidebarOpen(false)}>
             <X className="h-5 w-5 text-muted-foreground" />
@@ -149,7 +150,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   isActive ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                 )}>
                 <item.icon className="h-4 w-4" />
-                {(t.nav as any)[item.labelKey] || item.labelKey}
+                {(t.nav as Record<string, string>)[item.labelKey] || item.labelKey}
               </Link>
             );
           })}
@@ -181,7 +182,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <button onClick={() => setSidebarOpen(true)}>
             <Menu className="h-5 w-5 text-foreground" />
           </button>
-          <img src={logo} alt="Mwalimu Mbuku" className="h-8 w-8 object-contain" />
+          <Image src={logo} alt="Mwalimu Mbuku" width={96} height={96} className="h-8 w-8 object-contain" />
           <span className="font-display font-bold text-foreground">Mwalimu</span>
           <div className="ml-auto">
             <NotificationBell />
