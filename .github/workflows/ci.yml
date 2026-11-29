@@ -27,11 +27,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-      - name: Build (placeholder public Supabase values; no secrets are used)
+      # No Supabase variables on purpose: a deployment that lacks them must still build.
+      - name: Build without Supabase variables
         run: npm run build
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder-publishable-key
       - name: Dependency audit (production dependencies, high severity and above)
         run: npm audit --omit=dev --audit-level=high
 
