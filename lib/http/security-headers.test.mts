@@ -24,7 +24,7 @@ describe("proxy response headers", () => {
     assert.equal(headers.get("X-Content-Type-Options"), "nosniff");
     assert.equal(headers.get("Referrer-Policy"), "strict-origin-when-cross-origin");
     assert.equal(headers.get("Content-Security-Policy"), "frame-ancestors 'none'");
-    assert.equal(headers.get("Permissions-Policy"), "camera=(), microphone=(), geolocation=(), payment=()");
+    assert.equal(headers.get("Permissions-Policy"), "camera=(), microphone=(self), geolocation=(), payment=()");
   });
 
   it("stops auth redirects from sending the one-time code in Referer", () => {
