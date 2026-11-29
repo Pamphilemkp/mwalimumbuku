@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import { Button } from '@/src/components/ui/button';
 import { Mic, MicOff } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { toast } from '@/src/components/ui/sonner';
+import { newTranscript } from '@/lib/toolbox/speech';
 
 interface SpeechToTextProps {
   onResult: (text: string) => void;
@@ -20,6 +21,8 @@ export default function SpeechToText({ onResult, language, className, compact }:
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<any>(null);
 
+  useEffect(() => () => { recognitionRef.current?.abort?.(); }, []);
+
   const toggle = useCallback(() => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) { toast.error(t.speech.notSupported); return; }
@@ -30,8 +33,8 @@ export default function SpeechToText({ onResult, language, className, compact }:
     recognition.continuous = true;
     recognition.maxAlternatives = 1;
     recognition.onresult = (event: any) => {
-      const transcript = Array.from(event.results).map((result: any) => result[0].transcript).join(' ');
-      onResult(transcript);
+      const transcript = newTranscript(event.results, event.resultIndex ?? 0);
+      if (transcript) onResult(transcript);
     };
     recognition.onerror = (event: any) => { console.error('Speech recognition error:', event.error); setListening(false); if (event.error !== 'aborted') toast.error(t.speech.error); };
     recognition.onend = () => setListening(false);

@@ -537,6 +537,8 @@ export const translations = {
       clickAndSpeak: 'Cliquez puis parlez clairement',
       dictatedPlaceholder: 'Le texte dicté apparaîtra ici...',
       copyText: 'Copier le texte',
+      copied: 'Texte copié',
+      copyFailed: 'Copie impossible sur cet appareil',
       clear: 'Effacer',
       ttsPlaceholder: 'Collez ou tapez un texte ici pour l\'écouter...',
       recorderDesc: 'Utilisez l\'enregistreur pour capturer vos réponses orales ou pratiquer la prononciation.',
@@ -587,6 +589,8 @@ export const translations = {
       recording: 'Enregistrement',
       stopRec: 'Arrêter',
       micDenied: 'Accès au micro refusé',
+      notSupported: "L'enregistrement audio n'est pas disponible sur ce navigateur",
+      download: 'Télécharger',
     },
 
     // Onboarding
@@ -1186,6 +1190,8 @@ export const translations = {
       clickAndSpeak: 'Click then speak clearly',
       dictatedPlaceholder: 'Dictated text will appear here...',
       copyText: 'Copy text',
+      copied: 'Text copied',
+      copyFailed: 'Copying is not possible on this device',
       clear: 'Clear',
       ttsPlaceholder: 'Paste or type text here to listen...',
       recorderDesc: 'Use the recorder to capture your oral answers or practice pronunciation.',
@@ -1231,6 +1237,8 @@ export const translations = {
       recording: 'Recording',
       stopRec: 'Stop',
       micDenied: 'Microphone access denied',
+      notSupported: 'Audio recording is not available in this browser',
+      download: 'Download',
     },
 
     onboarding: {

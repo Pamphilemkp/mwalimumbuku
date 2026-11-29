@@ -7,6 +7,8 @@ import { Input } from '@/src/components/ui/input';
 import { Volume2 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import SpeechToText from './SpeechToText';
+import { calculate as evaluate } from '@/lib/toolbox/calculator';
+import { appendText, spokenToExpression } from '@/lib/toolbox/speech';
 
 export default function VocalCalculator() {
   const { t, lang } = useLanguage();
@@ -14,35 +16,38 @@ export default function VocalCalculator() {
   const [result, setResult] = useState<string | null>(null);
   const [history, setHistory] = useState<{ expr: string; res: string }[]>([]);
 
+  const [failed, setFailed] = useState(false);
+
   const calculate = useCallback(() => {
-    try {
-      const sanitized = expression.replace(/×/g, '*').replace(/÷/g, '/').replace(/[^0-9+\-*/().%\s]/g, '');
-      if (!sanitized.trim()) return;
-      const res = Function(`"use strict"; return (${sanitized})`)();
-      const formatted = typeof res === 'number' ? (Number.isInteger(res) ? res.toString() : res.toFixed(4).replace(/\.?0+$/, '')) : String(res);
-      setResult(formatted);
-      setHistory((prev) => [{ expr: expression, res: formatted }, ...prev.slice(0, 9)]);
-    } catch {
+    const outcome = evaluate(expression);
+    if (!outcome.ok) {
+      if (outcome.reason === 'empty') return;
+      setFailed(true);
       setResult(t.calculator.error);
+      return;
     }
+    setFailed(false);
+    setResult(outcome.text);
+    setHistory((prev) => [{ expr: expression, res: outcome.text }, ...prev.slice(0, 9)]);
   }, [expression, t]);
 
   const speak = (text: string) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = lang === 'fr' ? 'fr-FR' : 'en-US';
     speechSynthesis.speak(utterance);
   };
 
   const handleVoiceInput = useCallback((text: string) => {
-    const parsed = text.toLowerCase()
-      .replace(/plus/g, '+').replace(/moins/g, '-').replace(/fois/g, '×')
-      .replace(/multiplié par/g, '×').replace(/divisé par/g, '÷').replace(/sur/g, '÷')
-      .replace(/times/g, '×').replace(/divided by/g, '÷').replace(/minus/g, '-')
-      .replace(/égale?/g, '').replace(/equals?/g, '').replace(/virgule/g, '.').trim();
-    setExpression(parsed);
+    const parsed = spokenToExpression(text);
+    if (!parsed) return;
+    setExpression((prev) => appendText(prev, parsed));
+    setResult(null);
+    setFailed(false);
   }, []);
 
-  const appendToExpression = (val: string) => { setExpression((prev) => prev + val); setResult(null); };
+  const appendToExpression = (val: string) => { setExpression((prev) => prev + val); setResult(null); setFailed(false); };
 
   const buttons = [['7','8','9','÷'],['4','5','6','×'],['1','2','3','-'],['0','.','(','+'],[')',  '%','C','=']];
 
@@ -53,16 +58,18 @@ export default function VocalCalculator() {
           <p className="text-sm text-muted-foreground min-h-[20px]">{expression || '0'}</p>
           {result !== null && (
             <div className="flex items-center justify-between">
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => speak(`${t.calculator.resultIs} ${result}`)}>
-                <Volume2 className="h-4 w-4 text-primary" />
-              </Button>
-              <p className="text-3xl font-bold text-foreground">{result}</p>
+              {failed ? <span /> : (
+                <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={t.calculator.resultIs} onClick={() => speak(`${t.calculator.resultIs} ${result}`)}>
+                  <Volume2 className="h-4 w-4 text-primary" />
+                </Button>
+              )}
+              <p role="status" className={cn('font-bold text-foreground', failed ? 'text-lg text-destructive' : 'text-3xl')}>{result}</p>
             </div>
           )}
         </div>
         <div className="flex items-center gap-2">
-          <Input value={expression} onChange={(e) => { setExpression(e.target.value); setResult(null); }}
-            placeholder="Ex: 25 + 30 × 2" className="flex-1" onKeyDown={(e) => e.key === 'Enter' && calculate()} />
+          <Input value={expression} onChange={(e) => { setExpression(e.target.value); setResult(null); setFailed(false); }}
+            placeholder="Ex: 25 + 30 × 2" inputMode="decimal" autoComplete="off" className="flex-1" onKeyDown={(e) => e.key === 'Enter' && calculate()} />
           <SpeechToText onResult={handleVoiceInput} compact language={lang === 'fr' ? 'fr-FR' : 'en-US'} />
         </div>
         <div className="grid grid-cols-4 gap-1.5">
@@ -70,7 +77,7 @@ export default function VocalCalculator() {
             <Button key={btn}
               variant={btn === '=' ? 'default' : btn === 'C' ? 'destructive' : /[÷×+\-]/.test(btn) ? 'secondary' : 'outline'}
               className={cn('h-12 text-lg font-medium', btn === '=' && 'bg-primary')}
-              onClick={() => { if (btn === 'C') { setExpression(''); setResult(null); } else if (btn === '=') calculate(); else appendToExpression(btn); }}>
+              onClick={() => { if (btn === 'C') { setExpression(''); setResult(null); setFailed(false); } else if (btn === '=') calculate(); else appendToExpression(btn); }}>
               {btn}
             </Button>
           ))}
