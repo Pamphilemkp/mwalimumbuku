@@ -14,11 +14,13 @@ import AlphabetGame from "@/src/components/games/AlphabetGame";
 import ColorMatchGame from "@/src/components/games/ColorMatchGame";
 import TypingGame from "@/src/components/games/TypingGame";
 import { TIME_LIMITS, type Difficulty, type Round } from "@/lib/games/engine";
+import { finishPractice, startPractice, type PracticeStart } from "@/lib/games/practice";
 import { startGameAction, submitGameAction } from "@/features/games/actions";
 import { GameGuide, type GameId } from "@/src/components/games/GameChrome";
 
 type Phase = "menu" | "ready" | "playing" | "finished";
 type Verified = {
+  practice?: boolean;
   score: number;
   xpGranted: number;
   level: number;
@@ -36,7 +38,14 @@ const GAMES = [
   { id: "typing", icon: Keyboard, gradient: "from-accent/15 to-secondary/5" },
 ] as const;
 
-export default function GamesPage() {
+/** The two server calls the page makes. A test can pass fakes; the product always uses the defaults. */
+export type GamesApi = {
+  start: typeof startGameAction;
+  submit: typeof submitGameAction;
+};
+const SERVER_API: GamesApi = { start: startGameAction, submit: submitGameAction };
+
+export default function GamesPage({ api = SERVER_API }: { api?: GamesApi }) {
   const { t } = useLanguage();
   const [activeGame, setActiveGame] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>("menu");
@@ -52,18 +61,44 @@ export default function GamesPage() {
   const payload = useRef<unknown>(null);
   const sent = useRef(false);
   const attemptRef = useRef("");
+  // Set when the verified-game functions are unreachable: rounds are then built and scored here.
+  const practiceRef = useRef<PracticeStart | null>(null);
+  const serverDown = useRef(false);
+  const [practiceMode, setPracticeMode] = useState(false);
 
   const timeLimit = TIME_LIMITS[difficulty];
 
   const start = async (gameId: string) => {
     setBusy(true);
     setNotice("");
-    const response = await startGameAction(gameId, difficulty);
+    const response = serverDown.current ? null : await api.start(gameId, difficulty);
     setBusy(false);
+    if (!response || (!response.ok && response.unavailable)) {
+      serverDown.current = true;
+      const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+      const local = startPractice(gameId, difficulty, seed, Date.now());
+      if (!local) {
+        setNotice(t.games.notSaved);
+        return;
+      }
+      practiceRef.current = local;
+      setPracticeMode(true);
+      payload.current = null;
+      sent.current = false;
+      attemptRef.current = "";
+      setAttemptId(`practice-${seed}`);
+      setRound(local.round);
+      setDeadlineMs(local.startedAtMs + local.round.durationSeconds * 1000);
+      setResult(null);
+      setPhase("playing");
+      return;
+    }
     if (!response.ok) {
       setNotice(response.message);
       return;
     }
+    practiceRef.current = null;
+    setPracticeMode(false);
     const nextRound = response.round as Round;
     if (!nextRound || nextRound.game !== gameId) {
       setNotice(t.games.notSaved);
@@ -84,8 +119,13 @@ export default function GamesPage() {
   const submit = useCallback(async () => {
     if (!payload.current || sent.current) return;
     sent.current = true;
+    if (practiceRef.current) {
+      setResult(finishPractice(practiceRef.current, payload.current, Date.now()));
+      setPhase("finished");
+      return;
+    }
     setBusy(true);
-    const response = await submitGameAction({
+    const response = await api.submit({
       attemptId: attemptRef.current,
       idempotencyKey: idempotencyKey.current,
       events: payload.current,
@@ -99,7 +139,7 @@ export default function GamesPage() {
       setResult(response);
     }
     setPhase("finished");
-  }, []);
+  }, [api]);
 
   const complete = useCallback((events: unknown) => {
     if (payload.current) return;
@@ -186,6 +226,7 @@ export default function GamesPage() {
             <div className="mb-4">
               <Button variant="ghost" size="sm" onClick={() => setPhase("menu")}>← {t.games.backToGames}</Button>
             </div>
+            {practiceMode ? <p className="mb-2 rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground" role="note">{t.games.practiceMode}</p> : null}
             <div className="min-w-0 overflow-x-hidden rounded-2xl border border-border bg-card p-3 sm:p-6">{gameView}</div>
           </motion.div>
         ) : null}
@@ -200,7 +241,7 @@ export default function GamesPage() {
               <>
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.games.finalScore}</p>
                 <p className="text-5xl font-bold tabular-nums text-primary">{result.score}</p>
-                <p className="text-sm leading-relaxed text-muted-foreground">{t.games.verifiedScore}: {result.xpGranted} XP · {t.games.levelLabel} {result.level} · {t.games.streak} {result.streak}</p>
+                {result.practice ? <p className="text-sm leading-relaxed text-muted-foreground" role="note">{t.games.practiceNote}</p> : <p className="text-sm leading-relaxed text-muted-foreground">{t.games.verifiedScore}: {result.xpGranted} XP · {t.games.levelLabel} {result.level} · {t.games.streak} {result.streak}</p>}
                 {activeGame === "typing" ? (
                   <p className="text-sm text-muted-foreground">
                     {t.games.wpm} {(result.stats.wpmDeci ?? 0) / 10} · {t.games.accuracy} {Math.round((result.stats.accuracyMillis ?? 0) / 10)}% · {t.games.errors} {result.stats.errors ?? 0} · {t.games.corrected} {result.stats.corrected ?? 0}

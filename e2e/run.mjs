@@ -13,6 +13,8 @@ mkdirSync(target, { recursive: true });
 copyFileSync(path.join(root, "e2e/games/harness-page.tsx"), path.join(target, "page.tsx"));
 mkdirSync(path.join(target, "dashboard"), { recursive: true });
 copyFileSync(path.join(root, "e2e/mobile/harness-dashboard.tsx"), path.join(target, "dashboard/page.tsx"));
+mkdirSync(path.join(target, "gamespage"), { recursive: true });
+copyFileSync(path.join(root, "e2e/games/harness-gamespage.tsx"), path.join(target, "gamespage/page.tsx"));
 mkdirSync(path.join(target, "toolbox"), { recursive: true });
 copyFileSync(path.join(root, "e2e/games/harness-toolbox.tsx"), path.join(target, "toolbox/page.tsx"));
 
