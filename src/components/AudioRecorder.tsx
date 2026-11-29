@@ -17,20 +17,33 @@ export default function AudioRecorder({ onRecordingComplete, className }: AudioR
   const [extension, setExtension] = useState('webm');
   const streamRef = useRef<MediaStream | null>(null);
   const urlRef = useRef<string | null>(null);
+  const mountedRef = useRef(true);
+  const startingRef = useRef(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  useEffect(() => () => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (timerRef.current) clearInterval(timerRef.current);
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+    };
   }, []);
 
   const startRecording = useCallback(async () => {
     if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia) { toast.error(t.recorder.notSupported); return; }
+    if (startingRef.current) return;
+    startingRef.current = true;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // The permission prompt can be answered after the recorder was closed: release the microphone.
+      if (!mountedRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       streamRef.current = stream;
       const mediaRecorder = new MediaRecorder(stream);
       mediaRecorderRef.current = mediaRecorder;
@@ -53,7 +66,7 @@ export default function AudioRecorder({ onRecordingComplete, className }: AudioR
       mediaRecorder.start();
       setRecording(true);
       timerRef.current = setInterval(() => setDuration(d => d + 1), 1000);
-    } catch { toast.error(t.recorder.micDenied); }
+    } catch { toast.error(t.recorder.micDenied); } finally { startingRef.current = false; }
   }, [onRecordingComplete, t]);
 
   const stopRecording = useCallback(() => { mediaRecorderRef.current?.stop(); setRecording(false); }, []);

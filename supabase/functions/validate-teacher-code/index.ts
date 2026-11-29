@@ -69,10 +69,10 @@ Deno.serve(async (req) => {
       JSON.stringify({ valid: isValid }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
+  } catch {
+    // Do not echo internal error text to the caller.
     return new Response(
-      JSON.stringify({ valid: false, error: msg }),
+      JSON.stringify({ valid: false, error: "Internal error" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
