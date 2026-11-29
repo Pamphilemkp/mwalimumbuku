@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test features/auth/*.test.mts lib/admin/*.test.mts lib/auth/*.test.mts lib/assessment/*.test.mts lib/email/*.test.mts lib/games/*.test.mts lib/payments/*.test.mts lib/portals/*.test.mts lib/rewards/*.test.mts lib/storage/*.test.mts lib/supabase/*.test.mts lib/http/*.test.mts services/auth/*.test.mts supabase/tests/*.test.mts"
+    "test": "node --test features/auth/*.test.mts lib/admin/*.test.mts lib/auth/*.test.mts lib/assessment/*.test.mts lib/email/*.test.mts lib/games/*.test.mts lib/payments/*.test.mts lib/portals/*.test.mts lib/rewards/*.test.mts lib/storage/*.test.mts lib/toolbox/*.test.mts lib/supabase/*.test.mts lib/http/*.test.mts services/auth/*.test.mts supabase/tests/*.test.mts",
+    "test:e2e": "node e2e/games/run.mjs games.spec.mjs && node e2e/games/run.mjs toolbox.spec.mjs"
   },
   "engines": {
     "node": ">=20.9.0"

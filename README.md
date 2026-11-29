@@ -1,6 +1,6 @@
 # Mwalimu Mbuku
 
-Next.js App Router application at the repository root. This phase covers password sign-in, a cookie session, and a single role check. Courses, homework, assessments, games, and the other product screens are not in this tree yet. See [MIGRATION_INVENTORY.md](MIGRATION_INVENTORY.md).
+Next.js App Router application at the repository root for students, parents, teachers and administrators in the Democratic Republic of Congo. It includes password sign-in with a cookie session, role-based dashboards, courses, lessons, exercises and homework, grades and progress, messaging, support, attendance and live sessions, six server-verified educational games with XP and badges, a toolbox (calculator, spell checker, dictation, text reader, recorder) and an administration area. What was migrated from the earlier Vite app, and how it was verified, is in [PARITY.md](PARITY.md). Phase 18 repairs are in [PHASE_18_REPORT.md](PHASE_18_REPORT.md).
 
 ## Local commands
 
@@ -22,6 +22,12 @@ npm run build
 ```
 
 Tests use the Node.js test runner. They do not call Supabase and they do not use a password.
+
+Browser checks for the six games and the five toolbox tools use the Playwright and Chromium that are already installed in the cloud workspace (they are not project dependencies). They start `next dev`, mount the real components on a temporary test-only page, play them, and remove the page again:
+
+```bash
+npm run test:e2e
+```
 
 ## Environment variables
 

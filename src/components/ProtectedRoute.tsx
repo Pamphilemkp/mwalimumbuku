@@ -22,7 +22,9 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
   }
 
   if (!user) return <Navigate to="/login" replace />;
-  if (allowedRoles && role && !allowedRoles.includes(role)) {
+  // Fail closed: a role that could not be loaded is not an allowed role. The server
+  // page and the database policies are the real boundary; this keeps the UI honest.
+  if (allowedRoles && (!role || !allowedRoles.includes(role))) {
     return <Navigate to="/dashboard" replace />;
   }
 
