@@ -8,7 +8,7 @@ import { useSubscription, isPremium as checkPremium } from '@/src/hooks/useSubsc
 import { supabase } from '@/src/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Input } from '@/src/components/ui/input';
-import { Badge } from '@/src/components/ui/badge';
+
 import { Button } from '@/src/components/ui/button';
 import { BookOpen, Search, CheckCircle2, Crown, Lock, Filter, GraduationCap, Sparkles, Users } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -76,7 +76,7 @@ export default function CourseBrowser() {
       qc.invalidateQueries({ queryKey: ['enrollment-counts'] });
       toast.success(t.courseBrowser.enrolledSuccess);
     },
-    onError: (e: any, _courseId, context) => {
+    onError: (e, _courseId, context) => {
       // Rollback optimistic update
       if (context?.prev) qc.setQueryData(['enrollments', user?.id], context.prev);
       toast.error(e.message);
@@ -103,7 +103,6 @@ export default function CourseBrowser() {
 
   const enrolledCount = enrolledIds?.length ?? 0;
   const totalCourses = courses?.length ?? 0;
-  const premiumCount = courses?.filter((c) => c.is_premium).length ?? 0;
 
   return (
     <div className="space-y-6">

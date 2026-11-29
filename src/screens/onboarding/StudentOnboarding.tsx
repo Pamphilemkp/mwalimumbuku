@@ -12,8 +12,21 @@ import { Textarea } from '@/src/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/src/components/ui/select';
 import { toast } from '@/src/components/ui/sonner';
 import { useQueryClient } from '@tanstack/react-query';
+import { errorMessage } from '@/src/lib/errors';
+import { mergeKnown } from '@/src/lib/form';
+import { ageInYears } from '@/src/lib/time';
 
 const STEPS = ['Identité', 'Coordonnées', 'École', 'Objectifs', 'Tuteur'];
+
+const DEFAULTS = {
+    full_name: '', avatar_url: '', gender: '', date_of_birth: '',
+    phone: '', address: '', country: 'RDC', city: '', preferred_language: 'fr',
+    school_name: '', student_id_external: '', class_level: '', learning_language: 'fr',
+    academic_goals: '', subjects_of_interest: '', weak_subjects: '',
+    emergency_contact_name: '', emergency_contact_phone: '',
+    guardian_name: '', guardian_phone: '', guardian_email: '',
+  };
+type FormState = typeof DEFAULTS;
 
 export default function StudentOnboarding() {
   const { user } = useAuth();
@@ -22,14 +35,7 @@ export default function StudentOnboarding() {
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
   const edited = useRef(false);
-  const [data, setData] = useState<any>({
-    full_name: '', avatar_url: '', gender: '', date_of_birth: '',
-    phone: '', address: '', country: 'RDC', city: '', preferred_language: 'fr',
-    school_name: '', student_id_external: '', class_level: '', learning_language: 'fr',
-    academic_goals: '', subjects_of_interest: '', weak_subjects: '',
-    emergency_contact_name: '', emergency_contact_phone: '',
-    guardian_name: '', guardian_phone: '', guardian_email: '',
-  });
+  const [data, setData] = useState<FormState>({ ...DEFAULTS });
 
   useEffect(() => {
     const userId = user?.id;
@@ -39,31 +45,25 @@ export default function StudentOnboarding() {
       const { data: p } = await supabase.from('profiles').select('*').eq('user_id', userId).maybeSingle();
       const { data: sp } = await supabase.from('student_profiles').select('*').eq('user_id', userId).maybeSingle();
       if (cancelled || edited.current) return;
-      setData((d: any) => ({
-        ...d,
-        ...(p ?? {}),
-        ...(sp ?? {}),
+      const guardian = (sp?.guardian_info ?? null) as { name?: string; phone?: string; email?: string } | null;
+      setData((d) => mergeKnown(d, p, sp, {
         date_of_birth: p?.date_of_birth ?? '',
         subjects_of_interest: (sp?.subjects_of_interest ?? []).join(', '),
         weak_subjects: (sp?.weak_subjects ?? []).join(', '),
-        guardian_name: (sp?.guardian_info as any)?.name ?? '',
-        guardian_phone: (sp?.guardian_info as any)?.phone ?? '',
-        guardian_email: (sp?.guardian_info as any)?.email ?? '',
+        guardian_name: guardian?.name ?? '',
+        guardian_phone: guardian?.phone ?? '',
+        guardian_email: guardian?.email ?? '',
       }));
       if (p?.onboarding_step) setStep(Math.min(p.onboarding_step, STEPS.length - 1));
     })();
     return () => { cancelled = true; };
   }, [user?.id]);
 
-  const set = (k: string, v: any) => {
+  const set = (k: keyof FormState, v: string | number) => {
     edited.current = true;
-    setData((d: any) => ({ ...d, [k]: v }));
+    setData((d) => ({ ...d, [k]: v }));
   };
-  const computeAge = (dob: string) => {
-    if (!dob) return null;
-    const d = new Date(dob);
-    return Math.floor((Date.now() - d.getTime()) / (365.25 * 24 * 3600 * 1000));
-  };
+  const computeAge = (dob: string) => ageInYears(dob);
 
   const saveStep = async (nextStep: number, complete = false) => {
     if (!user) return;
@@ -100,8 +100,8 @@ export default function StudentOnboarding() {
       } else {
         setStep(nextStep);
       }
-    } catch (err: any) {
-      toast.error(err.message || 'Erreur lors de la sauvegarde');
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, 'Erreur lors de la sauvegarde'));
     } finally {
       setSaving(false);
     }
@@ -121,7 +121,7 @@ export default function StudentOnboarding() {
       currentStep={step}
       totalSteps={STEPS.length}
       stepTitle={STEPS[step]}
-      canProceed={validate()}
+      canProceed={Boolean(validate())}
       isSubmitting={saving}
       onPrev={() => setStep((s) => Math.max(0, s - 1))}
       onNext={() => saveStep(step + 1)}
@@ -156,16 +156,16 @@ export default function StudentOnboarding() {
           <div><Label>Pays</Label><Input value={data.country} onChange={(e) => set('country', e.target.value)} /></div>
           <div><Label>Ville *</Label><Input value={data.city} onChange={(e) => set('city', e.target.value)} /></div>
           <div className="sm:col-span-2"><Label>Adresse</Label><Input value={data.address} onChange={(e) => set('address', e.target.value)} /></div>
-          <div><Label>Contact d'urgence — nom</Label><Input value={data.emergency_contact_name} onChange={(e) => set('emergency_contact_name', e.target.value)} /></div>
-          <div><Label>Contact d'urgence — téléphone</Label><Input value={data.emergency_contact_phone} onChange={(e) => set('emergency_contact_phone', e.target.value)} /></div>
+          <div><Label>Contact d&apos;urgence — nom</Label><Input value={data.emergency_contact_name} onChange={(e) => set('emergency_contact_name', e.target.value)} /></div>
+          <div><Label>Contact d&apos;urgence — téléphone</Label><Input value={data.emergency_contact_phone} onChange={(e) => set('emergency_contact_phone', e.target.value)} /></div>
         </div>
       )}
       {step === 2 && (
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="sm:col-span-2"><Label>Nom de l'école *</Label><Input value={data.school_name} onChange={(e) => set('school_name', e.target.value)} /></div>
+          <div className="sm:col-span-2"><Label>Nom de l&apos;école *</Label><Input value={data.school_name} onChange={(e) => set('school_name', e.target.value)} /></div>
           <div><Label>ID élève (optionnel)</Label><Input value={data.student_id_external} onChange={(e) => set('student_id_external', e.target.value)} /></div>
           <div><Label>Classe / Niveau *</Label><Input value={data.class_level} onChange={(e) => set('class_level', e.target.value)} placeholder="ex. 5ème" /></div>
-          <div className="sm:col-span-2"><Label>Langue d'apprentissage préférée</Label>
+          <div className="sm:col-span-2"><Label>Langue d&apos;apprentissage préférée</Label>
             <Select value={data.learning_language} onValueChange={(v) => set('learning_language', v)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -182,7 +182,7 @@ export default function StudentOnboarding() {
         <div className="space-y-4">
           <div><Label>Objectifs académiques</Label>
             <Textarea rows={3} value={data.academic_goals} onChange={(e) => set('academic_goals', e.target.value)} placeholder="Que veux-tu accomplir cette année ?" /></div>
-          <div><Label>Matières d'intérêt (séparées par virgules)</Label>
+          <div><Label>Matières d&apos;intérêt (séparées par virgules)</Label>
             <Input value={data.subjects_of_interest} onChange={(e) => set('subjects_of_interest', e.target.value)} placeholder="Maths, Sciences, Histoire" /></div>
           <div><Label>Matières à renforcer</Label>
             <Input value={data.weak_subjects} onChange={(e) => set('weak_subjects', e.target.value)} placeholder="Français, Anglais" /></div>

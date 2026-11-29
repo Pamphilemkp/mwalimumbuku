@@ -9,6 +9,7 @@ import { useAuth } from '@/src/hooks/useAuth';
 import LanguageSwitcher from '@/src/components/LanguageSwitcher';
 const logo = "/logo.png";
 import { cn } from '@/src/lib/utils';
+import Image from 'next/image';
 
 export default function Index() {
   const { t } = useLanguage();
@@ -45,7 +46,7 @@ export default function Index() {
       <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-lg">
         <nav className="container flex h-14 sm:h-16 items-center justify-between px-4">
           <div className="flex items-center gap-2">
-            <img src={logo} alt="Mwalimu Mbuku" className="h-8 w-8 sm:h-10 sm:w-10 object-contain" />
+            <Image src={logo} alt="Mwalimu Mbuku" width={96} height={96} className="h-8 w-8 sm:h-10 sm:w-10 object-contain" />
             <span className="font-display text-lg sm:text-xl font-bold text-foreground">{t.appName}</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">

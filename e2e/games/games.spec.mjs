@@ -97,7 +97,7 @@ const players = {
     }
   },
   async memory(page, round, { mistakes = 0 } = {}) {
-    const cards = () => page.getByRole("gridcell");
+    const cards = () => page.locator("[aria-pressed]");
     for (let w = 0; w < round.waves.length; w += 1) {
       const deck = round.waves[w];
       const used = new Set();

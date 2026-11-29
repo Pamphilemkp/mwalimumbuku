@@ -10,6 +10,7 @@ import { Textarea } from '@/src/components/ui/textarea';
 import { toast } from '@/src/components/ui/sonner';
 import { motion } from 'framer-motion';
 import { Skeleton } from '@/src/components/ui/skeleton';
+import { errorMessage } from '@/src/lib/errors';
 
 const MOOD_KEYS = ['Happy', 'Neutral', 'Sad', 'Frustrated', 'Excited'] as const;
 const MOOD_EMOJIS: Record<string, string> = { Happy: '😊', Neutral: '😐', Sad: '😢', Frustrated: '😤', Excited: '🤩' };
@@ -37,7 +38,7 @@ export default function MoodPage() {
       if (error) throw error;
     },
     onSuccess: () => { toast.success(t.mood.moodLogged); setSelectedMood(''); setNote(''); qc.invalidateQueries({ queryKey: ['moods'] }); },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   return (

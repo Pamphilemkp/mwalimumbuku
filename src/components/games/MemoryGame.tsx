@@ -120,7 +120,9 @@ export default function MemoryGame({
   }
 
   const flipRef = useRef(flip);
-  flipRef.current = flip;
+  useEffect(() => {
+    flipRef.current = flip;
+  });
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -158,14 +160,13 @@ export default function MemoryGame({
       <p className="text-xs text-muted-foreground">{t.games.keyboardMemory}</p>
       <Progress value={totalPairs === 0 ? 0 : (found / totalPairs) * 100} className="h-2 bg-muted" />
       <PlaySurface>
-        <div className="grid grid-cols-4 gap-1.5 sm:gap-2" role="grid">
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-2" role="group" aria-label={t.games.hiddenCard}>
           {deck.map((emoji, index) => {
             const shown = faceUp.includes(index) || matched.includes(index);
             return (
               <button
                 key={`${wave}-${index}`}
                 type="button"
-                role="gridcell"
                 aria-label={shown ? emoji : t.games.hiddenCard}
                 aria-pressed={shown}
                 onClick={() => {

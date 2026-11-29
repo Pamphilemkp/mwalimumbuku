@@ -11,6 +11,7 @@ import { Button } from '@/src/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/src/components/ui/select';
 import { toast } from '@/src/components/ui/sonner';
 import { Megaphone, Send, Loader2 } from 'lucide-react';
+import { errorMessage } from '@/src/lib/errors';
 
 type Audience = 'all' | 'student' | 'parent' | 'teacher';
 
@@ -31,8 +32,8 @@ export default function AdminAnnouncementsPage() {
       if (!result.ok) throw new Error(result.message);
       toast.success(result.message);
       setTitle(''); setMessage('');
-    } catch (err: any) {
-      toast.error(err.message || 'Erreur');
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, 'Erreur'));
     } finally {
       setSending(false);
     }
@@ -73,7 +74,7 @@ export default function AdminAnnouncementsPage() {
         </div>
         <Button onClick={send} disabled={sending} className="w-full">
           {sending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
-          Envoyer l'annonce
+          Envoyer l&apos;annonce
         </Button>
       </Card>
     </motion.div>

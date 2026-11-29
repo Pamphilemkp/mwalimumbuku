@@ -21,6 +21,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { fr, enUS } from 'date-fns/locale';
 import { usePagination } from '@/src/hooks/usePagination';
 import PaginationControls from '@/src/components/PaginationControls';
+import { errorMessage } from '@/src/lib/errors';
 
 const CATEGORIES = ['general', 'homework', 'announcements', 'resources', 'social'] as const;
 
@@ -77,7 +78,7 @@ export default function ForumPage() {
       if (!result.ok) throw new Error(result.message);
     },
     onSuccess: () => { toast.success(t.forum.postCreated); setTitle(''); setContent(''); setCategory('general'); setDialogOpen(false); qc.invalidateQueries({ queryKey: ['forum-posts'] }); },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   const createReply = useMutation({
@@ -86,23 +87,23 @@ export default function ForumPage() {
       if (!result.ok) throw new Error(result.message);
     },
     onSuccess: () => { toast.success(t.forum.replyPosted); setReplyContent(''); qc.invalidateQueries({ queryKey: ['forum-replies', selectedPost] }); },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   const deletePost = useMutation({
     mutationFn: async (postId: string) => { const { error } = await supabase.from('forum_posts').delete().eq('id', postId); if (error) throw error; },
     onSuccess: () => { toast.success(t.forum.postDeleted); setSelectedPost(null); qc.invalidateQueries({ queryKey: ['forum-posts'] }); },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   const deleteReply = useMutation({
     mutationFn: async (replyId: string) => { const { error } = await supabase.from('forum_replies').delete().eq('id', replyId); if (error) throw error; },
     onSuccess: () => { toast.success(t.forum.replyDeleted); qc.invalidateQueries({ queryKey: ['forum-replies', selectedPost] }); },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   const isAdmin = role === 'admin';
-  const activePost = posts?.find((p: any) => p.id === selectedPost);
+  const activePost = posts?.find((p) => p.id === selectedPost);
   const catLabel = (c: string) => t.forum.categories[c as keyof typeof t.forum.categories] || c;
   const postsPagination = usePagination(posts, 5);
 
@@ -140,7 +141,7 @@ export default function ForumPage() {
               <MessageSquare className="mb-3 h-10 w-10 text-muted-foreground/40" />
               <p className="text-muted-foreground">{t.forum.noPosts}</p>
             </div>
-          ) : postsPagination.paginatedItems.map((post: any) => (
+          ) : postsPagination.paginatedItems.map((post) => (
             <button key={post.id} onClick={() => setSelectedPost(post.id)}
               className={`w-full text-left rounded-xl border p-4 transition-colors ${selectedPost === post.id ? 'border-primary bg-primary/5' : 'border-border bg-card hover:border-primary/30'}`}>
               <div className="flex items-start justify-between gap-2">
@@ -176,7 +177,7 @@ export default function ForumPage() {
               </div>
               <div className="space-y-3">
                 <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">{t.forum.replies}</h3>
-                {replies?.map((r: any) => (
+                {replies?.map((r) => (
                   <div key={r.id} className="rounded-lg border border-border bg-card p-4">
                     <div className="flex items-start justify-between">
                       <p className="text-sm text-foreground/90 flex-1">{r.content}</p>

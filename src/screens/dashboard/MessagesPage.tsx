@@ -16,6 +16,7 @@ import { Send, MessageCircle, User, Search } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
 import { fr, enUS } from 'date-fns/locale';
+import { errorMessage } from '@/src/lib/errors';
 
 export default function MessagesPage() {
   const { user } = useAuth();
@@ -33,7 +34,7 @@ export default function MessagesPage() {
       const { data, error } = await supabase.from('messages').select('*').or(`sender_id.eq.${user!.id},receiver_id.eq.${user!.id}`).order('created_at', { ascending: false });
       if (error) throw error;
       const contactIds = new Set<string>();
-      data.forEach((m: any) => { if (m.sender_id !== user!.id) contactIds.add(m.sender_id); if (m.receiver_id !== user!.id) contactIds.add(m.receiver_id); });
+      data.forEach((m) => { if (m.sender_id !== user!.id) contactIds.add(m.sender_id); if (m.receiver_id !== user!.id) contactIds.add(m.receiver_id); });
       if (contactIds.size === 0) return [];
       const ids = Array.from(contactIds);
       const labels = await supabase.from('profile_labels').select('user_id, full_name').in('user_id', ids);
@@ -42,10 +43,10 @@ export default function MessagesPage() {
         : labels.data;
       if (labels.error && !missingSchema(labels.error)) throw labels.error;
       return Array.from(contactIds).map((cid) => {
-        const msgs = data.filter((m: any) => m.sender_id === cid || m.receiver_id === cid);
+        const msgs = data.filter((m) => m.sender_id === cid || m.receiver_id === cid);
         const lastMsg = msgs[0];
-        const unread = msgs.filter((m: any) => m.sender_id === cid && !m.is_read).length;
-        const profile = profiles?.find((p: any) => p.user_id === cid);
+        const unread = msgs.filter((m) => m.sender_id === cid && !m.is_read).length;
+        const profile = profiles?.find((p) => p.user_id === cid);
         return { contactId: cid, name: profile?.full_name || 'User', lastMessage: lastMsg?.content || '', lastAt: lastMsg?.created_at, unread };
       }).sort((a, b) => new Date(b.lastAt).getTime() - new Date(a.lastAt).getTime());
     },
@@ -59,7 +60,7 @@ export default function MessagesPage() {
     queryFn: async () => {
       const { data, error } = await supabase.from('messages').select('*').or(`and(sender_id.eq.${user!.id},receiver_id.eq.${selectedContact}),and(sender_id.eq.${selectedContact},receiver_id.eq.${user!.id})`).order('created_at');
       if (error) throw error;
-      const unreadIds = data.filter((m: any) => m.receiver_id === user!.id && !m.is_read).map((m: any) => m.id);
+      const unreadIds = data.filter((m) => m.receiver_id === user!.id && !m.is_read).map((m) => m.id);
       if (unreadIds.length > 0) { await supabase.from('messages').update({ is_read: true }).in('id', unreadIds); qc.invalidateQueries({ queryKey: ['conversations'] }); }
       return data;
     },
@@ -76,7 +77,7 @@ export default function MessagesPage() {
       if (!result.ok) throw new Error(result.message);
     },
     onSuccess: () => { setMessage(''); qc.invalidateQueries({ queryKey: ['messages'] }); qc.invalidateQueries({ queryKey: ['conversations'] }); },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   const { data: searchResults } = useQuery({
@@ -93,7 +94,7 @@ export default function MessagesPage() {
   });
 
   const filteredConversations = conversations?.filter((c) => c.name.toLowerCase().includes(search.toLowerCase()));
-  const contactName = conversations?.find((c) => c.contactId === selectedContact)?.name || searchResults?.find((s: any) => s.user_id === selectedContact)?.full_name || 'User';
+  const contactName = conversations?.find((c) => c.contactId === selectedContact)?.name || searchResults?.find((s) => s.user_id === selectedContact)?.full_name || 'User';
 
   return (
     <div className="space-y-6">
@@ -111,7 +112,7 @@ export default function MessagesPage() {
             </div>
           </div>
           <div className="flex-1 overflow-y-auto">
-            {search.length >= 2 && searchResults?.map((s: any) => (
+            {search.length >= 2 && searchResults?.map((s) => (
               <button key={s.user_id} onClick={() => { setSelectedContact(s.user_id); setSearch(''); }}
                 className="flex w-full items-center gap-3 border-b border-border px-4 py-3 text-left hover:bg-muted">
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/10"><User className="h-4 w-4 text-accent" /></div>
@@ -138,7 +139,7 @@ export default function MessagesPage() {
             <>
               <div className="border-b border-border px-5 py-3"><p className="font-medium text-foreground">{contactName}</p></div>
               <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3">
-                {chatMessages?.map((m: any) => (
+                {chatMessages?.map((m) => (
                   <div key={m.id} className={cn('max-w-[75%] rounded-2xl px-4 py-2.5 text-sm', m.sender_id === user!.id ? 'ml-auto bg-primary text-primary-foreground' : 'bg-muted text-foreground')}>
                     <p>{m.content}</p>
                     <p className={cn('mt-1 text-[10px]', m.sender_id === user!.id ? 'text-primary-foreground/60' : 'text-muted-foreground')}>

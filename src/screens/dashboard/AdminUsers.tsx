@@ -15,6 +15,7 @@ import { motion } from 'framer-motion';
 import { cn } from '@/src/lib/utils';
 import { usePagination } from '@/src/hooks/usePagination';
 import PaginationControls from '@/src/components/PaginationControls';
+import { errorMessage } from '@/src/lib/errors';
 
 export default function AdminUsers() {
   const qc = useQueryClient();
@@ -94,7 +95,7 @@ export default function AdminUsers() {
       setLinkStudentCode('');
       qc.invalidateQueries({ queryKey: ['admin-parent-links'] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   const roleMap = new Map(roles?.map((r) => [r.user_id, r.role]) ?? []);
@@ -114,7 +115,7 @@ export default function AdminUsers() {
     const s = search.toLowerCase();
     return (
       p.full_name?.toLowerCase().includes(s) ||
-      (p as any).student_code?.toLowerCase().includes(s) ||
+      p.student_code?.toLowerCase().includes(s) ||
       (roleMap.get(p.user_id) ?? '').toLowerCase().includes(s)
     );
   });
@@ -143,7 +144,7 @@ export default function AdminUsers() {
           <h1 className="font-display text-3xl font-bold text-foreground">Gestion des Utilisateurs</h1>
           <p className="mt-1 text-muted-foreground">{stats.total} utilisateurs enregistrés.</p>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            Les rôles et les rattachements d'école se gèrent dans Structure. Cette liste ne modifie pas un rôle et ne supprime pas un dossier.
+            Les rôles et les rattachements d&apos;école se gèrent dans Structure. Cette liste ne modifie pas un rôle et ne supprime pas un dossier.
           </p>
         </div>
       </div>
@@ -201,9 +202,9 @@ export default function AdminUsers() {
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <button onClick={() => { navigator.clipboard.writeText((p as any).student_code || ''); toast.success('Code copié !'); }}
+                      <button onClick={() => { navigator.clipboard.writeText(p.student_code || ''); toast.success('Code copié !'); }}
                         className="flex items-center gap-1 text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">
-                        {(p as any).student_code || '—'}
+                        {p.student_code || '—'}
                         <Copy className="h-3 w-3" />
                       </button>
                     </td>
@@ -247,12 +248,12 @@ export default function AdminUsers() {
       {/* Detail Dialog */}
       <Dialog open={!!detailDialog} onOpenChange={(o) => !o && setDetailDialog(null)}>
         <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
-          <DialogHeader><DialogTitle>Détails de l'utilisateur</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Détails de l&apos;utilisateur</DialogTitle></DialogHeader>
           {selectedProfile && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div><span className="text-muted-foreground">Nom:</span> <span className="font-medium text-foreground">{selectedProfile.full_name}</span></div>
-                <div><span className="text-muted-foreground">Code:</span> <span className="font-mono text-foreground">{(selectedProfile as any).student_code}</span></div>
+                <div><span className="text-muted-foreground">Code:</span> <span className="font-mono text-foreground">{selectedProfile.student_code}</span></div>
                 <div><span className="text-muted-foreground">Rôle:</span> <Badge variant="secondary" className="capitalize">{roleMap.get(selectedProfile.user_id)}</Badge></div>
                 <div><span className="text-muted-foreground">Inscrit:</span> <span>{new Date(selectedProfile.created_at).toLocaleDateString('fr-FR')}</span></div>
                 <div><span className="text-muted-foreground">Dyslexie:</span> <span>{selectedProfile.dyslexia_mode ? '✅ Activé' : '❌ Désactivé'}</span></div>
@@ -263,7 +264,7 @@ export default function AdminUsers() {
                 <div>
                   <h4 className="font-medium text-foreground mb-2">Cours inscrits ({selectedEnrollments.length})</h4>
                   <div className="space-y-1">
-                    {selectedEnrollments.map((e: any) => (
+                    {selectedEnrollments.map((e) => (
                       <div key={e.id} className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2 text-xs">
                         <span className="text-foreground">{e.courses?.title || 'Cours'}</span>
                         <span className="text-muted-foreground">{new Date(e.enrolled_at).toLocaleDateString('fr-FR')}</span>
@@ -320,7 +321,7 @@ export default function AdminUsers() {
           <DialogHeader><DialogTitle>Lier un enfant à ce parent</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Code de l'élève (STU-XXXXXX)</Label>
+              <Label>Code de l&apos;élève (STU-XXXXXX)</Label>
               <Input value={linkStudentCode} onChange={(e) => setLinkStudentCode(e.target.value)} placeholder="STU-..." />
             </div>
           </div>

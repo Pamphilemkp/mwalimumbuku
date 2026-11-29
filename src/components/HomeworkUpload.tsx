@@ -6,9 +6,10 @@ import { supabase } from '@/src/integrations/supabase/client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
-import { Upload, FileText, Loader2 } from 'lucide-react';
+import { Upload, Loader2 } from 'lucide-react';
 import { toast } from '@/src/components/ui/sonner';
 import { validateHomeworkFile } from '@/lib/assessment/files';
+import { errorMessage } from '@/src/lib/errors';
 
 interface HomeworkUploadProps {
   assignmentId: string;
@@ -64,7 +65,7 @@ export default function HomeworkUpload({ assignmentId, onUploaded }: HomeworkUpl
       qc.invalidateQueries({ queryKey: ['homework-submissions'] });
       onUploaded?.();
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   return (

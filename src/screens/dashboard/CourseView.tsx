@@ -10,7 +10,7 @@ import { useSubscription, isPremium as checkPremium } from '@/src/hooks/useSubsc
 import { Button } from '@/src/components/ui/button';
 import { Badge } from '@/src/components/ui/badge';
 import { cn } from '@/src/lib/utils';
-import { BookOpen, CheckCircle2, XCircle, ChevronRight, RotateCcw, Trophy, Lock, Crown, Volume2 } from 'lucide-react';
+import { BookOpen, CheckCircle2, XCircle, ChevronRight, RotateCcw, Trophy, Lock, Crown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TextToSpeech from '@/src/components/TextToSpeech';
 import { toast } from '@/src/components/ui/sonner';
@@ -71,12 +71,12 @@ export default function CourseView() {
   const [submitted, setSubmitted] = useState<Record<string, { is_correct: boolean; points_earned: number }>>({});
   const [retaking, setRetaking] = useState<Set<string>>(new Set());
   const gradingRef = useRef(new Set<string>());
-  const [, setGradingTick] = useState(0);
+  const [gradingIds, setGradingIds] = useState<Set<string>>(new Set());
 
   const handleAnswer = async (exerciseId: string, answer: string) => {
     if (gradingRef.current.has(exerciseId)) return;
     gradingRef.current.add(exerciseId);
-    setGradingTick((value) => value + 1);
+    setGradingIds((prev) => new Set(prev).add(exerciseId));
     setAnswers((prev) => ({ ...prev, [exerciseId]: answer }));
 
     const { data, error } = await supabase.rpc('check_answer', {
@@ -85,7 +85,7 @@ export default function CourseView() {
     });
 
     gradingRef.current.delete(exerciseId);
-    setGradingTick((value) => value + 1);
+    setGradingIds((prev) => { const next = new Set(prev); next.delete(exerciseId); return next; });
     if (error) {
       toast.error(error.message);
       return;
@@ -122,14 +122,6 @@ export default function CourseView() {
       cancelled = true;
     };
   }, [user, selectedLessonId]);
-
-  // Calculate lesson completion
-  const lessonCompletion = useMemo(() => {
-    if (!lessons || !exercises) return new Map<string, number>();
-    const map = new Map<string, number>();
-    // We only have exercises for the selected lesson, so can't calc for all
-    return map;
-  }, [lessons, exercises]);
 
   // Current lesson exercise stats
   const currentExerciseStats = useMemo(() => {
@@ -221,8 +213,8 @@ export default function CourseView() {
                   </div>
 
                   {/* YouTube video embed */}
-                  {(selectedLesson as any).video_url && (() => {
-                    const url = (selectedLesson as any).video_url as string;
+                  {selectedLesson.video_url && (() => {
+                    const url = selectedLesson.video_url as string;
                     const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
                     const videoId = match?.[1];
                     if (!videoId) return null;
@@ -292,7 +284,7 @@ export default function CourseView() {
                       const isRetaking = retaking.has(ex.id);
                       const activeResult = currentResult || (!isRetaking && previousResult ? { is_correct: previousResult.is_correct, points_earned: previousResult.points_earned } : null);
                       const isSubmitted = !!activeResult;
-                      const isGrading = gradingRef.current.has(ex.id);
+                      const isGrading = gradingIds.has(ex.id);
                       const userAnswer = answers[ex.id] || (!isRetaking && previousResult?.answer);
 
                       return (

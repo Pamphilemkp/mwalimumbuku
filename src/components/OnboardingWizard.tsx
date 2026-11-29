@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { Progress } from '@/src/components/ui/progress';
 import { Button } from '@/src/components/ui/button';
 import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react';
+import Image from 'next/image';
 const logo = "/logo.png";
 
 interface Props {
@@ -32,7 +33,7 @@ export default function OnboardingWizard({
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-4">
-          <img src={logo} alt="Mwalimu Mbuku" className="h-9 w-9 object-contain" />
+          <Image src={logo} alt="Mwalimu Mbuku" width={96} height={96} className="h-9 w-9 object-contain" />
           <div className="flex-1">
             <h1 className="font-display text-base font-bold text-foreground">{title}</h1>
             {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}

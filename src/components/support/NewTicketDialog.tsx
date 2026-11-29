@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Label } from '@/src/components/ui/label';
 import { createTicket, SupportCategory, SupportPriority } from '@/src/hooks/useSupport';
 import { toast } from 'sonner';
+import { errorMessage } from '@/src/lib/errors';
 
 const CATEGORIES: { value: SupportCategory; label: string }[] = [
   { value: 'technical_issue', label: 'Problème technique' },
@@ -45,7 +46,7 @@ export default function NewTicketDialog({ children, onCreated }: { children: Rea
       toast.success('Ticket créé');
       setOpen(false); setSubject(''); setMessage(''); setCategory('general_inquiry'); setPriority('normal');
       onCreated?.(t.id);
-    } catch (e: any) { toast.error(e.message ?? 'Erreur'); }
+    } catch (e: unknown) { toast.error(errorMessage(e, 'Erreur')); }
     finally { setBusy(false); }
   };
 

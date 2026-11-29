@@ -17,6 +17,8 @@ import { useLanguage } from '@/src/i18n/LanguageContext';
 import LanguageSwitcher from '@/src/components/LanguageSwitcher';
 import PasswordStrength from '@/src/components/PasswordStrength';
 import AvatarUpload from '@/src/components/AvatarUpload';
+import { ageInYears } from '@/src/lib/time';
+import Image from 'next/image';
 const logo = "/logo.png";
 
 function SignupSection({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children: ReactNode }) {
@@ -74,11 +76,7 @@ export default function Signup() {
 
   if (!authLoading && user) return <Navigate to="/dashboard" replace />;
 
-  const computeAge = (d: string) => {
-    if (!d) return null;
-    const date = new Date(d);
-    return Math.floor((Date.now() - date.getTime()) / (365.25 * 864e5));
-  };
+  const computeAge = (d: string) => ageInYears(d);
 
   const validate = (): string | null => {
     if (!fullName.trim()) return 'Nom complet requis';
@@ -159,7 +157,7 @@ export default function Signup() {
           communication_language: preferredLanguage,
         });
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Profile update error:', err);
       // Non-blocking; user can still complete in dashboard
     }
@@ -188,7 +186,7 @@ export default function Signup() {
     <div className="flex min-h-screen">
       <div className="hidden lg:flex lg:w-2/5 items-center justify-center p-12 sticky top-0 h-screen" style={{ background: 'var(--gradient-hero)' }}>
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-md text-center">
-          <img src={logo} alt="Mwalimu Mbuku" className="mx-auto mb-6 h-24 w-24 object-contain" />
+          <Image src={logo} alt="Mwalimu Mbuku" width={96} height={96} className="mx-auto mb-6 h-24 w-24 object-contain" />
           <h1 className="mb-4 font-display text-4xl font-bold text-primary-foreground">{t.auth.joinUs}</h1>
           <p className="text-lg text-primary-foreground/80">{t.auth.startJourney}</p>
         </motion.div>
@@ -198,12 +196,12 @@ export default function Signup() {
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="w-full max-w-2xl space-y-6">
           <div className="flex justify-end"><LanguageSwitcher variant="outline" /></div>
           <div className="lg:hidden text-center">
-            <img src={logo} alt="Mwalimu Mbuku" className="mx-auto mb-3 h-14 w-14 object-contain" />
+            <Image src={logo} alt="Mwalimu Mbuku" width={96} height={96} className="mx-auto mb-3 h-14 w-14 object-contain" />
             <h1 className="font-display text-2xl font-bold">{t.appName}</h1>
           </div>
           <div>
             <h2 className="font-display text-3xl font-bold">{t.auth.createAccount}</h2>
-            <p className="mt-2 text-muted-foreground">Remplissez tout en une seule étape — pas d'onboarding supplémentaire.</p>
+            <p className="mt-2 text-muted-foreground">Remplissez tout en une seule étape — pas d&apos;onboarding supplémentaire.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
@@ -312,7 +310,7 @@ export default function Signup() {
                 <SignupSection icon={GraduationCap} title="Scolarité">
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="space-y-2 sm:col-span-2">
-                      <Label>Nom de l'école *</Label>
+                      <Label>Nom de l&apos;école *</Label>
                       <Input value={schoolName} onChange={(e) => setSchoolName(e.target.value)} required />
                     </div>
                     <div className="space-y-2">
@@ -320,7 +318,7 @@ export default function Signup() {
                       <Input value={classLevel} onChange={(e) => setClassLevel(e.target.value)} placeholder="ex. 5ème" required />
                     </div>
                     <div className="space-y-2">
-                      <Label>Langue d'apprentissage</Label>
+                      <Label>Langue d&apos;apprentissage</Label>
                       <Select value={learningLanguage} onValueChange={setLearningLanguage}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
@@ -332,7 +330,7 @@ export default function Signup() {
                       </Select>
                     </div>
                     <div className="space-y-2 sm:col-span-2">
-                      <Label>Matières d'intérêt (séparées par virgules)</Label>
+                      <Label>Matières d&apos;intérêt (séparées par virgules)</Label>
                       <Input value={subjectsInterest} onChange={(e) => setSubjectsInterest(e.target.value)} placeholder="Maths, Sciences" />
                     </div>
                     <div className="space-y-2 sm:col-span-2">
@@ -373,7 +371,7 @@ export default function Signup() {
                     <Input value={occupation} onChange={(e) => setOccupation(e.target.value)} />
                   </div>
                   <div className="space-y-2">
-                    <Label>Lien avec l'enfant</Label>
+                    <Label>Lien avec l&apos;enfant</Label>
                     <Select value={relationship} onValueChange={setRelationship}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -386,7 +384,7 @@ export default function Signup() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Nombre d'enfants</Label>
+                    <Label>Nombre d&apos;enfants</Label>
                     <Input type="number" min={1} value={numChildren} onChange={(e) => setNumChildren(parseInt(e.target.value) || 1)} />
                   </div>
                 </div>

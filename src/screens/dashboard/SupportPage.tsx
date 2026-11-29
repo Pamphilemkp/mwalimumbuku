@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { useAuth } from '@/src/hooks/useAuth';
-import { useTickets, SupportTicket } from '@/src/hooks/useSupport';
+import { useTickets, type SupportTicket, type SupportPriority, type SupportStatus } from '@/src/hooks/useSupport';
 import SupportChat from '@/src/components/support/SupportChat';
 import NewTicketDialog from '@/src/components/support/NewTicketDialog';
 import { Button } from '@/src/components/ui/button';
@@ -41,7 +41,7 @@ export default function SupportPage() {
   const active = tickets.find((t) => t.id === activeId);
 
   const updateTicket = async (id: string, patch: Partial<SupportTicket>) => {
-    await (supabase as any).from('support_tickets').update(patch).eq('id', id);
+    await supabase.from('support_tickets').update(patch).eq('id', id);
   };
 
   return (
@@ -107,7 +107,7 @@ export default function SupportPage() {
                 </div>
                 {isStaff && (
                   <div className="flex flex-wrap gap-2">
-                    <Select value={active.priority} onValueChange={(v) => updateTicket(active.id, { priority: v as any })}>
+                    <Select value={active.priority} onValueChange={(v) => updateTicket(active.id, { priority: v as SupportPriority })}>
                       <SelectTrigger className="h-8 w-28"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="low">Faible</SelectItem>
@@ -116,7 +116,7 @@ export default function SupportPage() {
                         <SelectItem value="urgent">Urgente</SelectItem>
                       </SelectContent>
                     </Select>
-                    <Select value={active.status} onValueChange={(v) => updateTicket(active.id, { status: v as any })}>
+                    <Select value={active.status} onValueChange={(v) => updateTicket(active.id, { status: v as SupportStatus })}>
                       <SelectTrigger className="h-8 w-32"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {Object.entries(STATUS_LABEL).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}

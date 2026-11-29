@@ -38,9 +38,9 @@ export function SchoolAdminTools({
   return (
     <div className="mt-6 space-y-6 border-t border-border pt-6">
       <div>
-        <h3 className="font-display text-base font-semibold">Administration de l'école</h3>
+        <h3 className="font-display text-base font-semibold">Administration de l&apos;école</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          Les comptes existent déjà. Un code élève relie ce compte à cette école. Le courriel de notification reste dans l'application tant qu'aucun service de courriel n'est configuré au-delà de l'authentification.
+          Les comptes existent déjà. Un code élève relie ce compte à cette école. Le courriel de notification reste dans l&apos;application tant qu&apos;aucun service de courriel n&apos;est configuré au-delà de l&apos;authentification.
         </p>
       </div>
       <form action={setSchoolStatusAction} className="flex flex-wrap items-end gap-3">
@@ -59,13 +59,13 @@ export function SchoolAdminTools({
           <input type="hidden" name="schoolId" value={schoolId} />
           <p className="text-sm font-medium">Rattacher un enseignant</p>
           <input name="code" required minLength={4} maxLength={32} placeholder="Code du compte" aria-label="Code du compte enseignant" className={field} />
-          <button type="submit" className="h-10 rounded-md border border-border px-3 text-sm">Ajouter l'enseignant</button>
+          <button type="submit" className="h-10 rounded-md border border-border px-3 text-sm">Ajouter l&apos;enseignant</button>
         </form>
         <form action={addStudentMembershipAction} className="space-y-2">
           <input type="hidden" name="schoolId" value={schoolId} />
           <p className="text-sm font-medium">Rattacher un élève</p>
           <input name="code" required minLength={4} maxLength={32} placeholder="Code élève" aria-label="Code élève" className={field} />
-          <button type="submit" className="h-10 rounded-md border border-border px-3 text-sm">Ajouter l'élève</button>
+          <button type="submit" className="h-10 rounded-md border border-border px-3 text-sm">Ajouter l&apos;élève</button>
         </form>
       </div>
       <div className="overflow-x-auto">
@@ -81,7 +81,7 @@ export function SchoolAdminTools({
           <tbody>
             {rosterState === "error" ? (
               <tr>
-                <td colSpan={4} className="py-2 text-muted-foreground" role="alert">Les rattachements n'ont pas pu être chargés.</td>
+                <td colSpan={4} className="py-2 text-muted-foreground" role="alert">Les rattachements n&apos;ont pas pu être chargés.</td>
               </tr>
             ) : memberships.length === 0 ? (
               <tr>
@@ -107,9 +107,9 @@ export function SchoolAdminTools({
         </table>
       </div>
       <div className="space-y-2">
-        <p className="text-sm font-medium">Cours de l'école</p>
+        <p className="text-sm font-medium">Cours de l&apos;école</p>
         {courseState === "error" ? (
-          <p className="text-sm text-muted-foreground" role="alert">Les cours n'ont pas pu être chargés.</p>
+          <p className="text-sm text-muted-foreground" role="alert">Les cours n&apos;ont pas pu être chargés.</p>
         ) : courses.length === 0 ? (
           <p className="text-sm text-muted-foreground">Aucun cours rattaché à cette école.</p>
         ) : null}
@@ -130,12 +130,12 @@ export function SchoolAdminTools({
         <p className="text-sm font-medium">Avis aux enseignants</p>
         <input name="title" required minLength={2} maxLength={120} placeholder="Titre" aria-label="Titre de l'avis" className={field} />
         <textarea name="message" required minLength={2} maxLength={500} placeholder="Message" aria-label="Message de l'avis" className="min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
-        <button type="submit" className="h-10 rounded-md border border-border px-3 text-sm">Publier l'avis dans l'application</button>
+        <button type="submit" className="h-10 rounded-md border border-border px-3 text-sm">Publier l&apos;avis dans l&apos;application</button>
       </form>
       <div>
         <p className="text-sm font-medium">Journal</p>
         {auditState === "error" ? (
-          <p className="mt-1 text-sm text-muted-foreground" role="alert">Le journal n'a pas pu être chargé.</p>
+          <p className="mt-1 text-sm text-muted-foreground" role="alert">Le journal n&apos;a pas pu être chargé.</p>
         ) : audit.length === 0 ? (
           <p className="mt-1 text-sm text-muted-foreground">Aucune action administrative enregistrée.</p>
         ) : null}

@@ -11,15 +11,13 @@ import { Progress } from '@/src/components/ui/progress';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import { cn } from '@/src/lib/utils';
 import { Badge } from '@/src/components/ui/badge';
-import { useSubscription, isPremium as checkPremium } from '@/src/hooks/useSubscription';
 import StudentAssignments from '@/src/components/StudentAssignments';
 
 export default function StudentHome() {
-  const { user, role } = useAuth();
+  const { user } = useAuth();
   const { data: results } = useUserResults();
   const { data: badges } = useUserBadges();
   const { data: allCourses } = usePublishedCourses();
-  const { data: subscription } = useSubscription();
   const { t } = useLanguage();
 
   const { data: enrollments } = useQuery({
@@ -126,7 +124,7 @@ export default function StudentHome() {
             </Link>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {enrollments.slice(0, 3).map((e: any, i: number) => (
+            {enrollments.slice(0, 3).map((e, i: number) => (
               <Link key={e.course_id} to={`/dashboard/courses/${e.course_id}`}>
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
@@ -147,7 +145,7 @@ export default function StudentHome() {
 
       {/* Recommended courses (not enrolled yet) */}
       {allCourses && enrollments && (() => {
-        const enrolledSet = new Set(enrollments.map((e: any) => e.course_id));
+        const enrolledSet = new Set(enrollments.map((e) => e.course_id));
         const recommended = allCourses.filter(c => !enrolledSet.has(c.id) && !c.is_premium).slice(0, 3);
         if (recommended.length === 0) return null;
         return (
@@ -233,7 +231,7 @@ export default function StudentHome() {
                     <Target className="h-3.5 w-3.5 text-destructive" />
                   </div>
                 )}
-                <span className="text-sm text-foreground flex-1 truncate">{(r as any).exercises?.question ?? t.studentHome.exercise}</span>
+                <span className="text-sm text-foreground flex-1 truncate">{r.exercises?.question ?? t.studentHome.exercise}</span>
                 <span className="text-xs font-semibold text-primary bg-primary/10 rounded-full px-2 py-0.5">+{r.points_earned}</span>
               </motion.div>
             ))}

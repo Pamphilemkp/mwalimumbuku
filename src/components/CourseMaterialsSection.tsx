@@ -12,6 +12,7 @@ import { Badge } from '@/src/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/src/components/ui/dialog';
 import { FileText, Film, Image as ImageIcon, Presentation, Paperclip, Plus, Trash2, Upload } from 'lucide-react';
 import { toast } from '@/src/components/ui/sonner';
+import { errorMessage } from '@/src/lib/errors';
 
 type Material = {
   id: string; course_id: string; lesson_id: string | null;
@@ -19,7 +20,7 @@ type Material = {
   file_name: string | null; material_type: string; created_at: string;
 };
 
-const TYPES: { value: string; label: string; icon: any }[] = [
+const TYPES: { value: string; label: string; icon: React.ElementType }[] = [
   { value: 'pdf', label: 'PDF', icon: FileText },
   { value: 'video', label: 'Vidéo', icon: Film },
   { value: 'presentation', label: 'Présentation', icon: Presentation },
@@ -50,7 +51,7 @@ export default function CourseMaterialsSection({ courseId, lessons }: { courseId
   const { data: materials } = useQuery({
     queryKey: ['course-materials', courseId],
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('course_materials')
+      const { data, error } = await supabase.from('course_materials')
         .select('*').eq('course_id', courseId).order('created_at', { ascending: false });
       if (error) throw error;
       return data as Material[];
@@ -59,7 +60,7 @@ export default function CourseMaterialsSection({ courseId, lessons }: { courseId
 
   const del = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await (supabase as any).from('course_materials').delete().eq('id', id);
+      const { error } = await supabase.from('course_materials').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['course-materials', courseId] }),
@@ -73,7 +74,7 @@ export default function CourseMaterialsSection({ courseId, lessons }: { courseId
       const { error: upErr } = await supabase.storage.from('course-materials').upload(path, file);
       if (upErr) throw upErr;
       const { data: pub } = supabase.storage.from('course-materials').getPublicUrl(path);
-      const { error } = await (supabase as any).from('course_materials').insert({
+      const { error } = await supabase.from('course_materials').insert({
         course_id: courseId,
         lesson_id: lessonId === 'none' ? null : lessonId,
         title: title.trim(),
@@ -87,8 +88,8 @@ export default function CourseMaterialsSection({ courseId, lessons }: { courseId
       toast.success('Document ajouté');
       setOpen(false); setTitle(''); setDesc(''); setFile(null); setLessonId('none');
       qc.invalidateQueries({ queryKey: ['course-materials', courseId] });
-    } catch (e: any) {
-      toast.error(e.message ?? 'Erreur d\'upload');
+    } catch (e: unknown) {
+      toast.error(errorMessage(e, 'Erreur d\'upload'));
     } finally { setBusy(false); }
   };
 

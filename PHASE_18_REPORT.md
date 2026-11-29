@@ -56,14 +56,30 @@ Verified only through code reading and the existing database tests: roles, paren
 | Check | Result |
 |---|---|
 | `npm run typecheck` | PASS |
-| `npm test` | PASS, 130 of 130 (was 114 of 115) |
+| `npm test` | PASS, 133 of 133 (was 114 of 115) |
 | `npm run build` | PASS (dummy Supabase env values) |
 | `npm run test:e2e` | PASS, 38 game checks and 28 toolbox checks |
-| `npm run lint` | FAIL, 275 errors and 52 warnings (was 276 and 52). Not cleaned in this phase |
+| `npm run lint` | PASS, 0 errors and 0 warnings (was 276 errors and 52 warnings; see "Lint clean-up") |
+
+## Lint clean-up (follow-up commit)
+
+All 276 errors and 52 warnings were fixed in code, not silenced; there are no new `eslint-disable` comments. Main changes:
+- Escaped apostrophes and quotes in JSX text (87), removed unused imports and variables (38, including a wasted `parent_student` query in `ParentRolePage`).
+- Replaced every `any` (158): callbacks now use the inferred Supabase types, `supabase as any` casts were dropped (the tables are typed), errors use `src/lib/errors.ts`, onboarding forms use typed state (`src/lib/form.ts`), speech recognition has its own types, and the translations tree is now typed (`t: TranslationKeys`). `reward_ledger` was added to `src/integrations/supabase/types.ts` from its migration.
+- React hook rules: no refs read during render in the games (state instead), no impure time calls in render (`src/lib/time.ts`), no state set synchronously in effects (profile, admin settings, support hooks, mobile hook, signed file URLs), `GamesPage` callbacks are stable.
+- `<img>` replaced by `next/image` (logo is now optimized).
+
+Real defects found by the stricter typing and fixed:
+- `parent_student.student_id`, `homework_submissions.user_id` and `live_sessions.course_id` have no foreign key to `profiles` / `courses` in the migrations, but the screens embedded those tables in one query (`profiles!parent_student_student_id_fkey(...)`, `profiles:user_id(...)`, `courses(title)`). PostgREST rejects an embed without a relationship, so the parent dashboards, the teacher submissions list and the live-sessions list were at risk of showing nothing (the live-sessions page also ignored the error). They now read names and titles with a second query. Not confirmed against the hosted database.
+- `OnboardingPage` (the user guide) read `t.lang`, which does not exist, so French users always saw the English text.
+- The Memory game cards used `role="gridcell"` with `aria-pressed`, which is invalid; they are now plain buttons in a group.
+- Support polling ran every 15 s on its own timers; it now uses react-query, which pauses while the tab is hidden.
+- Sign-out now uses `location.replace` to an absolute `/login` URL.
+
+Not verified in a signed-in browser: every screen touched by this clean-up other than the games and toolbox. They compile, lint and build; their behaviour against Supabase is NOT TESTED.
 
 ## Remaining issues
 
-- Lint is still failing: mostly `no-explicit-any` (159), `no-unescaped-entities` (87) and unused variables in legacy screens, plus 33 `react-hooks` findings (for example refs read during render in the game components, which work in the browser tests). A mass edit of working screens was judged riskier than useful.
 - Streak and daily XP day boundary use `Asia/Nicosia` (migration `20261125180000`, `lib/rewards/economy.ts`, `lib/portals/time.ts`). It is applied consistently, so I did not change it; it needs a decision (Kinshasa and Lubumbashi are in different zones) and a migration.
 - No offline support, no service worker; verified games need a live connection. In-memory rate limiter is per serverless instance.
 - The hosted Supabase project was not inspected; whether all migrations are applied is unknown.

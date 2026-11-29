@@ -1317,6 +1317,13 @@ export const translations = {
 } as const;
 
 export type Language = keyof typeof translations;
-export type TranslationKeys = {
-  [K in keyof typeof translations['fr']]: (typeof translations['fr'])[K];
-} & Record<string, any>;
+type Widen<T> = T extends string
+  ? string
+  : T extends readonly (infer U)[]
+    ? readonly Widen<U>[]
+    : T extends object
+      ? { [K in keyof T]: Widen<T[K]> }
+      : T;
+
+/** The shape of one language's copy, with literal strings widened so both languages fit it. */
+export type TranslationKeys = Widen<(typeof translations)['fr']>;

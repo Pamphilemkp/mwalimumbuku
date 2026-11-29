@@ -12,7 +12,9 @@ interface Props {
 export default function GameTimer({ deadlineMs, onTimeUp }: Props) {
   const [remaining, setRemaining] = useState(() => Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000)));
   const onTimeUpRef = useRef(onTimeUp);
-  onTimeUpRef.current = onTimeUp;
+  useEffect(() => {
+    onTimeUpRef.current = onTimeUp;
+  });
 
   useEffect(() => {
     let fired = false;
@@ -29,8 +31,8 @@ export default function GameTimer({ deadlineMs, onTimeUp }: Props) {
     return () => window.clearInterval(id);
   }, [deadlineMs]);
 
-  const totalRef = useRef(Math.max(1, Math.ceil((deadlineMs - Date.now()) / 1000)));
-  const pct = Math.min(100, (remaining / totalRef.current) * 100);
+  const [total] = useState(() => Math.max(1, Math.ceil((deadlineMs - Date.now()) / 1000)));
+  const pct = Math.min(100, (remaining / total) * 100);
   const mins = Math.floor(remaining / 60);
   const secs = remaining % 60;
   const isLow = remaining <= 10;

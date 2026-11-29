@@ -1,9 +1,12 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 export function useStamps(minGap: number) {
-  const origin = useRef(typeof performance === "undefined" ? 0 : performance.now());
+  const origin = useRef(0);
+  useEffect(() => {
+    origin.current = performance.now();
+  }, []);
   const last = useRef(-minGap);
   const stamps = useRef<number[]>([]);
 

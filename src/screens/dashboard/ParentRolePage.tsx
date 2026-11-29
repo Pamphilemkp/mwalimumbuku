@@ -41,17 +41,6 @@ export default function ParentRolePage() {
     },
   });
 
-  const { data: links } = useQuery({
-    queryKey: ['parent-role-links', user?.id],
-    enabled: !!user,
-    queryFn: async () => {
-      const { data } = await supabase
-        .from('parent_student').select('student_id, profiles:student_id(full_name)')
-        .eq('parent_id', user!.id);
-      return data ?? [];
-    },
-  });
-
   const { data: recentMsgs } = useQuery({
     queryKey: ['parent-role-msgs', user?.id],
     enabled: !!user,
@@ -84,7 +73,7 @@ export default function ParentRolePage() {
         </h2>
         {children && children.length > 0 ? (
           <div className="grid gap-3 sm:grid-cols-2">
-            {children.map((c: any) => (
+            {children.map((c) => (
               <Card key={c.id} className="p-4">
                 <h3 className="font-medium text-foreground">{c.full_name}</h3>
                 {c.class_level && <p className="text-xs text-muted-foreground">{c.class_level}</p>}
@@ -127,7 +116,7 @@ export default function ParentRolePage() {
       {/* Strategies */}
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
-          <Lightbulb className="h-5 w-5 text-accent" /> Stratégies d'apprentissage
+          <Lightbulb className="h-5 w-5 text-accent" /> Stratégies d&apos;apprentissage
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {strategies.map((s, i) => (
@@ -146,7 +135,7 @@ export default function ParentRolePage() {
         </h2>
         {recentMsgs && recentMsgs.length > 0 ? (
           <div className="space-y-2">
-            {recentMsgs.map((m: any) => (
+            {recentMsgs.map((m) => (
               <Card key={m.id} className="p-3 text-sm">{m.content}</Card>
             ))}
           </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useSyncExternalStore, type ReactNode } from "react";
-import { translations, type Language } from "./translations";
+import { translations, type Language, type TranslationKeys } from "./translations";
 
 const STORAGE_KEY = "mwalimu-lang";
 const CHANGE_EVENT = "mwalimu-lang-change";
@@ -23,8 +23,7 @@ function subscribe(onStoreChange: () => void) {
 const LanguageContext = createContext<{
   lang: Language;
   setLang: (lang: Language) => void;
-  // The original copy object is large and both languages are read through the same keys.
-  t: any;
+  t: TranslationKeys;
 }>({
   lang: "fr",
   setLang: () => {},

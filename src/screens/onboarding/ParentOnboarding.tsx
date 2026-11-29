@@ -14,6 +14,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from '@/src/components/ui/sonner';
 import { Plus, Trash2 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
+import { errorMessage } from '@/src/lib/errors';
+import { mergeKnown } from '@/src/lib/form';
 
 const STEPS = ['Identité', 'Coordonnées', 'Famille', 'Vos enfants'];
 
@@ -34,6 +36,13 @@ const blankChild = (): Child => ({
   weaknesses: '', strengths: '', behavioral_notes: '', goals: '',
 });
 
+const DEFAULTS = {
+    full_name: '', avatar_url: '', phone: '', address: '', country: 'RDC', city: '',
+    preferred_language: 'fr', occupation: '', communication_language: 'fr',
+    relationship_to_child: 'parent', number_of_children: 1,
+  };
+type FormState = typeof DEFAULTS;
+
 export default function ParentOnboarding() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -41,11 +50,7 @@ export default function ParentOnboarding() {
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
   const edited = useRef(false);
-  const [data, setData] = useState<any>({
-    full_name: '', avatar_url: '', phone: '', address: '', country: 'RDC', city: '',
-    preferred_language: 'fr', occupation: '', communication_language: 'fr',
-    relationship_to_child: 'parent', number_of_children: 1,
-  });
+  const [data, setData] = useState<FormState>({ ...DEFAULTS });
   const [children, setChildren] = useState<Child[]>([blankChild()]);
 
   useEffect(() => {
@@ -59,18 +64,18 @@ export default function ParentOnboarding() {
         supabase.from('children_info').select('*').eq('parent_id', userId).order('created_at'),
       ]);
       if (cancelled || edited.current) return;
-      setData((d: any) => ({ ...d, ...(p ?? {}), ...(pp ?? {}) }));
+      setData((d) => mergeKnown(d, p, pp));
       if (kids && kids.length) {
-        setChildren(kids.map((k: any) => ({ ...k, age: k.age?.toString() ?? '' })));
+        setChildren(kids.map((k) => ({ ...k, class_level: k.class_level ?? '', learning_difficulties: k.learning_difficulties ?? '', weaknesses: k.weaknesses ?? '', strengths: k.strengths ?? '', behavioral_notes: k.behavioral_notes ?? '', goals: k.goals ?? '', age: k.age?.toString() ?? '' })));
       }
       if (p?.onboarding_step) setStep(Math.min(p.onboarding_step, STEPS.length - 1));
     })();
     return () => { cancelled = true; };
   }, [user?.id]);
 
-  const set = (k: string, v: any) => {
+  const set = (k: keyof FormState, v: string | number) => {
     edited.current = true;
-    setData((d: any) => ({ ...d, [k]: v }));
+    setData((d) => ({ ...d, [k]: v }));
   };
   const updateChild = (i: number, k: keyof Child, v: string) => {
     edited.current = true;
@@ -123,8 +128,8 @@ export default function ParentOnboarding() {
       } else {
         setStep(nextStep);
       }
-    } catch (err: any) {
-      toast.error(err.message || 'Erreur');
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, 'Erreur'));
     } finally {
       setSaving(false);
     }
@@ -142,7 +147,7 @@ export default function ParentOnboarding() {
       title="Bienvenue, parent"
       subtitle="Aidons-vous à mieux accompagner votre enfant"
       currentStep={step} totalSteps={STEPS.length} stepTitle={STEPS[step]}
-      canProceed={validate()} isSubmitting={saving}
+      canProceed={Boolean(validate())} isSubmitting={saving}
       onPrev={() => setStep((s) => Math.max(0, s - 1))}
       onNext={() => saveStep(step + 1)}
       onFinish={() => saveStep(STEPS.length, true)}
@@ -165,7 +170,7 @@ export default function ParentOnboarding() {
       {step === 2 && (
         <div className="grid gap-4 sm:grid-cols-2">
           <div><Label>Profession</Label><Input value={data.occupation} onChange={(e) => set('occupation', e.target.value)} /></div>
-          <div><Label>Lien avec l'enfant</Label>
+          <div><Label>Lien avec l&apos;enfant</Label>
             <Select value={data.relationship_to_child} onValueChange={(v) => set('relationship_to_child', v)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -206,7 +211,7 @@ export default function ParentOnboarding() {
                 <div><Label>Nom complet *</Label><Input value={child.full_name} onChange={(e) => updateChild(i, 'full_name', e.target.value)} /></div>
                 <div><Label>Classe</Label><Input value={child.class_level} onChange={(e) => updateChild(i, 'class_level', e.target.value)} /></div>
                 <div><Label>Âge</Label><Input type="number" value={child.age} onChange={(e) => updateChild(i, 'age', e.target.value)} /></div>
-                <div><Label>Difficultés d'apprentissage</Label><Input value={child.learning_difficulties} onChange={(e) => updateChild(i, 'learning_difficulties', e.target.value)} placeholder="ex. dyslexie" /></div>
+                <div><Label>Difficultés d&apos;apprentissage</Label><Input value={child.learning_difficulties} onChange={(e) => updateChild(i, 'learning_difficulties', e.target.value)} placeholder="ex. dyslexie" /></div>
                 <div><Label>Points faibles</Label><Input value={child.weaknesses} onChange={(e) => updateChild(i, 'weaknesses', e.target.value)} /></div>
                 <div><Label>Points forts</Label><Input value={child.strengths} onChange={(e) => updateChild(i, 'strengths', e.target.value)} /></div>
                 <div className="sm:col-span-2"><Label>Notes comportementales</Label><Textarea rows={2} value={child.behavioral_notes} onChange={(e) => updateChild(i, 'behavioral_notes', e.target.value)} /></div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/src/hooks/useAuth';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import { supabase } from '@/src/integrations/supabase/client';
@@ -11,18 +11,18 @@ import { Label } from '@/src/components/ui/label';
 import { Switch } from '@/src/components/ui/switch';
 import { toast } from '@/src/components/ui/sonner';
 import { Skeleton } from '@/src/components/ui/skeleton';
-import { Copy, Shield, Key, User, Settings, IdCard } from 'lucide-react';
+import { Copy, Key, User, IdCard } from 'lucide-react';
 import { Badge } from '@/src/components/ui/badge';
 import { motion } from 'framer-motion';
+import { errorMessage } from '@/src/lib/errors';
 
 export default function ProfilePage() {
   const { user, role } = useAuth();
   const { t } = useLanguage();
   const qc = useQueryClient();
-  const [fullName, setFullName] = useState('');
-  const nameEdited = useRef(false);
-  const [dyslexiaMode, setDyslexiaMode] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState('');
+  const [nameDraft, setFullName] = useState<string | null>(null);
+  const [dyslexiaDraft, setDyslexiaMode] = useState<boolean | null>(null);
+  const [, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [changingPassword, setChangingPassword] = useState(false);
@@ -37,11 +37,8 @@ export default function ProfilePage() {
     enabled: !!user, retry: 1, staleTime: 30000,
   });
 
-  useEffect(() => {
-    if (!profile) return;
-    if (!nameEdited.current) setFullName(profile.full_name ?? '');
-    setDyslexiaMode(!!profile.dyslexia_mode);
-  }, [profile]);
+  const fullName = nameDraft ?? profile?.full_name ?? '';
+  const dyslexiaMode = dyslexiaDraft ?? !!profile?.dyslexia_mode;
   useEffect(() => { document.body.classList.toggle('dyslexia-mode', dyslexiaMode); }, [dyslexiaMode]);
 
   const updateProfile = useMutation({
@@ -50,7 +47,7 @@ export default function ProfilePage() {
       if (error) throw error;
     },
     onSuccess: () => { toast.success(t.profilePage.profileUpdated); qc.invalidateQueries({ queryKey: ['profile'] }); },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   const handleChangePassword = async () => {
@@ -70,8 +67,8 @@ export default function ProfilePage() {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e: unknown) {
+      toast.error(errorMessage(e));
     } finally {
       setChangingPassword(false);
     }
@@ -103,7 +100,7 @@ export default function ProfilePage() {
               <IdCard className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <h2 className="font-display text-lg font-semibold text-foreground">Carte d'identité</h2>
+              <h2 className="font-display text-lg font-semibold text-foreground">Carte d&apos;identité</h2>
               <Badge variant="secondary" className="capitalize">{roleLabels[role ?? 'student']}</Badge>
             </div>
           </div>
@@ -112,9 +109,9 @@ export default function ProfilePage() {
             <div className="flex items-center justify-between rounded-lg bg-card/80 px-4 py-3">
               <div>
                 <p className="text-xs text-muted-foreground">Code unique</p>
-                <p className="font-mono font-bold text-foreground">{(profile as any)?.student_code || '—'}</p>
+                <p className="font-mono font-bold text-foreground">{profile?.student_code || '—'}</p>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => copyToClipboard((profile as any)?.student_code || '', 'Code')}>
+              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(profile?.student_code || '', 'Code')}>
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
@@ -152,7 +149,7 @@ export default function ProfilePage() {
           <div className="space-y-4">
             <div className="space-y-2">
               <Label>{t.profilePage.fullName}</Label>
-              <Input value={fullName} onChange={(e) => { nameEdited.current = true; setFullName(e.target.value); }} />
+              <Input value={fullName} onChange={(e) => setFullName(e.target.value)} />
             </div>
             <div className="flex items-center gap-3">
               <Switch checked={dyslexiaMode} onCheckedChange={setDyslexiaMode} />

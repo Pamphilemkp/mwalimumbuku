@@ -68,7 +68,7 @@ export default async function Page({
         <header>
           <h1 className="font-display text-2xl font-bold">Structure académique</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            Les lignes ci-dessous viennent de la base. Une école vide n'est pas remplie avec un exemple. Un administrateur de la plateforme crée l'école. Un administrateur de cette école crée l'année, le niveau et la classe.
+            Les lignes ci-dessous viennent de la base. Une école vide n&apos;est pas remplie avec un exemple. Un administrateur de la plateforme crée l&apos;école. Un administrateur de cette école crée l&apos;année, le niveau et la classe.
           </p>
         </header>
         {params.saved === "1" ? (
@@ -78,28 +78,28 @@ export default async function Page({
         ) : null}
         {params.error === "1" ? (
           <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm">
-            Cette action n'a pas été enregistrée.
+            Cette action n&apos;a pas été enregistrée.
           </p>
         ) : null}
         {unavailable ? (
           <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">
-            La structure académique n'est pas disponible sur cette base pour le moment.
+            La structure académique n&apos;est pas disponible sur cette base pour le moment.
           </p>
         ) : null}
         {!unavailable && schoolRows.length === 0 ? (
           <section className="rounded-xl border border-border bg-card p-5">
             <h2 className="font-display text-lg font-semibold">Aucune école</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Aucune école n'est enregistrée. Les comptes existants restent sans école.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Aucune école n&apos;est enregistrée. Les comptes existants restent sans école.</p>
           </section>
         ) : null}
         {isPlatformAdmin ? (
           <form action={createSchoolAction} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-end">
             <label className="flex-1 text-sm font-medium">
-              Nom de l'école
+              Nom de l&apos;école
               <input name="name" required minLength={2} maxLength={80} className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm" />
             </label>
             <button type="submit" className="h-10 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground">
-              Créer l'école
+              Créer l&apos;école
             </button>
           </form>
         ) : null}
@@ -161,7 +161,7 @@ export default async function Page({
                       <input name="name" required maxLength={40} placeholder="2026-2027" aria-label="Nom de l'année" className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm" />
                       <input name="starts" type="date" required aria-label="Début" className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm" />
                       <input name="ends" type="date" required aria-label="Fin" className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm" />
-                      <button type="submit" className="h-10 rounded-md border border-border px-3 text-sm">Ajouter l'année</button>
+                      <button type="submit" className="h-10 rounded-md border border-border px-3 text-sm">Ajouter l&apos;année</button>
                     </form>
                     <form action={createGradeAction} className="space-y-2">
                       <input type="hidden" name="schoolId" value={school.id} />
