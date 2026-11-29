@@ -13,9 +13,8 @@ describe("privilege boundaries", () => {
     assert.equal(source.includes("searchParams"), false);
   });
 
-  it("does not accept a role or another user id in auth actions", () => {
+  it("does not accept a role or another user id in sign-in, recovery and callback code", () => {
     const files = [
-      "features/auth/actions.ts",
       "features/auth/sign-in.ts",
       "features/auth/request-password-reset.ts",
       "features/auth/update-password.ts",
@@ -28,5 +27,22 @@ describe("privilege boundaries", () => {
         assert.equal(source.includes(needle), false, `${file} contains ${needle}`);
       }
     }
+  });
+
+  it("limits public registration to student and parent and never writes roles directly", () => {
+    // Registration is the only caller of signUp. It must go through runRegister,
+    // which accepts only student and parent, and must not touch the roles table
+    // or use the admin API. The role in sign-up metadata is not trusted by the
+    // database: user_roles is assigned by a trigger (`signup_role` in the 20261126120000 migration, covered by supabase/tests/admin-boundaries.test.mts).
+    const actions = readFileSync(path.join(ROOT, "features/auth/actions.ts"), "utf8");
+    assert.match(actions, /runRegister\(/);
+    for (const needle of ["user_roles", "auth.admin", "raw_user_meta_data"]) {
+      assert.equal(actions.includes(needle), false, `features/auth/actions.ts contains ${needle}`);
+    }
+    assert.equal(actions.split("signUp(").length - 1, 1, "only the registration call may use signUp(");
+    const register = readFileSync(path.join(ROOT, "features/auth/register.ts"), "utf8");
+    assert.match(register, /value === "student" \|\| value === "parent"/);
+    assert.equal(register.includes("admin"), false);
+    assert.equal(register.includes("teacher"), false);
   });
 });
