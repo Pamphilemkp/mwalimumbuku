@@ -54,6 +54,7 @@ for (const vp of viewports) {
       if (m.offenderCount) problems.push(`${m.offenderCount} element(s) outside viewport: ${m.offenders.join("; ")}`);
       if (!m.hasNav) problems.push("no navigation rendered");
       if (m.hiddenBehindNav) problems.push("content can sit behind the bottom navigation");
+      if (m.fabOverlapsNav) problems.push("the floating support button overlaps the bottom navigation");
       const shellSmall = m.smallTargets.filter((t) => t.shell);
       if (vp.mobile && shellSmall.length) problems.push(`shell touch targets under 44px: ${shellSmall.map((t) => `${t.text || t.tag}(${t.w}x${t.h})`).join(", ")}`);
       if (m.a11yCount) problems.push(`accessibility: ${m.a11y.join(" | ")}`);

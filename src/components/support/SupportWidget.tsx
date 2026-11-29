@@ -26,7 +26,8 @@ export default function SupportWidget() {
   const pathname = usePathname();
   // Tickets are only fetched while the panel is open, so closed widgets cost no requests.
   const { tickets } = useTickets(false, open);
-  const inApp = pathname.startsWith('/dashboard');
+  // Dashboard screens have the bottom navigation bar on phones and tablets; keep the button above it.
+  const inApp = pathname.includes('/dashboard');
 
   if (!user) return null;
 

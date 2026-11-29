@@ -72,6 +72,14 @@ export const MEASURE = () => {
   if (h1 === 0 && !document.querySelector("main h2, main h3")) a11y.push("no heading in the page");
   const bottomNav = document.querySelector("[data-bottom-nav]");
   const main = document.querySelector("main");
+  // The floating support button must never sit on top of the navigation bar.
+  let fabOverlapsNav = false;
+  const fab = document.querySelector('button[aria-label="Contactez-nous"]');
+  if (bottomNav && fab && visible(bottomNav) && visible(fab)) {
+    const a = bottomNav.getBoundingClientRect();
+    const b = fab.getBoundingClientRect();
+    fabOverlapsNav = !(b.right <= a.left || b.left >= a.right || b.bottom <= a.top || b.top >= a.bottom);
+  }
   let hiddenBehindNav = false;
   if (bottomNav && main) {
     const nb = bottomNav.getBoundingClientRect();
@@ -82,7 +90,7 @@ export const MEASURE = () => {
   return {
     overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     offenders: offenders.slice(0, 6), offenderCount: offenders.length,
-    smallTargets: targets, hiddenBehindNav, smallText,
+    smallTargets: targets, hiddenBehindNav, fabOverlapsNav, smallText,
     hasNav: !!document.querySelector("nav, [data-bottom-nav]"),
     a11y: a11y.slice(0, 8), a11yCount: a11y.length,
   };

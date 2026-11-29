@@ -32,8 +32,10 @@ function cleanup() {
   try { process.kill(-server.pid, "SIGTERM"); } catch {}
   rmSync(target, { recursive: true, force: true });
   // Generated type files still name the removed test pages and would break `npm run typecheck`.
-  rmSync(path.join(root, ".next/dev"), { recursive: true, force: true });
-  rmSync(path.join(root, ".next/types"), { recursive: true, force: true });
+  // The server may still be flushing files for a moment after it is stopped, so retry and never fail the run.
+  for (const dir of [".next/dev", ".next/types"]) {
+    try { rmSync(path.join(root, dir), { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch {}
+  }
 }
 process.on("exit", cleanup);
 process.on("SIGINT", () => process.exit(130));
