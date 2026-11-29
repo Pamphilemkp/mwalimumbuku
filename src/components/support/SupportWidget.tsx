@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { useNavigate } from '@/src/lib/next-router';
 import { useAuth } from '@/src/hooks/useAuth';
 import { MessageCircleQuestion, X } from 'lucide-react';
@@ -22,7 +23,10 @@ export default function SupportWidget() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const { tickets } = useTickets(false);
+  const pathname = usePathname();
+  // Tickets are only fetched while the panel is open, so closed widgets cost no requests.
+  const { tickets } = useTickets(false, open);
+  const inApp = pathname.startsWith('/dashboard');
 
   if (!user) return null;
 
@@ -32,7 +36,10 @@ export default function SupportWidget() {
     <>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg hover:scale-105 transition-transform"
+        className={cn(
+          'fixed right-3 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform active:scale-95 motion-reduce:transition-none lg:bottom-5 lg:right-5 lg:h-14 lg:w-14 lg:hover:scale-105',
+          inApp ? 'bottom-[calc(4.75rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(1rem+env(safe-area-inset-bottom))]',
+        )}
         aria-label="Contactez-nous"
       >
         {open ? <X className="h-6 w-6" /> : <MessageCircleQuestion className="h-6 w-6" />}
@@ -40,8 +47,9 @@ export default function SupportWidget() {
 
       {open && (
         <div className={cn(
-          'fixed bottom-24 right-5 z-50 flex w-[92vw] max-w-sm flex-col rounded-2xl border border-border bg-card shadow-2xl',
-          'h-[70vh] max-h-[600px]'
+          'fixed inset-x-2 z-50 flex flex-col rounded-2xl border border-border bg-card shadow-2xl sm:inset-x-auto sm:right-5 sm:w-96 lg:bottom-24',
+          'h-[min(70dvh,600px)]',
+          inApp ? 'bottom-[calc(8rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(5rem+env(safe-area-inset-bottom))]'
         )}>
           <div className="flex items-center justify-between border-b border-border p-3">
             <div>
@@ -54,7 +62,7 @@ export default function SupportWidget() {
           {active ? (
             <>
               <div className="flex items-center gap-2 border-b border-border px-3 py-2">
-                <button onClick={() => setActiveId(null)} className="text-xs text-primary">← Retour</button>
+                <button onClick={() => setActiveId(null)} className="min-h-11 text-xs text-primary">← Retour</button>
                 <span className="text-xs font-medium truncate">{active.subject}</span>
               </div>
               <div className="flex-1 overflow-hidden">

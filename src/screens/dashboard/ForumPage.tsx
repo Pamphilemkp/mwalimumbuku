@@ -40,7 +40,7 @@ export default function ForumPage() {
   const { data: posts, isLoading } = useQuery({
     queryKey: ['forum-posts'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('forum_posts').select('id, user_id, title, content, category, created_at').order('created_at', { ascending: false });
+      const { data, error } = await supabase.from('forum_posts').select('id, user_id, title, content, category, created_at').order('created_at', { ascending: false }).limit(100);
       if (error) throw error;
       const ids = Array.from(new Set((data ?? []).map((post) => post.user_id)));
       const labels = ids.length ? await supabase.from('profile_labels').select('user_id, full_name').in('user_id', ids) : { data: [], error: null };
@@ -109,8 +109,8 @@ export default function ForumPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="font-display text-3xl font-bold text-foreground">{t.forum.title}</h1>
           <p className="mt-1 text-muted-foreground">{t.forum.subtitle}</p>
         </div>

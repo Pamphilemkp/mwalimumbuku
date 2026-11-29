@@ -25,7 +25,7 @@ export default function Mission() {
   const conditions = ['Dyslexie', 'Dyscalculie', 'TDAH', 'Trouble du langage', 'Retard de développement', 'Trisomie', 'Autisme'];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       {/* Nav */}
       <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-lg">
         <nav className="container flex h-14 sm:h-16 items-center justify-between px-4">

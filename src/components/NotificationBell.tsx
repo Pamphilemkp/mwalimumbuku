@@ -60,7 +60,9 @@ export default function NotificationBell() {
       <button
         onClick={() => setOpen(!open)}
         title={lang === 'fr' ? 'La liste se met à jour toutes les 30 secondes' : 'This list refreshes every 30 seconds'}
-        className="relative flex h-9 w-9 items-center justify-center rounded-full hover:bg-muted transition-colors"
+        aria-label={lang === 'fr' ? 'Notifications' : 'Notifications'}
+        aria-expanded={open}
+        className="relative flex h-11 w-11 items-center justify-center rounded-full hover:bg-muted active:bg-muted transition-colors"
       >
         <Bell className="h-5 w-5 text-muted-foreground" />
         {unreadCount > 0 && (
@@ -73,18 +75,18 @@ export default function NotificationBell() {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-12 z-50 w-80 sm:w-96 rounded-2xl border border-border bg-card shadow-xl overflow-hidden">
+          <div role="dialog" aria-label="Notifications" className="fixed inset-x-2 top-[calc(3.75rem+env(safe-area-inset-top))] z-50 max-h-[calc(100dvh-5rem)] overflow-hidden rounded-2xl border border-border bg-card shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-96">
             <div className="flex items-center justify-between px-4 py-3 border-b border-border">
               <h3 className="font-display font-semibold text-foreground text-sm">
                 {lang === 'fr' ? 'Notifications' : 'Notifications'}
               </h3>
               {unreadCount > 0 && (
-                <Button variant="ghost" size="sm" className="text-xs h-7" onClick={() => markAllRead.mutate()}>
+                <Button variant="ghost" size="sm" className="h-9 text-xs" onClick={() => markAllRead.mutate()}>
                   {lang === 'fr' ? 'Tout marquer lu' : 'Mark all read'}
                 </Button>
               )}
             </div>
-            <div className="max-h-80 overflow-y-auto">
+            <div className="max-h-[min(20rem,calc(100dvh-10rem))] overflow-y-auto overscroll-contain">
               {!notifications?.length ? (
                 <p className="p-4 text-sm text-muted-foreground text-center">
                   {lang === 'fr' ? 'Aucune notification' : 'No notifications'}
@@ -95,7 +97,7 @@ export default function NotificationBell() {
                     key={n.id}
                     onClick={() => { if (!n.is_read) markRead.mutate(n.id); }}
                     className={cn(
-                      'w-full text-left px-4 py-3 border-b border-border/50 hover:bg-muted/50 transition-colors',
+                      'min-h-11 w-full text-left px-4 py-3 border-b border-border/50 hover:bg-muted/50 transition-colors',
                       !n.is_read && 'bg-primary/[0.03]'
                     )}
                   >

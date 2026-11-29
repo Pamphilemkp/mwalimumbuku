@@ -28,6 +28,12 @@ export const translations = {
     // Nav labels
     nav: {
       dashboard: 'Tableau de bord',
+      more: 'Plus',
+      home: 'Accueil',
+      openMenu: 'Ouvrir le menu',
+      closeMenu: 'Fermer le menu',
+      primaryNav: 'Navigation principale',
+      allSections: 'Toutes les sections',
       courses: 'Cours',
       myCourses: 'Mes cours',
       createCourse: 'Créer un cours',
@@ -698,6 +704,12 @@ export const translations = {
 
     nav: {
       dashboard: 'Dashboard',
+      more: 'More',
+      home: 'Home',
+      openMenu: 'Open menu',
+      closeMenu: 'Close menu',
+      primaryNav: 'Main navigation',
+      allSections: 'All sections',
       courses: 'Courses',
       myCourses: 'My Courses',
       createCourse: 'Create Course',

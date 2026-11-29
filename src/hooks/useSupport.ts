@@ -38,11 +38,11 @@ export interface SupportMessage {
   created_at: string;
 }
 
-export function useTickets(staffMode = false) {
+export function useTickets(staffMode = false, enabled = true) {
   const { user } = useAuth();
   const query = useQuery({
     queryKey: ['support-tickets', staffMode, user?.id],
-    enabled: !!user,
+    enabled: !!user && enabled,
     // Polls only while the tab is visible (react-query pauses it in the background).
     refetchInterval: 15000,
     refetchOnWindowFocus: true,

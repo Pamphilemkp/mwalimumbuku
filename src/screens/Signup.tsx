@@ -169,7 +169,7 @@ export default function Signup() {
 
   if (success) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-8">
+      <div className="flex min-h-dvh items-center justify-center bg-background p-8">
         <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="max-w-md text-center space-y-4">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
             <Mail className="h-8 w-8 text-primary" />
@@ -183,8 +183,8 @@ export default function Signup() {
   }
 
   return (
-    <div className="flex min-h-screen">
-      <div className="hidden lg:flex lg:w-2/5 items-center justify-center p-12 sticky top-0 h-screen" style={{ background: 'var(--gradient-hero)' }}>
+    <div className="flex min-h-dvh">
+      <div className="hidden lg:flex lg:w-2/5 items-center justify-center p-12 sticky top-0 h-dvh" style={{ background: 'var(--gradient-hero)' }}>
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-md text-center">
           <Image src={logo} alt="Mwalimu Mbuku" width={96} height={96} className="mx-auto mb-6 h-24 w-24 object-contain" />
           <h1 className="mb-4 font-display text-4xl font-bold text-primary-foreground">{t.auth.joinUs}</h1>

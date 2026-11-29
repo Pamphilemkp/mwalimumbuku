@@ -30,7 +30,7 @@ export default function OnboardingWizard({
   const isLast = currentStep === totalSteps - 1;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-4">
           <Image src={logo} alt="Mwalimu Mbuku" width={96} height={96} className="h-9 w-9 object-contain" />

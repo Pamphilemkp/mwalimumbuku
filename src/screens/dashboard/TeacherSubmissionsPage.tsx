@@ -178,7 +178,7 @@ export default function TeacherSubmissionsPage() {
                     <p className="mt-2 text-sm text-foreground rounded-lg bg-muted p-2">{s.teacher_comment}</p>
                   )}
                 </div>
-                <div className="flex flex-col gap-2 shrink-0">
+                <div className="flex w-full flex-col gap-2 sm:w-auto sm:max-w-[16rem] sm:shrink-0">
                   <HomeworkFileButton submissionId={s.id} label={s.file_name} />
                   {s.assignments?.allow_resubmit && s.status !== 'returned' && (
                     <Button

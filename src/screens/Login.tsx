@@ -23,7 +23,7 @@ export default function Login() {
   const { t } = useLanguage();
   const { user, loading: authLoading } = useAuth();
 
-  if (authLoading) return <div className="flex h-screen items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" /></div>;
+  if (authLoading) return <div className="flex h-dvh items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" /></div>;
   if (user) return <Navigate to="/dashboard" replace />;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -36,7 +36,7 @@ export default function Login() {
   };
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-dvh">
       <div className="hidden lg:flex lg:w-1/2 items-center justify-center p-12" style={{ background: 'var(--gradient-hero)' }}>
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="max-w-md text-center">
           <Image src={logo} alt="Mwalimu Mbuku" width={96} height={96} className="mx-auto mb-6 h-24 w-24 object-contain" />
@@ -67,7 +67,7 @@ export default function Login() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label htmlFor="password">{t.auth.password}</Label>
-                <Link to="/forgot-password" className="text-sm text-primary hover:underline">{t.auth.forgotPassword}</Link>
+                <Link to="/forgot-password" className="inline-flex min-h-11 items-center text-sm text-primary hover:underline">{t.auth.forgotPassword}</Link>
               </div>
               <div className="relative">
                 <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
@@ -80,7 +80,7 @@ export default function Login() {
           </form>
           <p className="text-center text-sm text-muted-foreground">
             {t.auth.noAccount}{' '}
-            <Link to="/signup" className="font-medium text-primary hover:underline">{t.auth.signUp}</Link>
+            <Link to="/signup" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">{t.auth.signUp}</Link>
           </p>
         </motion.div>
       </div>

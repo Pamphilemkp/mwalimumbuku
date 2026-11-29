@@ -91,7 +91,7 @@ export default function ProfilePage() {
         <p className="mt-1 text-muted-foreground">{t.profilePage.subtitle}</p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         {/* Identity Card */}
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
           className="rounded-2xl border border-border bg-gradient-to-br from-primary/5 to-accent/5 p-6 space-y-4">
@@ -111,7 +111,7 @@ export default function ProfilePage() {
                 <p className="text-xs text-muted-foreground">Code unique</p>
                 <p className="font-mono font-bold text-foreground">{profile?.student_code || '—'}</p>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(profile?.student_code || '', 'Code')}>
+              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(profile?.student_code || '', 'Code')} aria-label="Copier le code">
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
@@ -120,7 +120,7 @@ export default function ProfilePage() {
                 <p className="text-xs text-muted-foreground">Email</p>
                 <p className="text-sm text-foreground">{user?.email}</p>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(user?.email || '', 'Email')}>
+              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(user?.email || '', 'Email')} aria-label="Copier l'email">
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
@@ -129,7 +129,7 @@ export default function ProfilePage() {
                 <p className="text-xs text-muted-foreground">ID Utilisateur</p>
                 <p className="font-mono text-xs text-foreground truncate max-w-[200px]">{user?.id}</p>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(user?.id || '', 'ID')}>
+              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(user?.id || '', 'ID')} aria-label="Copier l'identifiant">
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
@@ -148,12 +148,12 @@ export default function ProfilePage() {
 
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>{t.profilePage.fullName}</Label>
-              <Input value={fullName} onChange={(e) => setFullName(e.target.value)} />
+              <Label htmlFor="profile-full-name">{t.profilePage.fullName}</Label>
+              <Input id="profile-full-name" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
             </div>
             <div className="flex items-center gap-3">
-              <Switch checked={dyslexiaMode} onCheckedChange={setDyslexiaMode} />
-              <Label>{t.profilePage.dyslexiaMode}</Label>
+              <Switch id="profile-dyslexia" checked={dyslexiaMode} onCheckedChange={setDyslexiaMode} />
+              <Label htmlFor="profile-dyslexia">{t.profilePage.dyslexiaMode}</Label>
             </div>
             <Button onClick={() => updateProfile.mutate()} disabled={updateProfile.isPending} className="w-full">
               {t.profilePage.saveChanges}
@@ -173,12 +173,12 @@ export default function ProfilePage() {
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-2">
-              <Label>Nouveau mot de passe</Label>
-              <Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="••••••••" />
+              <Label htmlFor="profile-new-password">Nouveau mot de passe</Label>
+              <Input id="profile-new-password" autoComplete="new-password" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="••••••••" />
             </div>
             <div className="space-y-2">
-              <Label>Confirmer le mot de passe</Label>
-              <Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="••••••••" />
+              <Label htmlFor="profile-confirm-password">Confirmer le mot de passe</Label>
+              <Input id="profile-confirm-password" autoComplete="new-password" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="••••••••" />
             </div>
             <div className="flex items-end">
               <Button onClick={handleChangePassword} disabled={changingPassword || !newPassword || !confirmPassword} variant="destructive" className="w-full">

@@ -14,7 +14,7 @@ export function HomeworkFileButton({ submissionId, label }: { submissionId: stri
       type="button"
       variant="outline"
       size="sm"
-      className="w-full gap-1.5"
+      className="w-full min-w-0 max-w-full justify-start gap-1.5"
       disabled={pending}
       onClick={() => {
         setPending(true);
@@ -29,8 +29,8 @@ export function HomeworkFileButton({ submissionId, label }: { submissionId: stri
           .finally(() => setPending(false));
       }}
     >
-      <Download className="h-3.5 w-3.5" />
-      {label}
+      <Download className="h-3.5 w-3.5 shrink-0" />
+      <span className="min-w-0 truncate">{label}</span>
     </Button>
   );
 }

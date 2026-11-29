@@ -138,14 +138,14 @@ export default function CourseBrowser() {
           <Input placeholder={t.courseBrowser.searchPlaceholder} className="pl-10" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <div className="flex flex-wrap gap-2">
-          <div className="flex items-center gap-1 rounded-lg border border-border px-1">
-            <Filter className="h-3.5 w-3.5 text-muted-foreground ml-2" />
+          <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-border px-1">
+            <Filter className="ml-2 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
             {['all', ...levels].map((level) => (
               <button
                 key={level}
                 onClick={() => setSelectedLevel(level)}
                 className={cn(
-                  'rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors',
+                  'shrink-0 rounded-md px-3 py-2 text-xs font-medium transition-colors',
                   selectedLevel === level
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground'

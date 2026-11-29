@@ -33,7 +33,7 @@ export default function ResetPassword() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-8">
+    <div className="flex min-h-dvh items-center justify-center bg-background p-8">
       <div className="w-full max-w-md space-y-6">
         <h2 className="font-display text-3xl font-bold">Set new password</h2>
         <form onSubmit={handleSubmit} className="space-y-4">

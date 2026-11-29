@@ -65,12 +65,12 @@ export default function AdminAnnouncementsPage() {
           </Select>
         </div>
         <div>
-          <Label>Titre</Label>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex. Maintenance prévue" />
+          <Label htmlFor="announcement-title">Titre</Label>
+          <Input id="announcement-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex. Maintenance prévue" />
         </div>
         <div>
-          <Label>Message</Label>
-          <Textarea rows={5} value={message} onChange={(e) => setMessage(e.target.value)} />
+          <Label htmlFor="announcement-message">Message</Label>
+          <Textarea id="announcement-message" rows={5} value={message} onChange={(e) => setMessage(e.target.value)} />
         </div>
         <Button onClick={send} disabled={sending} className="w-full">
           {sending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}

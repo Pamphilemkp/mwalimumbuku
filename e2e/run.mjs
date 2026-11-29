@@ -5,12 +5,14 @@ import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const target = path.join(root, "app/e2e-harness");
 const port = process.env.E2E_PORT ?? "3123";
 
 mkdirSync(target, { recursive: true });
 copyFileSync(path.join(root, "e2e/games/harness-page.tsx"), path.join(target, "page.tsx"));
+mkdirSync(path.join(target, "dashboard"), { recursive: true });
+copyFileSync(path.join(root, "e2e/mobile/harness-dashboard.tsx"), path.join(target, "dashboard/page.tsx"));
 mkdirSync(path.join(target, "toolbox"), { recursive: true });
 copyFileSync(path.join(root, "e2e/games/harness-toolbox.tsx"), path.join(target, "toolbox/page.tsx"));
 
@@ -22,11 +24,16 @@ const server = spawn("npx", ["next", "dev", "-p", port], {
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "test-key",
   },
   stdio: "ignore",
+  detached: true,
 });
 
 function cleanup() {
-  server.kill("SIGTERM");
+  // The dev server is a child of npx: stop the whole process group so no server keeps the port.
+  try { process.kill(-server.pid, "SIGTERM"); } catch {}
   rmSync(target, { recursive: true, force: true });
+  // Generated type files still name the removed test pages and would break `npm run typecheck`.
+  rmSync(path.join(root, ".next/dev"), { recursive: true, force: true });
+  rmSync(path.join(root, ".next/types"), { recursive: true, force: true });
 }
 process.on("exit", cleanup);
 process.on("SIGINT", () => process.exit(130));
@@ -44,8 +51,9 @@ async function ready() {
 
 try {
   await ready();
-  const which = process.argv[2] ?? "games.spec.mjs";
-  const run = spawn("node", [path.join(root, "e2e/games", which)], {
+  const which = process.argv[2] ?? "games/games.spec.mjs";
+  const specPath = which.includes("/") ? path.join(root, "e2e", which) : path.join(root, "e2e/games", which);
+  const run = spawn("node", [specPath, ...process.argv.slice(3)], {
     stdio: "inherit",
     env: { ...process.env, E2E_BASE: `http://localhost:${port}` },
   });
