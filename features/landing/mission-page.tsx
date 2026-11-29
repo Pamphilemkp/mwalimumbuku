@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { PublicHeader } from "@/features/public/site-chrome";
+import { LazyMotion, domAnimation, m as motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowLeft,
@@ -19,12 +19,10 @@ import {
   Sparkles,
   Star,
   TrendingUp,
-  User,
   Users,
   Wifi,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { LanguageSwitcher } from "./language-switcher";
 import { useLanguage } from "./language";
 
 const PILLAR_ICONS = [Brain, Layers, Ear, Eye, BookOpen, Wifi, HandHeart, ShieldCheck, TrendingUp, Sparkles];
@@ -77,36 +75,16 @@ export function MissionPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-lg">
-        <nav className="container flex h-14 items-center justify-between px-4 sm:h-16">
-          <Link href="/" className="flex items-center gap-2">
-            <Image src="/logo.png" alt="Mwalimu Mbuku" width={40} height={40} className="h-8 w-8 object-contain sm:h-10 sm:w-10" />
-            <span className="font-display text-lg font-bold text-foreground sm:text-xl">{t.appName}</span>
-          </Link>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <LanguageSwitcher />
-            <Link href="/login">
-              <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
-                {t.landing.login}
-              </Button>
-              <Button variant="ghost" size="icon" className="sm:hidden">
-                <User className="h-4 w-4" />
-              </Button>
-            </Link>
-            <Link href="/signup">
-              <Button size="sm">{t.landing.getStarted}</Button>
-            </Link>
-          </div>
-        </nav>
-      </header>
+    <LazyMotion features={domAnimation}>
+    <div className="min-h-dvh overflow-x-clip bg-background">
+      <PublicHeader />
 
       <section className="relative overflow-hidden border-b border-border">
         <div className="absolute inset-0 opacity-[0.04]" style={{ background: "var(--gradient-hero)" }} />
         <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
         <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-accent/10 blur-3xl" />
         <div className="container relative px-4 py-12 sm:py-20 md:py-28">
-          <Link href="/" className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+          <Link href="/" className="mb-6 inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-4 w-4" /> {t.back}
           </Link>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-3xl">
@@ -278,5 +256,6 @@ export function MissionPage() {
         </div>
       </footer>
     </div>
+    </LazyMotion>
   );
 }
