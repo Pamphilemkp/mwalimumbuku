@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { LazyMotion, domAnimation, m as motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowRight,
@@ -51,7 +51,8 @@ export function HomePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <LazyMotion features={domAnimation}>
+    <div className="min-h-dvh bg-background">
       <PublicHeader />
 
       <section className="relative overflow-hidden">
@@ -262,5 +263,6 @@ export function HomePage() {
 
       <PublicFooter />
     </div>
+    </LazyMotion>
   );
 }

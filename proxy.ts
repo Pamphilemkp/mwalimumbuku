@@ -30,8 +30,8 @@ function copySessionHeaders(from: NextResponse, to: NextResponse) {
   }
 }
 
-function seal(response: NextResponse): NextResponse {
-  applyProxyResponseHeaders(response.headers);
+function seal(response: NextResponse, pathname: string): NextResponse {
+  applyProxyResponseHeaders(response.headers, pathname);
   return response;
 }
 
@@ -54,9 +54,9 @@ export async function proxy(request: NextRequest) {
     ({ url, publishableKey } = getSupabasePublicEnv());
   } catch {
     if (anonymousMustSignIn(request.nextUrl.pathname)) {
-      return seal(loginRedirect(request));
+      return seal(loginRedirect(request), request.nextUrl.pathname);
     }
-    return seal(supabaseResponse);
+    return seal(supabaseResponse, request.nextUrl.pathname);
   }
 
   const supabase = createServerClient(url, publishableKey, {
@@ -86,14 +86,14 @@ export async function proxy(request: NextRequest) {
   if (!hasUser && anonymousMustSignIn(request.nextUrl.pathname)) {
     const redirectResponse = loginRedirect(request);
     copySessionHeaders(supabaseResponse, redirectResponse);
-    return seal(redirectResponse);
+    return seal(redirectResponse, request.nextUrl.pathname);
   }
 
-  return seal(supabaseResponse);
+  return seal(supabaseResponse, request.nextUrl.pathname);
 }
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|api/health|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

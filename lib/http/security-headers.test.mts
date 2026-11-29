@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import {
   applyAuthNavigationHeaders,
   applyProxyResponseHeaders,
+  isPublicStaticPath,
   BASELINE_SECURITY_HEADERS,
   PROXY_CACHE_CONTROL,
 } from "./security-headers.ts";
@@ -43,8 +44,24 @@ describe("proxy response headers", () => {
     assert.equal(source.includes("return supabaseResponse"), false);
 
     const copied = source.indexOf("copySessionHeaders(supabaseResponse, redirectResponse)");
-    const sealedRedirect = source.indexOf("return seal(redirectResponse)", copied);
+    const sealedRedirect = source.indexOf("return seal(redirectResponse, ", copied);
     assert.ok(copied > -1);
     assert.ok(sealedRedirect > copied);
+  });
+
+  it("lets the CDN cache only the public static pages", () => {
+    for (const path of ["/", "/about", "/students", "/signup"]) {
+      const headers = new Headers();
+      applyProxyResponseHeaders(headers, path);
+      assert.equal(headers.get("Cache-Control"), null, path);
+      assert.equal(headers.get("X-Frame-Options"), "DENY", path);
+    }
+    for (const path of ["/login", "/dashboard", "/dashboard/courses", "/holding", "/auth/callback", "/reset-password", "/onboarding/student"]) {
+      const headers = new Headers();
+      applyProxyResponseHeaders(headers, path);
+      assert.equal(headers.get("Cache-Control"), "private, no-store", path);
+    }
+    assert.equal(isPublicStaticPath("/dashboard"), false);
+    assert.equal(isPublicStaticPath("/signup/student"), true);
   });
 });
