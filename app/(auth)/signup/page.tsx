@@ -1,3 +1,4 @@
+import { ConfigNotice } from "@/src/components/ConfigNotice";
 import type { Metadata } from "next";
 import { redirectSignedInVisitor } from "@/features/auth/redirect-signed-in";
 import Signup from "@/src/screens/Signup";
@@ -9,5 +10,10 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   await redirectSignedInVisitor();
-  return <Signup />;
+  return (
+    <>
+      <ConfigNotice />
+      <Signup />
+    </>
+  );
 }

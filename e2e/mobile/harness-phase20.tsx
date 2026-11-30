@@ -10,7 +10,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import ExercisePanel, { type PanelExercise } from "@/src/components/ExercisePanel";
 import LessonVideo from "@/src/components/LessonVideo";
-import { BrandLoader, EmptyState, ErrorPanel, ListSkeleton, PageLoader } from "@/src/components/ui/loading";
+import { AppSplash, BrandLoader, EmptyState, ErrorPanel, ListSkeleton, PageLoader } from "@/src/components/ui/loading";
 import { LanguageProvider, useLanguage } from "@/src/i18n/LanguageContext";
 
 const EXERCISES: PanelExercise[] = [
@@ -80,7 +80,8 @@ function Harness() {
       {view === "loaders" ? (
         <>
           <BrandLoader label="Chargement" />
-          <PageLoader label="Chargement" onRetry={() => undefined} delayMs={0} />
+          <PageLoader label="Chargement" />
+          <AppSplash />
           <ListSkeleton rows={3} />
           <EmptyState title="Rien ici" hint="Ajoutez quelque chose." />
           <ErrorPanel message="Une erreur est survenue." onRetry={() => undefined} />

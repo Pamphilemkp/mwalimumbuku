@@ -3,6 +3,7 @@ import { loginPageRedirect } from "@/lib/auth/access";
 import { singleQueryValue } from "@/lib/auth/redirect";
 import { loadAppSession } from "@/services/auth/session";
 import Login from "@/src/screens/Login";
+import { ConfigNotice } from "@/src/components/ConfigNotice";
 import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
@@ -40,6 +41,7 @@ export default async function LoginPage({
 
   return (
     <>
+      <ConfigNotice />
       {notice ? (
         <p role="status" className="bg-primary/10 px-4 py-3 text-center text-sm text-foreground">
           {notice}

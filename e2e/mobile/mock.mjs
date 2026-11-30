@@ -4,7 +4,7 @@ const NOW = new Date().toISOString();
 const PAST = new Date(Date.now() - 3 * 86400000).toISOString();
 const FUTURE = new Date(Date.now() + 3 * 86400000).toISOString();
 const uid = "11111111-1111-4111-8111-111111111111";
-const FIXTURES = {
+export const FIXTURES = {
   profiles: [{ id: "p1", user_id: uid, full_name: "Élève Exemple Très Long Nom Complet", student_code: "48213", avatar_url: null, phone: "+243810000000", onboarding_completed: true, dyslexia_mode: false, created_at: NOW, date_of_birth: "2012-04-05", city: "Kinshasa", country: "RDC" }],
   courses: [1, 2, 3].map((n) => ({ id: `c${n}`, title: `${LONG} ${n}`, description: LONG.repeat(2), subject: "Mathématiques", level: "6ème primaire", is_premium: n === 2, is_published: true, teacher_id: uid, created_at: NOW, image_url: null, deadline: null })),
   course_enrollments: [1, 2].map((n) => ({ id: `e${n}`, user_id: uid, course_id: `c${n}`, created_at: NOW, status: "active", courses: { id: `c${n}`, title: `${LONG} ${n}`, subject: "Mathématiques", level: "6ème primaire" } })),

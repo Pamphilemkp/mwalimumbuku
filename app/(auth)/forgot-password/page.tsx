@@ -1,3 +1,4 @@
+import { ConfigNotice } from "@/src/components/ConfigNotice";
 import type { Metadata } from "next";
 import { redirectSignedInVisitor } from "@/features/auth/redirect-signed-in";
 import { AuthCard } from "@/features/auth/auth-card";
@@ -10,8 +11,11 @@ export const metadata: Metadata = {
 export default async function ForgotPasswordPage() {
   await redirectSignedInVisitor();
   return (
-    <AuthCard view="forgot">
-      <ForgotPasswordForm />
-    </AuthCard>
+    <>
+      <ConfigNotice />
+      <AuthCard view="forgot">
+        <ForgotPasswordForm />
+      </AuthCard>
+    </>
   );
 }

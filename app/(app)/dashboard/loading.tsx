@@ -1,6 +1,6 @@
-import { PageLoader } from "@/src/components/ui/loading";
+import { SplashView } from "@/src/components/ui/loading";
 
-/** Shown while the server checks the session and role. The same loader continues on the client, so it does not jump. */
+/** Shown while the server checks the session and role. The app splash looks identical and takes over without a visible change. */
 export default function DashboardLoading() {
-  return <PageLoader />;
+  return <SplashView />;
 }

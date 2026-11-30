@@ -30,10 +30,15 @@ export default function Login() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const { error } = await signIn(email, password);
-    setLoading(false);
-    if (error) toast.error(error.message);
-    else navigate('/dashboard');
+    try {
+      const { error } = await signIn(email, password);
+      setLoading(false);
+      if (error) toast.error(error.message);
+      else navigate('/dashboard');
+    } catch {
+      setLoading(false);
+      toast.error(t.loadState.error);
+    }
   };
 
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Image from "next/image";
 import { AlertTriangle, Inbox, RotateCw } from "lucide-react";
 import { cn } from "@/src/lib/utils";
@@ -72,31 +72,55 @@ export function useSlowLoading(active: boolean, slowAfterMs = 10_000): boolean {
 }
 
 /**
- * When the page goes through several loading stages in a row (server loading.tsx, session check,
- * role check, data), each stage mounts its own PageLoader. Without memory every stage would start
- * blank for the short delay and then show the loader again, which looks like blinking. A loader
- * that mounts right after another one was on screen therefore appears immediately.
+ * ONE splash screen for the whole app.
+ *
+ * Opening a page goes through several stages in a row (server loading.tsx, session check, role
+ * check). Giving every stage its own loader made the screen restart and blink. Instead a stage only
+ * *asks* for the splash (`PageLoader` / `useSplashRequest`), and a single `AppSplash`, mounted once
+ * above every route, stays on screen until nobody asks any more. Properties:
+ *  - fast loads (< 150 ms) show nothing at all, so there is no flash;
+ *  - once shown it stays at least 500 ms and fades out, so it never flickers;
+ *  - a stage handing over to the next one (a request ends and another starts) keeps it visible;
+ *  - after 10 s it says the connection is slow and offers a retry;
+ *  - it is a plain overlay: the page below is never remounted by it.
  */
-let loaderLastSeen = 0;
+const bus = { count: 0, lastSeen: 0, listeners: new Set<() => void>() };
+const emit = () => bus.listeners.forEach((listener) => listener());
+const subscribeBus = (listener: () => void) => {
+  bus.listeners.add(listener);
+  return () => { bus.listeners.delete(listener); };
+};
 
-export function PageLoader({ label, onRetry, delayMs = 150 }: { label?: string; onRetry?: () => void; delayMs?: number }) {
-  const { t } = useLanguage();
-  const [continuing] = useState(() => Date.now() - loaderLastSeen < 1500);
-  const shown = useDelayedFlag(true, delayMs);
-  const visible = continuing || shown;
+export function useSplashRequest(active = true) {
   useEffect(() => {
-    const mark = () => { loaderLastSeen = Date.now(); };
+    if (!active) return;
+    bus.count += 1;
+    bus.lastSeen = Date.now();
+    emit();
+    return () => {
+      bus.count -= 1;
+      bus.lastSeen = Date.now();
+      emit();
+    };
+  }, [active]);
+}
+
+/** The splash picture itself. `loading.tsx` renders it directly (server side) and AppSplash renders the same thing, so the hand-over is invisible. */
+export function SplashView({ label, slow, onRetry, fading = false }: { label?: string; slow?: boolean; onRetry?: () => void; fading?: boolean }) {
+  const { t } = useLanguage();
+  useEffect(() => {
+    // While a server-side splash is on screen, tell AppSplash so it can take over instantly.
+    const mark = () => { bus.lastSeen = Date.now(); };
     mark();
     const timer = setInterval(mark, 400);
-    return () => {
-      clearInterval(timer);
-      mark();
-    };
+    return () => { clearInterval(timer); mark(); };
   }, []);
-  const slow = useSlowLoading(true);
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background px-6">
-      {visible ? <BrandLoader label={label} /> : <span className="sr-only" role="status">{t.loadState.label}</span>}
+    <div
+      className={cn("fixed inset-0 z-[100] flex flex-col items-center justify-center gap-4 bg-background px-6 transition-opacity duration-200 motion-reduce:transition-none", fading ? "opacity-0" : "opacity-100")}
+      aria-busy="true"
+    >
+      <BrandLoader label={label ?? t.loadState.label} />
       {slow ? (
         <div className="max-w-xs text-center" role="alert">
           <p className="text-sm text-muted-foreground">{t.loadState.slow}</p>
@@ -107,6 +131,42 @@ export function PageLoader({ label, onRetry, delayMs = 150 }: { label?: string; 
       ) : null}
     </div>
   );
+}
+
+export function AppSplash() {
+  const wanted = useSyncExternalStore(subscribeBus, () => bus.count > 0, () => false);
+  const [phase, setPhase] = useState<"off" | "on" | "fading">("off");
+  const shownAt = useRef(0);
+  const slow = useDelayedFlag(phase === "on", 10_000);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    if (wanted) {
+      const continuing = Date.now() - bus.lastSeen < 1500 && phase !== "off";
+      const takeOver = Date.now() - bus.lastSeen < 1500;
+      timer = setTimeout(() => {
+        if (phase === "off") shownAt.current = Date.now();
+        setPhase("on");
+      }, continuing || takeOver ? 0 : 150);
+    } else if (phase === "on") {
+      // Wait a moment: the next stage may be about to ask for the splash again.
+      const stay = Math.max(120, 500 - (Date.now() - shownAt.current));
+      timer = setTimeout(() => setPhase("fading"), stay);
+    } else if (phase === "fading") {
+      timer = setTimeout(() => setPhase("off"), 220);
+    }
+    return () => clearTimeout(timer);
+  }, [wanted, phase]);
+
+  if (phase === "off") return null;
+  return <SplashView slow={slow} fading={phase === "fading"} />;
+}
+
+/** A stage that is waiting for the session or the role. Shows nothing itself: the app splash is on screen. */
+export function PageLoader({ label }: { label?: string; onRetry?: () => void; delayMs?: number }) {
+  const { t } = useLanguage();
+  useSplashRequest(true);
+  return <div className="min-h-dvh" aria-busy="true"><span className="sr-only" role="status">{label ?? t.loadState.label}</span></div>;
 }
 
 export function EmptyState({ title, hint, icon, className }: { title?: string; hint?: string; icon?: ReactNode; className?: string }) {

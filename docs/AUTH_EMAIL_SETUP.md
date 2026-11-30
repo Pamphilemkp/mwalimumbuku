@@ -45,3 +45,13 @@ The script is read-only. It probes the Auth verify endpoint with an invalid toke
 Real email delivery was not tested end to end by the developer environment (no mailbox or Supabase
 admin token available). After applying the dashboard changes, register with a test address and confirm that
 the link opens `https://mwalimumbuku.vercel.app/...`.
+
+## Vercel Preview deployments
+
+Vercel keeps separate variables for Production, Preview and Development. If
+`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `NEXT_PUBLIC_SITE_URL` were added only
+for Production, a Preview build has none of them and sign-in cannot work. The sign-in, sign-up and
+forgot-password pages now say so in a red banner instead of failing with a server error. Fix: Vercel →
+Project → Settings → Environment Variables → tick **Preview** for the three variables, then redeploy
+(variables are read at build time for `NEXT_PUBLIC_*`). For previews, also add the preview URL pattern to
+Supabase → Authentication → URL Configuration → Redirect URLs.
