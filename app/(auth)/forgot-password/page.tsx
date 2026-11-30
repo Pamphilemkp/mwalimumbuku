@@ -4,16 +4,13 @@ import { AuthCard } from "@/features/auth/auth-card";
 import { ForgotPasswordForm } from "@/features/auth/forgot-password-form";
 
 export const metadata: Metadata = {
-  title: "Forgot password — Mwalimu Mbuku",
+  title: "Mot de passe oublié — Mwalimu Mbuku",
 };
 
 export default async function ForgotPasswordPage() {
   await redirectSignedInVisitor();
   return (
-    <AuthCard
-      title="Reset your password"
-      lede="Enter your email. If an account exists, we will send a link to choose a new password."
-    >
+    <AuthCard view="forgot">
       <ForgotPasswordForm />
     </AuthCard>
   );

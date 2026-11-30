@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useParams, Link } from '@/src/lib/next-router';
 import { useCourseLessons, useLessonExercises, useUserResults } from '@/src/hooks/useCourses';
 import { supabase } from '@/src/integrations/supabase/client';
@@ -10,12 +10,10 @@ import { useSubscription, isPremium as checkPremium } from '@/src/hooks/useSubsc
 import { Button } from '@/src/components/ui/button';
 import { Badge } from '@/src/components/ui/badge';
 import { cn } from '@/src/lib/utils';
-import { BookOpen, CheckCircle2, XCircle, ChevronRight, RotateCcw, Trophy, Lock, Crown } from 'lucide-react';
+import { BookOpen, ChevronRight, Lock, Crown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TextToSpeech from '@/src/components/TextToSpeech';
-import { toast } from '@/src/components/ui/sonner';
 import { Skeleton } from '@/src/components/ui/skeleton';
-import { Progress } from '@/src/components/ui/progress';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import LessonVideo from '@/src/components/LessonVideo';
 import ExercisePanel, { type AnswerOutcome } from '@/src/components/ExercisePanel';
@@ -24,7 +22,7 @@ import type { AttemptRow } from '@/lib/assessment/progress';
 export default function CourseView() {
   const { courseId } = useParams();
   const { role, user } = useAuth();
-  const { t } = useLanguage();
+  const { t, tr, tx } = useLanguage();
   const { data: subscription } = useSubscription();
   const userIsPremium = checkPremium(subscription) || role === 'admin' || role === 'teacher';
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
@@ -163,20 +161,20 @@ export default function CourseView() {
                   {selectedLesson.video_url ? <LessonVideo url={selectedLesson.video_url} title={selectedLesson.title} /> : null}
 
                   {selectedLesson.objectives && (
-                    <p className="mt-3 text-sm text-foreground/90 whitespace-pre-wrap"><span className="font-semibold">Objectives. </span>{selectedLesson.objectives}</p>
+                    <p className="mt-3 text-sm text-foreground/90 whitespace-pre-wrap"><span className="font-semibold">{tr("Objectifs.", "Objectives.")} </span>{selectedLesson.objectives}</p>
                   )}
                   <div className="mt-4 prose prose-sm max-w-none text-foreground/90 whitespace-pre-wrap">
                     {selectedLesson.content || t.courseView.noContent}
                   </div>
                   {selectedLesson.examples && (
-                    <p className="mt-4 text-sm text-foreground/90 whitespace-pre-wrap"><span className="font-semibold">Examples. </span>{selectedLesson.examples}</p>
+                    <p className="mt-4 text-sm text-foreground/90 whitespace-pre-wrap"><span className="font-semibold">{tr("Exemples.", "Examples.")} </span>{selectedLesson.examples}</p>
                   )}
                   {selectedLesson.summary && (
-                    <p className="mt-4 text-sm text-foreground/90 whitespace-pre-wrap"><span className="font-semibold">Summary. </span>{selectedLesson.summary}</p>
+                    <p className="mt-4 text-sm text-foreground/90 whitespace-pre-wrap"><span className="font-semibold">{tr("Résumé.", "Summary.")} </span>{selectedLesson.summary}</p>
                   )}
                   {selectedLesson.resource_url?.startsWith('https://') && (
                     <a href={selectedLesson.resource_url} className="mt-4 inline-block text-sm text-primary underline" target="_blank" rel="noreferrer">
-                      Learning resource
+                      {tx('Learning resource')}
                     </a>
                   )}
                 </div>

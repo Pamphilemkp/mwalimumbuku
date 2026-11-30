@@ -1,7 +1,6 @@
 "use client";
 
 import { Link } from '@/src/lib/next-router';
-import { useAuth } from '@/src/hooks/useAuth';
 import { useTeacherCourses } from '@/src/hooks/useCourses';
 import { supabase } from '@/src/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
@@ -14,7 +13,6 @@ import { useDisplayName } from '@/src/hooks/useProfile';
 
 export default function TeacherHome() {
   const displayName = useDisplayName('Teacher');
-  const { user } = useAuth();
   const { data: courses, isLoading } = useTeacherCourses();
   const { t } = useLanguage();
   const courseIds = courses?.map((c) => c.id) ?? [];

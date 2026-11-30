@@ -33,7 +33,7 @@ function SignupSection({ icon: Icon, title, children }: { icon: LucideIcon; titl
 type SignupRoleKey = 'student' | 'parent';
 
 export default function Signup({ initialRole = 'student' }: { initialRole?: SignupRoleKey }) {
-  const { t } = useLanguage();
+  const { t, tr, tx } = useLanguage();
   const { user, loading: authLoading } = useAuth();
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -80,9 +80,9 @@ export default function Signup({ initialRole = 'student' }: { initialRole?: Sign
     if (!fullName.trim()) return 'Nom complet requis';
     if (!email.trim()) return 'Email requis';
     if (password.length < 8) return t.auth.passwordTooShort;
-    if (!phone.trim()) return 'Téléphone requis';
+    if (!phone.trim()) return tx('Téléphone requis');
     if (!city.trim()) return 'Ville requise';
-    if (role === 'student' && !schoolName.trim()) return 'Nom de l\'école requis';
+    if (role === 'student' && !schoolName.trim()) return tx("Nom de l'école requis");
     if (role === 'student' && !classLevel.trim()) return 'Classe / niveau requis';
     return null;
   };
@@ -109,7 +109,7 @@ export default function Signup({ initialRole = 'student' }: { initialRole?: Sign
     }).catch(() => null);
     setLoading(false);
     if (!result) {
-      toast.error("Connexion impossible. Vérifiez votre réseau et réessayez : vos informations sont conservées.");
+      toast.error(tr("Connexion impossible. Vérifiez votre réseau et réessayez : vos informations sont conservées.", "Could not connect. Check your network and try again: your details are kept."));
       return;
     }
     if (result.status === 'failed') {
@@ -153,11 +153,11 @@ export default function Signup({ initialRole = 'student' }: { initialRole?: Sign
           </div>
           <div>
             <h2 className="font-display text-3xl font-bold">{t.auth.createAccount}</h2>
-            <p className="mt-2 text-muted-foreground">Remplissez tout en une seule étape — pas d&apos;onboarding supplémentaire.</p>
+            <p className="mt-2 text-muted-foreground">{tr("Remplissez tout en une seule étape — pas d'onboarding supplémentaire.", "Fill everything in one step — no extra onboarding.")}</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            <SignupSection icon={User} title="Type de compte">
+            <SignupSection icon={User} title={tr("Type de compte", "Account type")}>
               <div className="space-y-2">
                 <Label htmlFor="signup-field-1">{t.auth.iAmA}</Label>
                 <Select value={role} onValueChange={(v) => setRole(v as SignupRoleKey)}>
@@ -167,11 +167,11 @@ export default function Signup({ initialRole = 'student' }: { initialRole?: Sign
                     <SelectItem value="parent">{t.auth.parent}</SelectItem>
                   </SelectContent>
                 </Select>
-                <p className="text-xs text-muted-foreground">Les comptes Enseignant sont créés par un administrateur.</p>
+                <p className="text-xs text-muted-foreground">{tr("Les comptes Enseignant sont créés par un administrateur.", "Teacher accounts are created by an administrator.")}</p>
               </div>
             </SignupSection>
 
-            <SignupSection icon={Lock} title="Identifiants de connexion">
+            <SignupSection icon={Lock} title={tr("Identifiants de connexion", "Sign-in details")}>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-2 sm:col-span-2">
                   <Label htmlFor="email">{t.auth.email} *</Label>
@@ -191,7 +191,7 @@ export default function Signup({ initialRole = 'student' }: { initialRole?: Sign
               </div>
             </SignupSection>
 
-            <SignupSection icon={User} title="Identité">
+            <SignupSection icon={User} title={tr("Identité", "Identity")}>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="sm:col-span-2 space-y-2">
                   <Label htmlFor="signup-field-2">{t.auth.fullName} *</Label>
@@ -200,57 +200,57 @@ export default function Signup({ initialRole = 'student' }: { initialRole?: Sign
                 {role === 'student' && (
                   <>
                     <div className="space-y-2">
-                      <Label htmlFor="signup-field-3">Genre</Label>
+                      <Label htmlFor="signup-field-3">{tr("Genre", "Gender")}</Label>
                       <Select value={gender} onValueChange={setGender}>
-                        <SelectTrigger id="signup-field-3"><SelectValue placeholder="Choisir" /></SelectTrigger>
+                        <SelectTrigger id="signup-field-3"><SelectValue placeholder={tr("Choisir", "Choose")} /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="male">Masculin</SelectItem>
-                          <SelectItem value="female">Féminin</SelectItem>
-                          <SelectItem value="other">Autre</SelectItem>
+                          <SelectItem value="male">{tr("Masculin", "Male")}</SelectItem>
+                          <SelectItem value="female">{tr("Féminin", "Female")}</SelectItem>
+                          <SelectItem value="other">{tr("Autre", "Other")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="signup-field-4">Date de naissance</Label>
+                      <Label htmlFor="signup-field-4">{tr("Date de naissance", "Date of birth")}</Label>
                       <Input id="signup-field-4" type="date" value={dob} onChange={(e) => setDob(e.target.value)} />
-                      {dob && <p className="text-xs text-muted-foreground">Âge : {computeAge(dob)} ans</p>}
+                      {dob && <p className="text-xs text-muted-foreground">{tx('Âge :')} {computeAge(dob)} {tx('ans')}</p>}
                     </div>
                   </>
                 )}
               </div>
             </SignupSection>
 
-            <SignupSection icon={MapPin} title="Coordonnées">
+            <SignupSection icon={MapPin} title={tr("Coordonnées", "Contact details")}>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="signup-field-5">Téléphone *</Label>
+                  <Label htmlFor="signup-field-5">{tr("Téléphone *", "Phone *")}</Label>
                   <div className="relative">
                     <Phone className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                     <Input id="signup-field-5" className="pl-10" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+243…" required />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-field-6">Pays</Label>
+                  <Label htmlFor="signup-field-6">{tr("Pays", "Country")}</Label>
                   <Input id="signup-field-6" value={country} onChange={(e) => setCountry(e.target.value)} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-field-7">Ville *</Label>
+                  <Label htmlFor="signup-field-7">{tr("Ville *", "City *")}</Label>
                   <Input id="signup-field-7" value={city} onChange={(e) => setCity(e.target.value)} required />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-field-8">Langue préférée</Label>
+                  <Label htmlFor="signup-field-8">{tr("Langue préférée", "Preferred language")}</Label>
                   <Select value={preferredLanguage} onValueChange={setPreferredLanguage}>
                     <SelectTrigger id="signup-field-8"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="fr">Français</SelectItem>
-                      <SelectItem value="en">English</SelectItem>
-                      <SelectItem value="sw">Swahili</SelectItem>
-                      <SelectItem value="ln">Lingala</SelectItem>
+                      <SelectItem value="fr">{tr("Français", "French")}</SelectItem>
+                      <SelectItem value="en">{tr("Anglais", "English")}</SelectItem>
+                      <SelectItem value="sw">{tr("Swahili", "Swahili")}</SelectItem>
+                      <SelectItem value="ln">{tr("Lingala", "Lingala")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2 sm:col-span-2">
-                  <Label htmlFor="signup-field-9">Adresse</Label>
+                  <Label htmlFor="signup-field-9">{tr("Adresse", "Address")}</Label>
                   <Input id="signup-field-9" value={address} onChange={(e) => setAddress(e.target.value)} />
                 </div>
               </div>
@@ -258,55 +258,55 @@ export default function Signup({ initialRole = 'student' }: { initialRole?: Sign
 
             {role === 'student' && (
               <>
-                <SignupSection icon={GraduationCap} title="Scolarité">
+                <SignupSection icon={GraduationCap} title={tr("Scolarité", "Schooling")}>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="space-y-2 sm:col-span-2">
-                      <Label htmlFor="signup-field-10">Nom de l&apos;école *</Label>
+                      <Label htmlFor="signup-field-10">{tr("Nom de l'école *", "School name *")}</Label>
                       <Input id="signup-field-10" value={schoolName} onChange={(e) => setSchoolName(e.target.value)} required />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="signup-field-11">Classe / Niveau *</Label>
-                      <Input id="signup-field-11" value={classLevel} onChange={(e) => setClassLevel(e.target.value)} placeholder="ex. 5ème" required />
+                      <Label htmlFor="signup-field-11">{tr("Classe / Niveau *", "Class / Level *")}</Label>
+                      <Input id="signup-field-11" value={classLevel} onChange={(e) => setClassLevel(e.target.value)} placeholder={tr("ex. 5ème", "e.g. Grade 8")} required />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="signup-field-12">Langue d&apos;apprentissage</Label>
+                      <Label htmlFor="signup-field-12">{tr("Langue d'apprentissage", "Learning language")}</Label>
                       <Select value={learningLanguage} onValueChange={setLearningLanguage}>
                         <SelectTrigger id="signup-field-12"><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="fr">Français</SelectItem>
-                          <SelectItem value="en">English</SelectItem>
-                          <SelectItem value="sw">Swahili</SelectItem>
-                          <SelectItem value="ln">Lingala</SelectItem>
+                          <SelectItem value="fr">{tr("Français", "French")}</SelectItem>
+                          <SelectItem value="en">{tr("Anglais", "English")}</SelectItem>
+                          <SelectItem value="sw">{tr("Swahili", "Swahili")}</SelectItem>
+                          <SelectItem value="ln">{tr("Lingala", "Lingala")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2 sm:col-span-2">
-                      <Label htmlFor="signup-field-13">Matières d&apos;intérêt (séparées par virgules)</Label>
-                      <Input id="signup-field-13" value={subjectsInterest} onChange={(e) => setSubjectsInterest(e.target.value)} placeholder="Maths, Sciences" />
+                      <Label htmlFor="signup-field-13">{tr("Matières d'intérêt (séparées par virgules)", "Subjects of interest (comma separated)")}</Label>
+                      <Input id="signup-field-13" value={subjectsInterest} onChange={(e) => setSubjectsInterest(e.target.value)} placeholder={tr("Maths, Sciences", "Maths, Sciences")} />
                     </div>
                     <div className="space-y-2 sm:col-span-2">
-                      <Label htmlFor="signup-field-14">Matières à renforcer</Label>
-                      <Input id="signup-field-14" value={weakSubjects} onChange={(e) => setWeakSubjects(e.target.value)} placeholder="Français, Anglais" />
+                      <Label htmlFor="signup-field-14">{tr("Matières à renforcer", "Subjects to strengthen")}</Label>
+                      <Input id="signup-field-14" value={weakSubjects} onChange={(e) => setWeakSubjects(e.target.value)} placeholder={tr("Français, Anglais", "French, English")} />
                     </div>
                     <div className="space-y-2 sm:col-span-2">
-                      <Label htmlFor="signup-field-15">Objectifs académiques</Label>
+                      <Label htmlFor="signup-field-15">{tr("Objectifs académiques", "Academic goals")}</Label>
                       <Textarea id="signup-field-15" rows={2} value={academicGoals} onChange={(e) => setAcademicGoals(e.target.value)} />
                     </div>
                   </div>
                 </SignupSection>
 
-                <SignupSection icon={Users} title="Parent / Tuteur">
+                <SignupSection icon={Users} title={tr("Parent / Tuteur", "Parent / Guardian")}>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="space-y-2 sm:col-span-2">
-                      <Label htmlFor="signup-field-16">Nom du tuteur</Label>
+                      <Label htmlFor="signup-field-16">{tr("Nom du tuteur", "Guardian name")}</Label>
                       <Input id="signup-field-16" value={guardianName} onChange={(e) => setGuardianName(e.target.value)} />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="signup-field-17">Téléphone tuteur</Label>
+                      <Label htmlFor="signup-field-17">{tr("Téléphone tuteur", "Guardian phone")}</Label>
                       <Input id="signup-field-17" value={guardianPhone} onChange={(e) => setGuardianPhone(e.target.value)} />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="signup-field-18">Email tuteur</Label>
+                      <Label htmlFor="signup-field-18">{tr("Email tuteur", "Guardian email")}</Label>
                       <Input id="signup-field-18" type="email" value={guardianEmail} onChange={(e) => setGuardianEmail(e.target.value)} />
                     </div>
                   </div>
@@ -315,31 +315,31 @@ export default function Signup({ initialRole = 'student' }: { initialRole?: Sign
             )}
 
             {role === 'parent' && (
-              <SignupSection icon={Briefcase} title="Informations parent">
+              <SignupSection icon={Briefcase} title={tr("Informations parent", "Parent information")}>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="signup-field-19">Profession</Label>
+                    <Label htmlFor="signup-field-19">{tr("Profession", "Occupation")}</Label>
                     <Input id="signup-field-19" value={occupation} onChange={(e) => setOccupation(e.target.value)} />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="signup-field-20">Lien avec l&apos;enfant</Label>
+                    <Label htmlFor="signup-field-20">{tr("Lien avec l'enfant", "Relationship to the child")}</Label>
                     <Select value={relationship} onValueChange={setRelationship}>
                       <SelectTrigger id="signup-field-20"><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="parent">Parent</SelectItem>
-                        <SelectItem value="mother">Mère</SelectItem>
-                        <SelectItem value="father">Père</SelectItem>
-                        <SelectItem value="guardian">Tuteur</SelectItem>
-                        <SelectItem value="other">Autre</SelectItem>
+                        <SelectItem value="parent">{tr("Parent", "Parent")}</SelectItem>
+                        <SelectItem value="mother">{tr("Mère", "Mother")}</SelectItem>
+                        <SelectItem value="father">{tr("Père", "Father")}</SelectItem>
+                        <SelectItem value="guardian">{tr("Tuteur", "Guardian")}</SelectItem>
+                        <SelectItem value="other">{tr("Autre", "Other")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="signup-field-21">Nombre d&apos;enfants</Label>
+                    <Label htmlFor="signup-field-21">{tr("Nombre d'enfants", "Number of children")}</Label>
                     <Input id="signup-field-21" type="number" min={1} value={numChildren} onChange={(e) => setNumChildren(parseInt(e.target.value) || 1)} />
                   </div>
                 </div>
-                <p className="text-xs text-muted-foreground">Vous pourrez ajouter les détails de chaque enfant depuis votre tableau de bord.</p>
+                <p className="text-xs text-muted-foreground">{tr("Vous pourrez ajouter les détails de chaque enfant depuis votre tableau de bord.", "You can add each child's details from your dashboard.")}</p>
               </SignupSection>
             )}
 

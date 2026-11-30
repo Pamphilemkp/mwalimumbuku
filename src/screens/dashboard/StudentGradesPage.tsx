@@ -14,8 +14,10 @@ import { cn } from '@/src/lib/utils';
 import { usePagination } from '@/src/hooks/usePagination';
 import PaginationControls from '@/src/components/PaginationControls';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 export default function StudentGradesPage() {
+  const { tr, tx } = useLanguage();
   const { user } = useAuth();
 
   const { data: results } = useQuery({
@@ -59,8 +61,8 @@ export default function StudentGradesPage() {
 
   const stats = [
     { label: 'Points totaux', value: totalPoints, icon: Zap, color: 'text-primary', bg: 'from-primary/15 to-primary/5' },
-    { label: 'Précision', value: `${accuracy}%`, icon: Target, color: 'text-secondary', bg: 'from-secondary/15 to-secondary/5' },
-    { label: 'Devoirs notés', value: graded.length, icon: FileText, color: 'text-accent', bg: 'from-accent/15 to-accent/5' },
+    { label: tx('Précision'), value: `${accuracy}%`, icon: Target, color: 'text-secondary', bg: 'from-secondary/15 to-secondary/5' },
+    { label: tx('Devoirs notés'), value: graded.length, icon: FileText, color: 'text-accent', bg: 'from-accent/15 to-accent/5' },
     { label: 'Note moyenne', value: graded.length > 0 ? `${avgGrade}/100` : '—', icon: Award, color: 'text-primary', bg: 'from-primary/15 to-accent/5' },
   ];
 
@@ -73,8 +75,8 @@ export default function StudentGradesPage() {
             <GraduationCap className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground">Mes notes & points</h1>
-            <p className="text-sm text-muted-foreground">Suivez vos résultats d&apos;exercices et les notes de vos devoirs.</p>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground">{tr("Mes notes & points", "My grades & points")}</h1>
+            <p className="text-sm text-muted-foreground">{tr("Suivez vos résultats d'exercices et les notes de vos devoirs.", "Follow your exercise results and homework grades.")}</p>
           </div>
         </div>
       </motion.div>
@@ -97,7 +99,7 @@ export default function StudentGradesPage() {
           <CardContent className="pt-5">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                <TrendingUp className="h-4 w-4 text-primary" /> Précision globale
+                <TrendingUp className="h-4 w-4 text-primary" /> {tx('Précision globale')}
               </div>
               <span className="text-sm text-primary font-medium">{correct}/{total}</span>
             </div>
@@ -110,7 +112,7 @@ export default function StudentGradesPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <TrendingUp className="h-5 w-5 text-primary" /> Évolution des notes
+              <TrendingUp className="h-5 w-5 text-primary" /> {tx('Évolution des notes')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -148,7 +150,7 @@ export default function StudentGradesPage() {
         </CardHeader>
         <CardContent className="space-y-3">
           {(!submissions || submissions.length === 0) && (
-            <p className="text-sm text-muted-foreground">Aucun devoir soumis pour le moment.</p>
+            <p className="text-sm text-muted-foreground">{tr("Aucun devoir soumis pour le moment.", "No homework submitted yet.")}</p>
           )}
           {subPagination.paginatedItems.map((s) => (
             <div key={s.id} className="rounded-xl border border-border bg-card p-4">
@@ -168,10 +170,10 @@ export default function StudentGradesPage() {
                   {s.grade !== null ? (
                     <div>
                       <p className="font-display text-2xl font-bold text-primary">{s.grade}<span className="text-sm text-muted-foreground">/100</span></p>
-                      <Badge className="text-[10px] mt-1">Noté</Badge>
+                      <Badge className="text-[10px] mt-1">{tr("Noté", "Graded")}</Badge>
                     </div>
                   ) : (
-                    <Badge variant="secondary" className="text-xs">En attente</Badge>
+                    <Badge variant="secondary" className="text-xs">{tr("En attente", "Pending")}</Badge>
                   )}
                 </div>
               </div>
@@ -189,7 +191,7 @@ export default function StudentGradesPage() {
         </CardHeader>
         <CardContent className="space-y-2">
           {(!results || results.length === 0) && (
-            <p className="text-sm text-muted-foreground">Aucun exercice complété pour le moment.</p>
+            <p className="text-sm text-muted-foreground">{tr("Aucun exercice complété pour le moment.", "No exercises completed yet.")}</p>
           )}
           {exPagination.paginatedItems.map((r) => (
             <div key={r.id} className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">

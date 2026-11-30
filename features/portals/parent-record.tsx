@@ -4,6 +4,7 @@ import { resolveChildSelection } from "@/lib/portals/access";
 import { createClient } from "@/lib/supabase/server";
 import { loadAppSession } from "@/services/auth/session";
 import { ParentRecordView, type ParentRecord } from "./parent-record-view";
+import { T } from '@/src/components/T';
 
 function className(value: { name?: string | null } | { name?: string | null }[] | null | undefined): string {
   if (!value) return "Classe";
@@ -23,11 +24,11 @@ export async function ParentAcademicRecord({ requestedChild }: { requestedChild?
   let linkRows = withStatus.data ?? [];
   if (withStatus.error) {
     if (!missingSchema(withStatus.error)) {
-      return <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">Le dossier scolaire est indisponible pour le moment.</p>;
+      return <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground"><T fr="Le dossier scolaire est indisponible pour le moment." en="The school record is unavailable right now." /></p>;
     }
     const plain = await supabase.from("parent_student").select("student_id").eq("parent_id", session.userId);
     if (plain.error) {
-      return <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">Le dossier scolaire est indisponible pour le moment.</p>;
+      return <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground"><T fr="Le dossier scolaire est indisponible pour le moment." en="The school record is unavailable right now." /></p>;
     }
     linkRows = (plain.data ?? []).map((row) => ({ ...row, status: "active" }));
   }
@@ -39,9 +40,9 @@ export async function ParentAcademicRecord({ requestedChild }: { requestedChild?
   if (selection.childIds.length === 0) {
     return (
       <section className="rounded-xl border border-dashed border-border p-8 text-center">
-        <h2 className="font-display text-xl font-semibold">Dossier scolaire</h2>
-        <p className="mt-2 text-sm text-muted-foreground">Liez un enfant pour suivre ses cours, ses notes et ses présences.</p>
-        <Link href="/dashboard/children" className="mt-3 inline-block text-sm text-primary hover:underline">Lier un enfant</Link>
+        <h2 className="font-display text-xl font-semibold"><T fr="Dossier scolaire" en="School record" /></h2>
+        <p className="mt-2 text-sm text-muted-foreground"><T fr="Liez un enfant pour suivre ses cours, ses notes et ses présences." en="Link a child to follow their courses, grades and attendance." /></p>
+        <Link href="/dashboard/children" className="mt-3 inline-block text-sm text-primary hover:underline"><T fr="Lier un enfant" en="Link a child" /></Link>
       </section>
     );
   }

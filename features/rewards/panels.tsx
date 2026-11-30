@@ -4,6 +4,7 @@ import { missingSchema } from "@/lib/portals/schema";
 import { levelForXp } from "@/lib/rewards/economy";
 import { supabase } from "@/src/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 type Summary = { xp: number; level: number; streak: number; todayXp: number };
 type Board = { classId: string; className: string; rows: { rank: number; label: string; xp: number; level: number }[] };
@@ -16,6 +17,7 @@ function asSummary(value: unknown): Summary | null {
 }
 
 export function StudentRewardPanel({ showBoard = false }: { showBoard?: boolean }) {
+  const { tr } = useLanguage();
   const summary = useQuery({
     queryKey: ["student-reward-summary"],
     queryFn: async () => {
@@ -50,15 +52,15 @@ export function StudentRewardPanel({ showBoard = false }: { showBoard?: boolean 
           </article>
           <article className="rounded-xl border border-border bg-card p-4">
             <p className="text-2xl font-bold">{summary.data.level}</p>
-            <p className="text-sm text-muted-foreground">Niveau</p>
+            <p className="text-sm text-muted-foreground">{tr("Niveau", "Level")}</p>
           </article>
           <article className="rounded-xl border border-border bg-card p-4">
             <p className="text-2xl font-bold">{summary.data.streak}</p>
-            <p className="text-sm text-muted-foreground">Série (Asia/Nicosia)</p>
+            <p className="text-sm text-muted-foreground">{tr("Série (Asia/Nicosia)", "Series (Asia/Nicosia)")}</p>
           </article>
         </div>
       ) : null}
-      <p className="text-xs text-muted-foreground">L’XP vient des parties vérifiées. Elle ne modifie pas les points d’exercice ni la note d’un devoir.</p>
+      <p className="text-xs text-muted-foreground">{tr("L’XP vient des parties vérifiées. Elle ne modifie pas les points d’exercice ni la note d’un devoir.", "XP comes from verified games. It does not change exercise points or a homework grade.")}</p>
       {showBoard && boards.data && boards.data.length > 0 ? (
         <div className="space-y-3">
           {boards.data.map((board) => (

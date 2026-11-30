@@ -10,6 +10,7 @@ import { Input } from '@/src/components/ui/input';
 import { Paperclip, Send, Mic, Square, Image as ImageIcon, CheckCheck, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/src/lib/utils';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 function SupportFile({ url, name, kind }: { url: string; name: string; kind: 'image' | 'voice' | 'file' }) {
   const [signed, setSigned] = useState<{ url: string; href: string | null } | null>(null);
@@ -43,6 +44,7 @@ function SupportFile({ url, name, kind }: { url: string; name: string; kind: 'im
 }
 
 export default function SupportChat({ ticket }: { ticket: SupportTicket }) {
+  const { tr } = useLanguage();
   const { user } = useAuth();
   const { messages, typingUsers, sendMessage, setTyping } = useTicketMessages(ticket.id);
   const [text, setText] = useState('');
@@ -58,7 +60,7 @@ export default function SupportChat({ ticket }: { ticket: SupportTicket }) {
     if (!text.trim() || sending) return;
     setSending(true);
     try { await sendMessage(text.trim()); setText(''); }
-    catch { toast.error('Erreur d\'envoi'); }
+    catch { toast.error(tr("Erreur d'envoi", "Could not send")); }
     finally { setSending(false); }
   };
 
@@ -68,7 +70,7 @@ export default function SupportChat({ ticket }: { ticket: SupportTicket }) {
     try {
       const url = await uploadSupportFile(file, user.id, file.name);
       await sendMessage('', { url, type: kind, name: file.name });
-    } catch { toast.error('Upload échoué'); }
+    } catch { toast.error(tr("Upload échoué", tr("Envoi échoué", "Upload failed"))); }
     e.target.value = '';
   };
 
@@ -85,12 +87,12 @@ export default function SupportChat({ ticket }: { ticket: SupportTicket }) {
         try {
           const url = await uploadSupportFile(blob, user.id, `voice-${Date.now()}.webm`);
           await sendMessage('', { url, type: 'voice', name: 'Note vocale' });
-        } catch { toast.error('Upload échoué'); }
+        } catch { toast.error(tr("Upload échoué", tr("Envoi échoué", "Upload failed"))); }
       };
       mr.start();
       mediaRecRef.current = mr;
       setRecording(true);
-    } catch { toast.error('Micro non disponible'); }
+    } catch { toast.error(tr("Micro non disponible", tr("Micro non disponible", "Microphone not available"))); }
   };
   const stopRec = () => { mediaRecRef.current?.stop(); setRecording(false); };
 
@@ -122,7 +124,7 @@ export default function SupportChat({ ticket }: { ticket: SupportTicket }) {
           );
         })}
         {typingUsers.length > 0 && (
-          <div className="text-xs text-muted-foreground italic">En train d&apos;écrire…</div>
+          <div className="text-xs text-muted-foreground italic">{tr("En train d'écrire…", "Typing…")}</div>
         )}
       </div>
 
@@ -143,7 +145,7 @@ export default function SupportChat({ ticket }: { ticket: SupportTicket }) {
           )}
           <Input value={text} onChange={(e) => { setText(e.target.value); setTyping(); }}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
-            placeholder="Tapez votre message…" />
+            placeholder={tr("Tapez votre message…", "Type your message…")} />
           <Button onClick={handleSend} disabled={!text.trim() || sending}>
             <Send className="h-4 w-4" />
           </Button>

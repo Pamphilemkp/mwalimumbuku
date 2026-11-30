@@ -19,7 +19,7 @@ export default function SubscriptionPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [searchParams] = useSearchParams();
-  const { t, lang } = useLanguage();
+  const { t, lang, tr, tx } = useLanguage();
   const [currency, setCurrency] = useState<'usd' | 'cdf'>('cdf');
 
   useEffect(() => {
@@ -175,8 +175,8 @@ export default function SubscriptionPage() {
                 <div className="mt-6 space-y-3">
                   <Tabs defaultValue="card" className="w-full">
                     <TabsList className="w-full grid grid-cols-2">
-                      <TabsTrigger value="card" className="gap-1 text-xs"><CreditCard className="h-3.5 w-3.5" /> Carte</TabsTrigger>
-                      <TabsTrigger value="mobile" className="gap-1 text-xs"><Smartphone className="h-3.5 w-3.5" /> Mobile Money</TabsTrigger>
+                      <TabsTrigger value="card" className="gap-1 text-xs"><CreditCard className="h-3.5 w-3.5" /> {tr("Carte", "Card")}</TabsTrigger>
+                      <TabsTrigger value="mobile" className="gap-1 text-xs"><Smartphone className="h-3.5 w-3.5" /> {tr("Mobile Money", "Mobile Money")}</TabsTrigger>
                     </TabsList>
                     <TabsContent value="card" className="mt-3">
                       <Button className="w-full" disabled={checkout.isPending} onClick={() => checkout.mutate()}>
@@ -188,7 +188,7 @@ export default function SubscriptionPage() {
                     <TabsContent value="mobile" className="mt-3 space-y-2">
                       <p className="text-sm text-muted-foreground">
                         {lang === 'fr'
-                          ? 'Mobile Money est indisponible. Aucun paiement n’est lancé depuis cet écran.'
+                          ? tx('Mobile Money est indisponible. Aucun paiement n’est lancé depuis cet écran.')
                           : 'Mobile money is unavailable. This screen does not start a payment.'}
                       </p>
                       <Button className="w-full" disabled>

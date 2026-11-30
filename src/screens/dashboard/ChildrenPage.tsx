@@ -18,7 +18,7 @@ import { errorMessage } from '@/src/lib/errors';
 
 export default function ChildrenPage() {
   const { user } = useAuth();
-  const { t, lang } = useLanguage();
+  const { t, lang, tr } = useLanguage();
   const qc = useQueryClient();
   const [studentEmail, setStudentEmail] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -88,7 +88,7 @@ export default function ChildrenPage() {
               <p className="text-sm text-muted-foreground">{t.children.linkChildDesc}</p>
               <div className="space-y-2">
                 <Label>{t.children.studentUserId}</Label>
-                <Input value={studentEmail} onChange={(e) => setStudentEmail(e.target.value)} placeholder="e.g. abc123-..." />
+                <Input value={studentEmail} onChange={(e) => setStudentEmail(e.target.value)} placeholder={tr("ex. abc123-...", "e.g. abc123-...")} />
               </div>
               <Button onClick={() => linkByUserId.mutate(studentEmail)} disabled={!studentEmail || linkByUserId.isPending}>{t.children.linkChild}</Button>
             </div>
@@ -114,7 +114,7 @@ export default function ChildrenPage() {
                     {isPremium ? (
                       <Badge variant="default" className="gap-1 text-[10px]"><Crown className="h-3 w-3" /> Premium</Badge>
                     ) : (
-                      <Badge variant="secondary" className="text-[10px]">Free</Badge>
+                      <Badge variant="secondary" className="text-[10px]">{tr("Gratuit", "Free")}</Badge>
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground">

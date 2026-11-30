@@ -2,6 +2,7 @@ import Link from "next/link";
 import { missingSchema } from "@/lib/portals/schema";
 import { createClient } from "@/lib/supabase/server";
 import { loadAppSession } from "@/services/auth/session";
+import { T } from '@/src/components/T';
 
 export async function TeacherClasses() {
   const session = await loadAppSession();
@@ -16,13 +17,13 @@ export async function TeacherClasses() {
     .eq("status", "active");
   if (memberships.error) {
     if (!missingSchema(memberships.error)) return null;
-    return <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">Les classes assignées sont indisponibles pour le moment.</p>;
+    return <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground"><T fr="Les classes assignées sont indisponibles pour le moment." en="Assigned classes are unavailable right now." /></p>;
   }
   const ids = (memberships.data ?? []).map((row) => row.id).filter((id): id is string => typeof id === "string");
   if (ids.length === 0) {
     return (
       <section className="rounded-xl border border-dashed border-border p-5">
-        <h2 className="font-display text-lg font-semibold">Classes assignées</h2>
+        <h2 className="font-display text-lg font-semibold"><T fr="Classes assignées" en="Assigned classes" /></h2>
         <p className="mt-2 text-sm text-muted-foreground">{"Une école vous affecte à une classe pour que la liste des élèves apparaisse ici."}</p>
       </section>
     );
@@ -53,11 +54,11 @@ export async function TeacherClasses() {
   return (
     <section className="rounded-xl border border-border bg-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-lg font-semibold">Classes et suivi</h2>
+        <h2 className="font-display text-lg font-semibold"><T fr="Classes et suivi" en="Classes and follow-up" /></h2>
         <Link href="/dashboard/attendance" className="text-sm text-primary hover:underline">{"Faire l'appel"}</Link>
       </div>
       {labels.length === 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground">Aucune classe assignée.</p>
+        <p className="mt-2 text-sm text-muted-foreground"><T fr="Aucune classe assignée." en="No class assigned." /></p>
       ) : (
         <ul className="mt-3 space-y-2 text-sm">
           {labels.map((label) => <li key={label} className="rounded-lg border border-border px-3 py-2">{label}</li>)}

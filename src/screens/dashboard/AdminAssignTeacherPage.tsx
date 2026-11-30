@@ -6,8 +6,10 @@ import { supabase } from '@/src/integrations/supabase/client';
 import { Card } from '@/src/components/ui/card';
 import { Badge } from '@/src/components/ui/badge';
 import { GraduationCap, BookOpen } from 'lucide-react';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 export default function AdminAssignTeacherPage() {
+  const { tr } = useLanguage();
   const { data: teachers, isLoading } = useQuery({
     queryKey: ['admin-teachers-overview'],
     queryFn: async () => {
@@ -35,13 +37,13 @@ export default function AdminAssignTeacherPage() {
           <GraduationCap className="h-6 w-6 text-accent" />
         </div>
         <div>
-          <h1 className="font-display text-2xl font-bold">Enseignants & affectations</h1>
-          <p className="text-sm text-muted-foreground">Vue d&apos;ensemble des enseignants et de leurs cours.</p>
+          <h1 className="font-display text-2xl font-bold">{tr("Enseignants & affectations", "Teachers & assignments")}</h1>
+          <p className="text-sm text-muted-foreground">{tr("Vue d'ensemble des enseignants et de leurs cours.", "Overview of teachers and their courses.")}</p>
         </div>
       </div>
 
-      {isLoading && <p className="text-sm text-muted-foreground">Chargement…</p>}
-      {teachers && teachers.length === 0 && <p className="text-sm text-muted-foreground">Aucun enseignant.</p>}
+      {isLoading && <p className="text-sm text-muted-foreground">{tr("Chargement…", "Loading…")}</p>}
+      {teachers && teachers.length === 0 && <p className="text-sm text-muted-foreground">{tr("Aucun enseignant.", "No teachers.")}</p>}
 
       <div className="grid gap-4 lg:grid-cols-2">
         {teachers?.map((t) => (
@@ -52,8 +54,8 @@ export default function AdminAssignTeacherPage() {
             </div>
             {t.teacherProfile && (
               <div className="space-y-1 text-sm">
-                <p><span className="font-medium">Qualification :</span> {t.teacherProfile.qualification || '—'}</p>
-                <p><span className="font-medium">Expérience :</span> {t.teacherProfile.years_experience} ans</p>
+                <p><span className="font-medium">{tr("Qualification :", "Qualification:")}</span> {t.teacherProfile.qualification || '—'}</p>
+                <p><span className="font-medium">{tr("Expérience :", "Experience:")}</span> {t.teacherProfile.years_experience} ans</p>
                 <div className="flex flex-wrap gap-1">
                   {(t.teacherProfile.subjects_taught ?? []).map((s: string) => (
                     <Badge key={s} variant="secondary">{s}</Badge>
@@ -66,7 +68,7 @@ export default function AdminAssignTeacherPage() {
                 <BookOpen className="h-3 w-3" /> Cours ({t.courses.length})
               </p>
               <ul className="mt-1 space-y-1 text-sm">
-                {t.courses.length === 0 && <li className="text-xs text-muted-foreground">Aucun cours créé.</li>}
+                {t.courses.length === 0 && <li className="text-xs text-muted-foreground">{tr("Aucun cours créé.", "No courses created.")}</li>}
                 {t.courses.map((c) => (
                   <li key={c.id} className="rounded border border-border px-2 py-1">
                     {c.title} <span className="text-xs text-muted-foreground">— {c.subject} / {c.level}</span>

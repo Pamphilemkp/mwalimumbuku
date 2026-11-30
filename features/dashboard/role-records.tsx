@@ -2,6 +2,7 @@ import { isActiveLink } from "@/lib/portals/access";
 import { missingSchema } from "@/lib/portals/schema";
 import { createClient } from "@/lib/supabase/server";
 import { loadAppSession } from "@/services/auth/session";
+import { T } from '@/src/components/T';
 
 type ClassName = { name?: string | null } | { name?: string | null }[] | null;
 
@@ -29,7 +30,7 @@ export async function RoleRecords() {
     if (ids.length === 0) {
       return (
         <section className="rounded-xl border border-border bg-card p-5">
-          <h2 className="font-display text-lg font-semibold">Aucune classe assignée</h2>
+          <h2 className="font-display text-lg font-semibold"><T fr="Aucune classe assignée" en="No class assigned" /></h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Les classes apparaissent ici lorsqu&apos;une école vous affecte à une matière.
           </p>
@@ -56,9 +57,9 @@ export async function RoleRecords() {
       .filter((label) => label.length > 0);
     return (
       <section className="rounded-xl border border-border bg-card p-5">
-        <h2 className="font-display text-lg font-semibold">Classes assignées</h2>
+        <h2 className="font-display text-lg font-semibold"><T fr="Classes assignées" en="Assigned classes" /></h2>
         {labels.length === 0 ? (
-          <p className="mt-2 text-sm text-muted-foreground">Aucune classe assignée.</p>
+          <p className="mt-2 text-sm text-muted-foreground"><T fr="Aucune classe assignée." en="No class assigned." /></p>
         ) : (
           <ul className="mt-3 space-y-2 text-sm">
             {labels.map((label, index) => (
@@ -91,8 +92,8 @@ export async function RoleRecords() {
   if (ids.length === 0) {
     return (
       <section className="rounded-xl border border-border bg-card p-5">
-        <h2 className="font-display text-lg font-semibold">Présences</h2>
-        <p className="mt-2 text-sm text-muted-foreground">Aucune présence enregistrée.</p>
+        <h2 className="font-display text-lg font-semibold"><T fr="Présences" en="Attendance" /></h2>
+        <p className="mt-2 text-sm text-muted-foreground"><T fr="Aucune présence enregistrée." en="No attendance recorded." /></p>
       </section>
     );
   }
@@ -106,9 +107,9 @@ export async function RoleRecords() {
   const rows = attendance.data ?? [];
   return (
     <section className="rounded-xl border border-border bg-card p-5">
-      <h2 className="font-display text-lg font-semibold">Présences</h2>
+      <h2 className="font-display text-lg font-semibold"><T fr="Présences" en="Attendance" /></h2>
       {rows.length === 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground">Aucune présence enregistrée.</p>
+        <p className="mt-2 text-sm text-muted-foreground"><T fr="Aucune présence enregistrée." en="No attendance recorded." /></p>
       ) : (
         <ul className="mt-3 space-y-2 text-sm">
           {rows.map((row, index) => (

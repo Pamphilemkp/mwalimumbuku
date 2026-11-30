@@ -8,6 +8,7 @@ import { Camera, Loader2, User } from 'lucide-react';
 import { toast } from '@/src/components/ui/sonner';
 import { errorMessage } from '@/src/lib/errors';
 import Image from 'next/image';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 interface Props {
   value?: string | null;
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export default function AvatarUpload({ value, onChange }: Props) {
+  const { tr } = useLanguage();
   const { user } = useAuth();
   const [uploading, setUploading] = useState(false);
 
@@ -22,7 +24,7 @@ export default function AvatarUpload({ value, onChange }: Props) {
     const file = e.target.files?.[0];
     if (!file || !user) return;
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image trop volumineuse (max 5MB)');
+      toast.error(tr("Image trop volumineuse (max 5MB)", tr("Image trop volumineuse (max 5 Mo)", "Image too large (max 5 MB)")));
       return;
     }
     setUploading(true);
@@ -33,9 +35,9 @@ export default function AvatarUpload({ value, onChange }: Props) {
       if (error) throw error;
       const { data } = supabase.storage.from('avatars').getPublicUrl(path);
       onChange(data.publicUrl);
-      toast.success('Photo téléchargée');
+      toast.success(tr("Photo téléchargée", tr("Photo téléchargée", "Photo uploaded")));
     } catch (err: unknown) {
-      toast.error(errorMessage(err, 'Erreur lors du téléchargement'));
+      toast.error(errorMessage(err, tr("Erreur lors du téléchargement", "Error while uploading")));
     } finally {
       setUploading(false);
     }

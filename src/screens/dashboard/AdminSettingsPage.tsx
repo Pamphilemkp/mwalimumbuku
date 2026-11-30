@@ -18,7 +18,7 @@ import type { Json } from '@/src/integrations/supabase/types';
 
 export default function AdminSettingsPage() {
   const { user } = useAuth();
-  const { lang } = useLanguage();
+  const { lang, tx } = useLanguage();
   const qc = useQueryClient();
 
   const { data: settings, isLoading } = usePlatformSettings();
@@ -115,7 +115,7 @@ export default function AdminSettingsPage() {
             <div key={tool} className="flex items-center justify-between rounded-xl bg-muted/50 px-4 py-3">
               <Label htmlFor={`tool-${tool}`} className="capitalize">{
                 lang === 'fr' 
-                  ? { calculator: 'Calculatrice', spellcheck: 'Correcteur', dictation: 'Dictée', tts: 'Synthèse vocale', recorder: 'Enregistreur' }[tool]
+                  ? { calculator: tx('Calculatrice'), spellcheck: tx('Correcteur'), dictation: tx('Dictée'), tts: tx('Synthèse vocale'), recorder: tx('Enregistreur') }[tool]
                   : { calculator: 'Calculator', spellcheck: 'Spell Check', dictation: 'Dictation', tts: 'Text-to-Speech', recorder: 'Recorder' }[tool]
               }</Label>
               <Switch id={`tool-${tool}`} checked={toolboxSettings[tool]}

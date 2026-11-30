@@ -1,14 +1,12 @@
-import type { ReactNode } from "react";
+"use client";
 
-export function AuthCard({
-  title,
-  lede,
-  children,
-}: {
-  title: string;
-  lede: string;
-  children: ReactNode;
-}) {
+import type { ReactNode } from "react";
+import { useLanguage } from "@/features/landing/language";
+import { authCopy } from "@/features/auth/copy";
+
+export function AuthCard({ view, children }: { view: keyof typeof authCopy.en.cards; children: ReactNode }) {
+  const { lang } = useLanguage();
+  const { title, lede } = authCopy[lang].cards[view];
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-10">
       <div className="w-full max-w-md rounded-lg border border-border bg-card p-6 shadow-sm sm:p-8">

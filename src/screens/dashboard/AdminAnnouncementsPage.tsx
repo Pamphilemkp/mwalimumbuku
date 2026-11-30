@@ -12,10 +12,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from '@/src/components/ui/sonner';
 import { Megaphone, Send, Loader2 } from 'lucide-react';
 import { errorMessage } from '@/src/lib/errors';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 type Audience = 'all' | 'student' | 'parent' | 'teacher';
 
 export default function AdminAnnouncementsPage() {
+  const { tr, tx } = useLanguage();
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
   const [audience, setAudience] = useState<Audience>('all');
@@ -23,7 +25,7 @@ export default function AdminAnnouncementsPage() {
 
   const send = async () => {
     if (!title.trim() || !message.trim()) {
-      toast.error('Titre et message requis');
+      toast.error(tr("Titre et message requis", tr("Titre et message requis", "Title and message required")));
       return;
     }
     setSending(true);
@@ -33,7 +35,7 @@ export default function AdminAnnouncementsPage() {
       toast.success(result.message);
       setTitle(''); setMessage('');
     } catch (err: unknown) {
-      toast.error(errorMessage(err, 'Erreur'));
+      toast.error(errorMessage(err, tr("Erreur", "Error")));
     } finally {
       setSending(false);
     }
@@ -46,30 +48,30 @@ export default function AdminAnnouncementsPage() {
           <Megaphone className="h-6 w-6 text-primary" />
         </div>
         <div>
-          <h1 className="font-display text-2xl font-bold">Annonces</h1>
-          <p className="text-sm text-muted-foreground">Diffusez des messages à toute la plateforme.</p>
+          <h1 className="font-display text-2xl font-bold">{tr("Annonces", "Announcements")}</h1>
+          <p className="text-sm text-muted-foreground">{tr("Diffusez des messages à toute la plateforme.", "Broadcast messages to the whole platform.")}</p>
         </div>
       </div>
 
       <Card className="space-y-4 p-5">
         <div>
-          <Label>Destinataires</Label>
+          <Label>{tr("Destinataires", "Recipients")}</Label>
           <Select value={audience} onValueChange={(v) => setAudience(v as Audience)}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Tous les utilisateurs</SelectItem>
-              <SelectItem value="student">Élèves</SelectItem>
-              <SelectItem value="parent">Parents</SelectItem>
-              <SelectItem value="teacher">Enseignants</SelectItem>
+              <SelectItem value="all">{tr("Tous les utilisateurs", "All users")}</SelectItem>
+              <SelectItem value="student">{tx("Élèves")}</SelectItem>
+              <SelectItem value="parent">{tr("Parents", "Parents")}</SelectItem>
+              <SelectItem value="teacher">{tr("Enseignants", "Teachers")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div>
-          <Label htmlFor="announcement-title">Titre</Label>
-          <Input id="announcement-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex. Maintenance prévue" />
+          <Label htmlFor="announcement-title">{tr("Titre", "Title")}</Label>
+          <Input id="announcement-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tr("Ex. Maintenance prévue", "E.g. Planned maintenance")} />
         </div>
         <div>
-          <Label htmlFor="announcement-message">Message</Label>
+          <Label htmlFor="announcement-message">{tr("Message", "Message")}</Label>
           <Textarea id="announcement-message" rows={5} value={message} onChange={(e) => setMessage(e.target.value)} />
         </div>
         <Button onClick={send} disabled={sending} className="w-full">

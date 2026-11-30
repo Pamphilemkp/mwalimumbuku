@@ -3,8 +3,12 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { requestPasswordResetAction } from "@/features/auth/actions";
+import { useLanguage } from "@/features/landing/language";
+import { authCopy, translateAuthMessage } from "@/features/auth/copy";
 
 export function ForgotPasswordForm() {
+  const { lang } = useLanguage();
+  const c = authCopy[lang];
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [accepted, setAccepted] = useState<string | null>(null);
@@ -19,14 +23,14 @@ export function ForgotPasswordForm() {
     try {
       const result = await requestPasswordResetAction({ email });
       if (result.status === "failed") {
-        setError(result.message);
+        setError(translateAuthMessage(result.message, lang));
         setPending(false);
         return;
       }
-      setAccepted(result.message);
+      setAccepted(translateAuthMessage(result.message, lang));
       setPending(false);
     } catch {
-      setError("Password recovery is unavailable right now. Try again in a few minutes.");
+      setError(translateAuthMessage("Password recovery is unavailable right now. Try again in a few minutes.", lang));
       setPending(false);
     }
   }
@@ -35,7 +39,7 @@ export function ForgotPasswordForm() {
     <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
       <div>
         <label htmlFor="email" className="block text-sm font-medium">
-          Email
+          {c.email}
         </label>
         <input
           id="email"
@@ -65,11 +69,11 @@ export function ForgotPasswordForm() {
         disabled={pending}
         className="min-h-11 w-full rounded-md bg-primary px-4 py-2.5 text-base font-medium text-primary-foreground disabled:opacity-60"
       >
-        {pending ? "Sending…" : "Send reset link"}
+        {pending ? c.sending : c.sendLink}
       </button>
       <p className="text-sm">
         <Link href="/login" className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-2 hover:underline">
-          Back to sign in
+          {c.backToSignIn}
         </Link>
       </p>
     </form>

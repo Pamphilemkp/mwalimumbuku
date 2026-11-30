@@ -10,8 +10,10 @@ import { Users, BookOpen, Award, TrendingUp, Calendar } from 'lucide-react';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { motion } from 'framer-motion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/src/components/ui/tabs';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 export default function ChildProgress() {
+  const { tr, tx } = useLanguage();
   const { user } = useAuth();
 
   const { data: children } = useQuery({
@@ -84,12 +86,12 @@ export default function ChildProgress() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-display text-3xl font-bold text-foreground">Children&apos;s Progress</h1>
-        <p className="mt-1 text-muted-foreground">Detailed performance analytics for each child.</p>
+        <h1 className="font-display text-3xl font-bold text-foreground">{tr("Progrès des enfants", "Children's Progress")}</h1>
+        <p className="mt-1 text-muted-foreground">{tr("Analyse détaillée des performances de chaque enfant.", "Detailed performance analytics for each child.")}</p>
       </div>
 
       {children?.length === 0 ? (
-        <p className="text-muted-foreground">Link a child first to see their progress.</p>
+        <p className="text-muted-foreground">{tr("Liez d'abord un enfant pour voir sa progression.", "Link a child first to see their progress.")}</p>
       ) : (
         <Tabs defaultValue={children?.[0]?.student_id} className="space-y-6">
           <TabsList className="flex-wrap h-auto gap-1">
@@ -129,7 +131,7 @@ export default function ChildProgress() {
                     { label: 'This Week Points', value: weekPoints, icon: Calendar, color: 'text-primary' },
                     { label: 'XP', value: reward?.xp ?? 0, icon: Award, color: 'text-primary' },
                     { label: 'Niveau', value: reward?.level ?? 1, icon: TrendingUp, color: 'text-accent' },
-                    { label: 'Série', value: reward?.streak ?? 0, icon: Calendar, color: 'text-secondary' },
+                    { label: tx('Série'), value: reward?.streak ?? 0, icon: Calendar, color: 'text-secondary' },
                   ].map((s, i) => (
                     <motion.div key={s.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
                       className="rounded-xl border border-border bg-card p-5">
@@ -144,7 +146,7 @@ export default function ChildProgress() {
                 {total > 0 && (
                   <div className="rounded-xl border border-border bg-card p-5">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-foreground">Overall Accuracy</span>
+                      <span className="text-sm font-medium text-foreground">{tr("Précision globale", "Overall Accuracy")}</span>
                       <span className="text-sm text-muted-foreground">{correct}/{total} correct</span>
                     </div>
                     <Progress value={accuracy} className="h-3" />
@@ -153,28 +155,28 @@ export default function ChildProgress() {
 
                 {/* Weekly Summary */}
                 <div className="rounded-xl border border-border bg-card p-5">
-                  <h3 className="font-display font-semibold text-foreground mb-3">This Week</h3>
+                  <h3 className="font-display font-semibold text-foreground mb-3">{tr("Cette semaine", "This Week")}</h3>
                   <div className="grid gap-3 grid-cols-3 text-center">
                     <div>
                       <p className="text-lg font-bold text-foreground">{thisWeek.length}</p>
-                      <p className="text-xs text-muted-foreground">Exercises</p>
+                      <p className="text-xs text-muted-foreground">{tr("Exercices", "Exercises")}</p>
                     </div>
                     <div>
                       <p className="text-lg font-bold text-foreground">{weekCorrect}</p>
-                      <p className="text-xs text-muted-foreground">Correct</p>
+                      <p className="text-xs text-muted-foreground">{tr("Correct", "Correct")}</p>
                     </div>
                     <div>
                       <p className="text-lg font-bold text-foreground">{weekPoints}</p>
-                      <p className="text-xs text-muted-foreground">Points</p>
+                      <p className="text-xs text-muted-foreground">{tr("Points", "Points")}</p>
                     </div>
                   </div>
                 </div>
 
                 {/* Enrolled Courses */}
                 <div className="rounded-xl border border-border bg-card p-5">
-                  <h3 className="font-display font-semibold text-foreground mb-3">Enrolled Courses</h3>
+                  <h3 className="font-display font-semibold text-foreground mb-3">{tr("Cours suivis", "Enrolled Courses")}</h3>
                   {childEnrollments.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">Not enrolled in any courses yet.</p>
+                    <p className="text-sm text-muted-foreground">{tr("Pas encore inscrit à un cours.", "Not enrolled in any courses yet.")}</p>
                   ) : (
                     <div className="space-y-2">
                       {childEnrollments.map((e) => (
@@ -196,7 +198,7 @@ export default function ChildProgress() {
                 {/* Mood History */}
                 {childMoods.length > 0 && (
                   <div className="rounded-xl border border-border bg-card p-5">
-                    <h3 className="font-display font-semibold text-foreground mb-3">Recent Moods</h3>
+                    <h3 className="font-display font-semibold text-foreground mb-3">{tr("Humeurs récentes", "Recent Moods")}</h3>
                     <div className="flex flex-wrap gap-2">
                       {childMoods.slice(0, 10).map((m) => (
                         <div key={m.id} className="flex items-center gap-1.5 rounded-full bg-muted/40 px-3 py-1.5 text-xs">
@@ -213,7 +215,7 @@ export default function ChildProgress() {
                 {/* Recent Exercise Results */}
                 {childResults.length > 0 && (
                   <div className="rounded-xl border border-border bg-card p-5">
-                    <h3 className="font-display font-semibold text-foreground mb-3">Recent Exercises</h3>
+                    <h3 className="font-display font-semibold text-foreground mb-3">{tr("Exercices récents", "Recent Exercises")}</h3>
                     <div className="space-y-1.5">
                       {childResults.slice(0, 10).map((r) => (
                         <div key={r.id} className="flex items-center justify-between rounded-lg bg-muted/40 px-4 py-2.5 text-sm">

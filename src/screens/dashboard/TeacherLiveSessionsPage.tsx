@@ -18,8 +18,10 @@ import { Video, Plus, Trash2, ExternalLink, Calendar } from 'lucide-react';
 import { toast } from '@/src/components/ui/sonner';
 import { errorMessage } from '@/src/lib/errors';
 import { isInFuture } from '@/src/lib/time';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 export default function TeacherLiveSessionsPage() {
+  const { tr, tx } = useLanguage();
   const { user, role } = useAuth();
   const qc = useQueryClient();
   const isTeacher = role === 'teacher';
@@ -68,7 +70,7 @@ export default function TeacherLiveSessionsPage() {
       if (!result.ok) throw new Error(result.message);
     },
     onSuccess: () => {
-      toast.success('Session programmée');
+      toast.success(tr("Session programmée", "Session scheduled"));
       setOpen(false); setTitle(''); setDesc(''); setLink(''); setWhen(''); setCourseId('');
       qc.invalidateQueries({ queryKey: ['live-sessions'] });
     },
@@ -90,33 +92,33 @@ export default function TeacherLiveSessionsPage() {
           <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-foreground">
             <Video className="h-6 w-6 text-primary" /> Sessions en direct
           </h1>
-          <p className="text-sm text-muted-foreground">{"Enregistrez l'horaire et les instructions d'accès. La liste se met à jour quand vous revenez sur cette page. Les heures sont affichées pour Nicosie."}</p>
+          <p className="text-sm text-muted-foreground">{tx("Enregistrez l'horaire et les instructions d'accès. La liste se met à jour quand vous revenez sur cette page. Les heures sont affichées pour Nicosie.")}</p>
         </div>
         {isTeacher && (
           <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild><Button><Plus className="mr-1 h-4 w-4" /> Programmer</Button></DialogTrigger>
+            <DialogTrigger asChild><Button><Plus className="mr-1 h-4 w-4" /> {tr("Programmer", "Schedule")}</Button></DialogTrigger>
             <DialogContent>
-              <DialogHeader><DialogTitle>Nouvelle session live</DialogTitle></DialogHeader>
+              <DialogHeader><DialogTitle>{tr("Nouvelle session live", "New live session")}</DialogTitle></DialogHeader>
               <div className="space-y-3">
                 <div>
-                  <Label>Cours</Label>
+                  <Label>{tr("Cours", "Courses")}</Label>
                   <Select value={courseId} onValueChange={setCourseId}>
-                    <SelectTrigger><SelectValue placeholder="Choisir un cours" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={tr("Choisir un cours", "Choose a course")} /></SelectTrigger>
                     <SelectContent>
                       {courses?.map(c => <SelectItem key={c.id} value={c.id}>{c.title}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
-                <div><Label>Titre</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} /></div>
-                <div><Label>{"Instructions d'accès"}</Label><Textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={3} placeholder="Écrivez comment les élèves rejoignent la séance." /></div>
-                <div><Label>Lien facultatif</Label><Input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://…" /></div>
+                <div><Label>{tr("Titre", "Title")}</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} /></div>
+                <div><Label>{"Instructions d'accès"}</Label><Textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={3} placeholder={tr("Écrivez comment les élèves rejoignent la séance.", "Write how students join the session.")} /></div>
+                <div><Label>{tr("Lien facultatif", "Optional link")}</Label><Input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://…" /></div>
                 <div>
-                  <Label>Début (Nicosie)</Label>
+                  <Label>{tr("Début (Nicosie)", "Start (Nicosia)")}</Label>
                   <Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
                 </div>
                 <Button className="w-full" onClick={() => create.mutate()}
                   disabled={create.isPending || !courseId || !title || !when}>
-                  Programmer la session
+                  {tx('Programmer la session')}
                 </Button>
               </div>
             </DialogContent>
@@ -126,7 +128,7 @@ export default function TeacherLiveSessionsPage() {
 
       <div className="grid gap-3">
         {(!sessions || sessions.length === 0) && (
-          <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">Aucune session programmée.</CardContent></Card>
+          <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">{tr("Aucune session programmée.", "No session scheduled.")}</CardContent></Card>
         )}
         {sessions?.map((s) => {
           const upcoming = isInFuture(s.scheduled_at);
@@ -163,7 +165,7 @@ export default function TeacherLiveSessionsPage() {
                           {status}
                         </Button>
                       ))}
-                      <Button size="sm" variant="ghost" onClick={() => del.mutate(s.id)} aria-label="Supprimer la session">
+                      <Button size="sm" variant="ghost" onClick={() => del.mutate(s.id)} aria-label={tr("Supprimer la session", "Delete the session")}>
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </>

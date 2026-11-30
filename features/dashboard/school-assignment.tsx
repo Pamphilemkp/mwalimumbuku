@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { loadAppSession } from "@/services/auth/session";
+import { T } from '@/src/components/T';
 
 type Membership = {
   schools: { name: string } | { name: string }[] | null;
@@ -32,7 +33,7 @@ export async function SchoolAssignmentNotice() {
 
   return (
     <section className="rounded-xl border border-border bg-card p-5">
-      <h2 className="font-display text-lg font-semibold">Aucune école assignée</h2>
+      <h2 className="font-display text-lg font-semibold"><T fr="Aucune école assignée" en="No school assigned" /></h2>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
         Ce compte n&apos;est inscrit dans aucune école. Le catalogue commun reste disponible. Les classes, les devoirs de classe et les présences apparaîtront lorsqu&apos;une école aura fait l&apos;inscription.
       </p>

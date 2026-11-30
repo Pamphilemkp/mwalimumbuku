@@ -10,6 +10,7 @@ import { useTickets } from '@/src/hooks/useSupport';
 import SupportChat from './SupportChat';
 import NewTicketDialog from './NewTicketDialog';
 import { cn } from '@/src/lib/utils';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 const STATUS_LABEL: Record<string, string> = {
   open: 'Ouvert', pending: 'En attente', replied: 'Répondu', resolved: 'Résolu', closed: 'Fermé',
@@ -19,6 +20,7 @@ const PRIORITY_DOT: Record<string, string> = {
 };
 
 export default function SupportWidget() {
+  const { tr, tx } = useLanguage();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -41,7 +43,7 @@ export default function SupportWidget() {
           'fixed right-3 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform active:scale-95 motion-reduce:transition-none lg:bottom-5 lg:right-5 lg:h-14 lg:w-14 lg:hover:scale-105',
           inApp ? 'bottom-[calc(4.75rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(1rem+env(safe-area-inset-bottom))]',
         )}
-        aria-label="Contactez-nous"
+        aria-label={tr("Contactez-nous", "Contact us")}
       >
         {open ? <X className="h-6 w-6" /> : <MessageCircleQuestion className="h-6 w-6" />}
       </button>
@@ -54,16 +56,16 @@ export default function SupportWidget() {
         )}>
           <div className="flex items-center justify-between border-b border-border p-3">
             <div>
-              <p className="font-semibold text-foreground text-sm">Contactez-nous</p>
-              <p className="text-[11px] text-muted-foreground">Support en temps réel</p>
+              <p className="font-semibold text-foreground text-sm">{tr("Contactez-nous", "Contact us")}</p>
+              <p className="text-[11px] text-muted-foreground">{tr("Support en temps réel", "Real-time support")}</p>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard/support')}>Ouvrir</Button>
+            <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard/support')}>{tr("Ouvrir", "Open")}</Button>
           </div>
 
           {active ? (
             <>
               <div className="flex items-center gap-2 border-b border-border px-3 py-2">
-                <button onClick={() => setActiveId(null)} className="min-h-11 text-xs text-primary">← Retour</button>
+                <button onClick={() => setActiveId(null)} className="min-h-11 text-xs text-primary">{tr("← Retour", "← Back")}</button>
                 <span className="text-xs font-medium truncate">{active.subject}</span>
               </div>
               <div className="flex-1 overflow-hidden">
@@ -73,10 +75,10 @@ export default function SupportWidget() {
           ) : (
             <div className="flex-1 overflow-y-auto p-3 space-y-2">
               <NewTicketDialog onCreated={(id) => setActiveId(id)}>
-                <Button className="w-full" size="sm">+ Nouvelle demande</Button>
+                <Button className="w-full" size="sm">{tr("+ Nouvelle demande", "+ New request")}</Button>
               </NewTicketDialog>
               {tickets.length === 0 && (
-                <p className="py-6 text-center text-xs text-muted-foreground">Aucun ticket. Posez votre première question !</p>
+                <p className="py-6 text-center text-xs text-muted-foreground">{tr("Aucun ticket. Posez votre première question !", "No tickets. Ask your first question!")}</p>
               )}
               {tickets.map((t) => (
                 <button key={t.id} onClick={() => setActiveId(t.id)}
@@ -84,7 +86,7 @@ export default function SupportWidget() {
                   <div className="flex items-center gap-2">
                     <span className={cn('h-2 w-2 rounded-full', PRIORITY_DOT[t.priority])} />
                     <p className="flex-1 truncate text-sm font-medium">{t.subject}</p>
-                    <span className="text-[10px] text-muted-foreground">{STATUS_LABEL[t.status]}</span>
+                    <span className="text-[10px] text-muted-foreground">{tx(STATUS_LABEL[t.status])}</span>
                   </div>
                   <p className="mt-0.5 text-[10px] text-muted-foreground">
                     {new Date(t.last_message_at).toLocaleString()}

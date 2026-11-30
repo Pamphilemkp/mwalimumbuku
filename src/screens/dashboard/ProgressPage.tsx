@@ -3,7 +3,7 @@
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import { useUserResults } from '@/src/hooks/useCourses';
 import { Progress } from '@/src/components/ui/progress';
-import { BarChart3, CheckCircle2, XCircle } from 'lucide-react';
+import { BarChart3, CheckCircle2 } from 'lucide-react';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { StudentRewardPanel } from '@/features/rewards/panels';
 import ActivityTimeline from '@/src/components/ActivityTimeline';

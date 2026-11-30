@@ -9,14 +9,16 @@ import { Eye, EyeOff, BookOpen, Plus, Crown } from 'lucide-react';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { motion } from 'framer-motion';
 import { toast } from '@/src/components/ui/sonner';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 export default function TeacherCourses() {
+  const { tr } = useLanguage();
   const { data: courses, isLoading } = useTeacherCourses();
   const togglePublish = useTogglePublish();
 
   const handleToggle = (id: string, current: boolean) => {
     togglePublish.mutate({ id, is_published: !current }, {
-      onSuccess: () => toast.success(current ? 'Course unpublished' : 'Course published!'),
+      onSuccess: () => toast.success(current ? tr('Cours dépublié', 'Course unpublished') : tr('Cours publié !', 'Course published!')),
     });
   };
 
@@ -26,19 +28,19 @@ export default function TeacherCourses() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="font-display text-3xl font-bold text-foreground">My Courses</h1>
-          <p className="mt-1 text-muted-foreground">Manage your teaching content.</p>
+          <h1 className="font-display text-3xl font-bold text-foreground">{tr("Mes cours", "My Courses")}</h1>
+          <p className="mt-1 text-muted-foreground">{tr("Gérez votre contenu pédagogique.", "Manage your teaching content.")}</p>
         </div>
         <Link to="/dashboard/create-course">
-          <Button><Plus className="mr-2 h-4 w-4" /> New Course</Button>
+          <Button><Plus className="mr-2 h-4 w-4" /> {tr("Nouveau cours", "New Course")}</Button>
         </Link>
       </div>
 
       {courses?.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20">
           <BookOpen className="mb-4 h-12 w-12 text-muted-foreground/40" />
-          <p className="text-lg font-medium text-muted-foreground">No courses yet</p>
-          <Link to="/dashboard/create-course"><Button className="mt-4">Create your first course</Button></Link>
+          <p className="text-lg font-medium text-muted-foreground">{tr("Aucun cours pour le moment", "No courses yet")}</p>
+          <Link to="/dashboard/create-course"><Button className="mt-4">{tr("Créez votre premier cours", "Create your first course")}</Button></Link>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -60,10 +62,10 @@ export default function TeacherCourses() {
               <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{course.description}</p>
               <div className="mt-4 flex gap-2">
                 <Link to={`/dashboard/courses/${course.id}/edit`}>
-                  <Button size="sm" variant="outline">Edit</Button>
+                  <Button size="sm" variant="outline">{tr("Modifier", "Edit")}</Button>
                 </Link>
                 <Button size="sm" variant="ghost" onClick={() => handleToggle(course.id, course.is_published)}>
-                  {course.is_published ? <><EyeOff className="mr-1 h-3 w-3" /> Unpublish</> : <><Eye className="mr-1 h-3 w-3" /> Publish</>}
+                  {course.is_published ? <><EyeOff className="mr-1 h-3 w-3" /> {tr("Retirer la publication", "Unpublish")}</> : <><Eye className="mr-1 h-3 w-3" /> {tr("Publier", "Publish")}</>}
                 </Button>
               </div>
             </motion.div>

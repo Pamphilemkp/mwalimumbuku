@@ -9,7 +9,7 @@ import { useLanguage } from '@/src/i18n/LanguageContext';
 import { cn } from '@/src/lib/utils';
 
 export default function AdminHome() {
-  const { t, lang } = useLanguage();
+  const { t, lang, tr } = useLanguage();
 
   const { data: userCount } = useQuery({
     queryKey: ['admin-user-count'],
@@ -105,7 +105,7 @@ export default function AdminHome() {
 
       {/* Admin actions */}
       <div>
-        <h2 className="mb-4 font-display text-xl font-semibold text-foreground">Management</h2>
+        <h2 className="mb-4 font-display text-xl font-semibold text-foreground">{tr("Gestion", "Management")}</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {actions.map((item, i) => (
             <Link key={item.href} to={item.href}>

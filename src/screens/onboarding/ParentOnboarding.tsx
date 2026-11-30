@@ -16,6 +16,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { errorMessage } from '@/src/lib/errors';
 import { mergeKnown } from '@/src/lib/form';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 const STEPS = ['Identité', 'Coordonnées', 'Famille', 'Vos enfants'];
 
@@ -44,6 +45,7 @@ const DEFAULTS = {
 type FormState = typeof DEFAULTS;
 
 export default function ParentOnboarding() {
+  const { tr, tx } = useLanguage();
   const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -123,13 +125,13 @@ export default function ParentOnboarding() {
 
       if (complete) {
         await qc.invalidateQueries({ queryKey: ['onboarding-status'] });
-        toast.success('Profil complété !');
+        toast.success(tr("Profil complété !", tr("Profil complété !", "Profile completed!")));
         navigate('/dashboard');
       } else {
         setStep(nextStep);
       }
     } catch (err: unknown) {
-      toast.error(errorMessage(err, 'Erreur'));
+      toast.error(errorMessage(err, tr("Erreur", "Error")));
     } finally {
       setSaving(false);
     }
@@ -144,9 +146,9 @@ export default function ParentOnboarding() {
 
   return (
     <OnboardingWizard
-      title="Bienvenue, parent"
-      subtitle="Aidons-vous à mieux accompagner votre enfant"
-      currentStep={step} totalSteps={STEPS.length} stepTitle={STEPS[step]}
+      title={tr("Bienvenue, parent", "Welcome, parent")}
+      subtitle={tx("Aidons-vous à mieux accompagner votre enfant")}
+      currentStep={step} totalSteps={STEPS.length} stepTitle={tx(STEPS[step])}
       canProceed={Boolean(validate())} isSubmitting={saving}
       onPrev={() => setStep((s) => Math.max(0, s - 1))}
       onNext={() => saveStep(step + 1)}
@@ -155,41 +157,41 @@ export default function ParentOnboarding() {
       {step === 0 && (
         <>
           <AvatarUpload value={data.avatar_url} onChange={(u) => set('avatar_url', u)} />
-          <div><Label>Nom complet *</Label>
+          <div><Label>{tr("Nom complet *", "Full name *")}</Label>
             <Input value={data.full_name} onChange={(e) => set('full_name', e.target.value)} /></div>
         </>
       )}
       {step === 1 && (
         <div className="grid gap-4 sm:grid-cols-2">
-          <div><Label>Téléphone *</Label><Input value={data.phone} onChange={(e) => set('phone', e.target.value)} /></div>
-          <div><Label>Pays</Label><Input value={data.country} onChange={(e) => set('country', e.target.value)} /></div>
-          <div><Label>Ville *</Label><Input value={data.city} onChange={(e) => set('city', e.target.value)} /></div>
-          <div className="sm:col-span-2"><Label>Adresse</Label><Input value={data.address} onChange={(e) => set('address', e.target.value)} /></div>
+          <div><Label>{tr("Téléphone *", "Phone *")}</Label><Input value={data.phone} onChange={(e) => set('phone', e.target.value)} /></div>
+          <div><Label>{tr("Pays", "Country")}</Label><Input value={data.country} onChange={(e) => set('country', e.target.value)} /></div>
+          <div><Label>{tr("Ville *", "City *")}</Label><Input value={data.city} onChange={(e) => set('city', e.target.value)} /></div>
+          <div className="sm:col-span-2"><Label>{tr("Adresse", "Address")}</Label><Input value={data.address} onChange={(e) => set('address', e.target.value)} /></div>
         </div>
       )}
       {step === 2 && (
         <div className="grid gap-4 sm:grid-cols-2">
-          <div><Label>Profession</Label><Input value={data.occupation} onChange={(e) => set('occupation', e.target.value)} /></div>
-          <div><Label>Lien avec l&apos;enfant</Label>
+          <div><Label>{tr("Profession", "Occupation")}</Label><Input value={data.occupation} onChange={(e) => set('occupation', e.target.value)} /></div>
+          <div><Label>{tr("Lien avec l'enfant", "Relationship to the child")}</Label>
             <Select value={data.relationship_to_child} onValueChange={(v) => set('relationship_to_child', v)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="parent">Parent</SelectItem>
-                <SelectItem value="mother">Mère</SelectItem>
-                <SelectItem value="father">Père</SelectItem>
-                <SelectItem value="guardian">Tuteur</SelectItem>
-                <SelectItem value="other">Autre</SelectItem>
+                <SelectItem value="parent">{tr("Parent", "Parent")}</SelectItem>
+                <SelectItem value="mother">{tr("Mère", "Mother")}</SelectItem>
+                <SelectItem value="father">{tr("Père", "Father")}</SelectItem>
+                <SelectItem value="guardian">{tr("Tuteur", "Guardian")}</SelectItem>
+                <SelectItem value="other">{tr("Autre", "Other")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
-          <div className="sm:col-span-2"><Label>Langue de communication préférée</Label>
+          <div className="sm:col-span-2"><Label>{tr("Langue de communication préférée", "Preferred communication language")}</Label>
             <Select value={data.communication_language} onValueChange={(v) => set('communication_language', v)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="fr">Français</SelectItem>
-                <SelectItem value="en">Anglais</SelectItem>
-                <SelectItem value="sw">Swahili</SelectItem>
-                <SelectItem value="ln">Lingala</SelectItem>
+                <SelectItem value="fr">{tr("Français", "French")}</SelectItem>
+                <SelectItem value="en">{tr("Anglais", "English")}</SelectItem>
+                <SelectItem value="sw">{tr("Swahili", "Swahili")}</SelectItem>
+                <SelectItem value="ln">{tr("Lingala", "Lingala")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -208,14 +210,14 @@ export default function ParentOnboarding() {
                 )}
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <div><Label>Nom complet *</Label><Input value={child.full_name} onChange={(e) => updateChild(i, 'full_name', e.target.value)} /></div>
-                <div><Label>Classe</Label><Input value={child.class_level} onChange={(e) => updateChild(i, 'class_level', e.target.value)} /></div>
-                <div><Label>Âge</Label><Input type="number" value={child.age} onChange={(e) => updateChild(i, 'age', e.target.value)} /></div>
-                <div><Label>Difficultés d&apos;apprentissage</Label><Input value={child.learning_difficulties} onChange={(e) => updateChild(i, 'learning_difficulties', e.target.value)} placeholder="ex. dyslexie" /></div>
-                <div><Label>Points faibles</Label><Input value={child.weaknesses} onChange={(e) => updateChild(i, 'weaknesses', e.target.value)} /></div>
-                <div><Label>Points forts</Label><Input value={child.strengths} onChange={(e) => updateChild(i, 'strengths', e.target.value)} /></div>
-                <div className="sm:col-span-2"><Label>Notes comportementales</Label><Textarea rows={2} value={child.behavioral_notes} onChange={(e) => updateChild(i, 'behavioral_notes', e.target.value)} /></div>
-                <div className="sm:col-span-2"><Label>Objectifs et attentes</Label><Textarea rows={2} value={child.goals} onChange={(e) => updateChild(i, 'goals', e.target.value)} /></div>
+                <div><Label>{tr("Nom complet *", "Full name *")}</Label><Input value={child.full_name} onChange={(e) => updateChild(i, 'full_name', e.target.value)} /></div>
+                <div><Label>{tr("Classe", "Class")}</Label><Input value={child.class_level} onChange={(e) => updateChild(i, 'class_level', e.target.value)} /></div>
+                <div><Label>{tx("Âge")}</Label><Input type="number" value={child.age} onChange={(e) => updateChild(i, 'age', e.target.value)} /></div>
+                <div><Label>{tr("Difficultés d'apprentissage", "Learning difficulties")}</Label><Input value={child.learning_difficulties} onChange={(e) => updateChild(i, 'learning_difficulties', e.target.value)} placeholder={tr("ex. dyslexie", "e.g. dyslexia")} /></div>
+                <div><Label>{tr("Points faibles", "Weak points")}</Label><Input value={child.weaknesses} onChange={(e) => updateChild(i, 'weaknesses', e.target.value)} /></div>
+                <div><Label>{tr("Points forts", "Strengths")}</Label><Input value={child.strengths} onChange={(e) => updateChild(i, 'strengths', e.target.value)} /></div>
+                <div className="sm:col-span-2"><Label>{tr("Notes comportementales", "Behavioural notes")}</Label><Textarea rows={2} value={child.behavioral_notes} onChange={(e) => updateChild(i, 'behavioral_notes', e.target.value)} /></div>
+                <div className="sm:col-span-2"><Label>{tr("Objectifs et attentes", "Goals and expectations")}</Label><Textarea rows={2} value={child.goals} onChange={(e) => updateChild(i, 'goals', e.target.value)} /></div>
               </div>
             </div>
           ))}

@@ -43,7 +43,7 @@ async function loadSubmissions() {
 type Submission = Awaited<ReturnType<typeof loadSubmissions>>[number];
 
 export default function TeacherSubmissionsPage() {
-  const { t } = useLanguage();
+  const { t, tr, tx } = useLanguage();
   const { user, role } = useAuth();
   const qc = useQueryClient();
   const [filter, setFilter] = useState<'all' | 'pending' | 'graded'>('all');
@@ -74,10 +74,10 @@ export default function TeacherSubmissionsPage() {
 
   const saveGrade = useMutation({
     mutationFn: async () => {
-      if (!selected) throw new Error('Aucune soumission sélectionnée.');
+      if (!selected) throw new Error(tr('Aucune soumission sélectionnée.', 'No submission selected.'));
       const g = grade === '' ? null : Number(grade);
       if (g !== null && (isNaN(g) || g < 0 || g > 100)) {
-        throw new Error('La note doit être un nombre entre 0 et 100.');
+        throw new Error(tr('La note doit être un nombre entre 0 et 100.', 'The grade must be a number between 0 and 100.'));
       }
       const { error } = await supabase
         .from('homework_submissions')
@@ -86,11 +86,11 @@ export default function TeacherSubmissionsPage() {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success('Note enregistrée. L\'élève a été notifié.');
+      toast.success(tr("Note enregistrée. L'élève a été notifié.", "Grade saved. The student has been notified."));
       qc.invalidateQueries({ queryKey: ['teacher-submissions'] });
       setSelected(null);
     },
-    onError: (e) => toast.error(e?.message || 'Échec de l\'enregistrement.'),
+    onError: (e) => toast.error(e?.message || tr("Échec de l'enregistrement.", "Saving failed.")),
     onSettled: () => setSaving(false),
   });
 
@@ -103,10 +103,10 @@ export default function TeacherSubmissionsPage() {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success('Devoir renvoyé. L\'élève peut soumettre une nouvelle version.');
+      toast.success(tr("Devoir renvoyé. L'élève peut soumettre une nouvelle version.", "Homework returned. The student can submit a new version."));
       qc.invalidateQueries({ queryKey: ['teacher-submissions'] });
     },
-    onError: (e) => toast.error(e?.message || 'Le renvoi a échoué.'),
+    onError: (e) => toast.error(e?.message || tr("Le renvoi a échoué.", "Returning the homework failed.")),
   });
 
   const counts = {
@@ -124,8 +124,8 @@ export default function TeacherSubmissionsPage() {
             <NotebookPen className="h-5 w-5 text-accent" />
           </div>
           <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground">Soumissions des devoirs</h1>
-            <p className="text-sm text-muted-foreground">Notez et commentez chaque devoir remis par vos élèves.</p>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground">{tr("Soumissions des devoirs", "Homework submissions")}</h1>
+            <p className="text-sm text-muted-foreground">{tr("Notez et commentez chaque devoir remis par vos élèves.", "Grade and comment on every homework your students hand in.")}</p>
           </div>
         </div>
       </motion.div>
@@ -133,8 +133,8 @@ export default function TeacherSubmissionsPage() {
       <div className="grid gap-3 grid-cols-3">
         {[
           { key: 'all' as const, label: 'Total', value: counts.all },
-          { key: 'pending' as const, label: 'À noter', value: counts.pending },
-          { key: 'graded' as const, label: 'Notées', value: counts.graded },
+          { key: 'pending' as const, label: tr('À noter', 'To grade'), value: counts.pending },
+          { key: 'graded' as const, label: tr('Notées', 'Graded'), value: counts.graded },
         ].map(c => (
           <button key={c.key} onClick={() => setFilter(c.key)}
             className={cn('rounded-xl border p-3 text-left transition-all',
@@ -150,13 +150,13 @@ export default function TeacherSubmissionsPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <Filter className="h-5 w-5 text-primary" />
-            {filter === 'all' ? 'Toutes les soumissions' : filter === 'pending' ? 'En attente de notation' : 'Devoirs notés'}
+            {tx(filter === 'all' ? 'Toutes les soumissions' : filter === 'pending' ? 'En attente de notation' : 'Devoirs notés')}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          {isLoading && <p className="text-sm text-muted-foreground">Chargement…</p>}
+          {isLoading && <p className="text-sm text-muted-foreground">{tr("Chargement…", "Loading…")}</p>}
           {!isLoading && filtered.length === 0 && (
-            <p className="text-sm text-muted-foreground">Aucune soumission dans cette catégorie.</p>
+            <p className="text-sm text-muted-foreground">{tr("Aucune soumission dans cette catégorie.", "No submissions in this category.")}</p>
           )}
           {pagination.paginatedItems.map((s) => (
             <div key={s.id} className="rounded-xl border border-border bg-card p-4 hover:shadow-sm transition-shadow">
@@ -166,15 +166,15 @@ export default function TeacherSubmissionsPage() {
                     <Badge variant="secondary" className="text-[10px]">{s.assignments?.courses?.subject}</Badge>
                     <Badge variant="outline" className="text-[10px]">{s.assignments?.courses?.title}</Badge>
                     {s.status === 'graded' ? (
-                      <Badge className="text-[10px]"><CheckCircle2 className="h-3 w-3 mr-1" /> Noté {s.grade}/100</Badge>
+                      <Badge className="text-[10px]"><CheckCircle2 className="h-3 w-3 mr-1" /> {tx('Noté')} {s.grade}/100</Badge>
                     ) : (
-                      <Badge variant="secondary" className="text-[10px]"><Clock className="h-3 w-3 mr-1" /> En attente</Badge>
+                      <Badge variant="secondary" className="text-[10px]"><Clock className="h-3 w-3 mr-1" /> {tr("En attente", "Pending")}</Badge>
                     )}
                     {s.is_late ? <Badge variant="destructive" className="text-[10px]"><AlertTriangle className="h-3 w-3 mr-1" /> {t.homework.late}</Badge> : null}
                   </div>
                   <h4 className="font-semibold text-sm text-foreground">{s.assignments?.title}</h4>
                   <div className="mt-2 grid gap-1 sm:grid-cols-2 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1.5"><UserIcon className="h-3 w-3" /> {s.profiles?.full_name || 'Élève'} {s.profiles?.student_code && <span className="font-mono text-primary">#{s.profiles.student_code}</span>}</span>
+                    <span className="flex items-center gap-1.5"><UserIcon className="h-3 w-3" /> {s.profiles?.full_name || tx('Élève')} {s.profiles?.student_code && <span className="font-mono text-primary">#{s.profiles.student_code}</span>}</span>
                     <span className="flex items-center gap-1.5"><Clock className="h-3 w-3" /> {t.homework.submittedAt} {format(new Date(s.created_at), 'dd MMM yyyy HH:mm', { locale: fr })}{s.is_late ? ` · ${t.homework.late}` : ''}</span>
                   </div>
                   {s.teacher_comment && (
@@ -190,7 +190,7 @@ export default function TeacherSubmissionsPage() {
                       disabled={returnWork.isPending}
                       onClick={() => returnWork.mutate(s.id)}
                     >
-                      Renvoyer
+                      {tx('Renvoyer')}
                     </Button>
                   )}
                   <Button size="sm" onClick={() => openGrade(s)} className="gap-1.5">
@@ -207,29 +207,29 @@ export default function TeacherSubmissionsPage() {
       <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Noter le devoir</DialogTitle>
+            <DialogTitle>{tr("Noter le devoir", "Grade the homework")}</DialogTitle>
             <DialogDescription>
               {selected?.assignments?.title} — {selected?.profiles?.full_name}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label htmlFor="grade">Note (sur 100)</Label>
+              <Label htmlFor="grade">{tr("Note (sur 100)", "Grade (out of 100)")}</Label>
               <Input id="grade" type="number" min="0" max="100" value={grade}
                 onChange={(e) => setGrade(e.target.value)} placeholder="ex: 85" />
             </div>
             <div>
-              <Label htmlFor="comment">Commentaire (optionnel)</Label>
+              <Label htmlFor="comment">{tr("Commentaire (optionnel)", "Comment (optional)")}</Label>
               <Textarea id="comment" rows={4} value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                placeholder="Retour pédagogique pour l'élève…" />
+                placeholder={tr("Retour pédagogique pour l'élève…", "Feedback for the student…")} />
             </div>
             {selected?.id && (
-              <HomeworkFileButton submissionId={selected.id} label="Télécharger la soumission" />
+              <HomeworkFileButton submissionId={selected.id} label={tr("Télécharger la soumission", "Download the submission")} />
             )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setSelected(null)}>Annuler</Button>
+            <Button variant="outline" onClick={() => setSelected(null)}>{tr("Annuler", "Cancel")}</Button>
             <Button onClick={() => { setSaving(true); saveGrade.mutate(); }} disabled={saving}>
               {saving ? 'Enregistrement…' : 'Enregistrer & notifier'}
             </Button>

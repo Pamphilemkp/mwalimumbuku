@@ -3,6 +3,7 @@ import { missingSchema } from "@/lib/portals/schema";
 import { createClient } from "@/lib/supabase/server";
 import { loadAppSession } from "@/services/auth/session";
 import { AttendanceForm } from "./attendance-form";
+import { T } from '@/src/components/T';
 
 type StudentOption = { membershipId: string; name: string };
 type ClassOption = { id: string; name: string; students: StudentOption[] };
@@ -28,7 +29,7 @@ export async function AttendanceBoard() {
       .eq("membership_role", "teacher")
       .eq("status", "active");
     if (memberships.error && missingSchema(memberships.error)) {
-      return <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">Le registre de classe est indisponible pour le moment.</p>;
+      return <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground"><T fr="Le registre de classe est indisponible pour le moment." en="The class register is unavailable right now." /></p>;
     }
     const ids = (memberships.data ?? []).map((row) => row.id).filter((id): id is string => typeof id === "string");
     if (ids.length > 0) {
@@ -104,14 +105,14 @@ export async function AttendanceBoard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold">Présences</h1>
+        <h1 className="font-display text-3xl font-bold"><T fr="Présences" en="Attendance" /></h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {"La date est le jour scolaire, conservée comme une date de calendrier. Un changement de statut reste dans l'historique."}
         </p>
       </div>
       {role === "teacher" ? (
         classes.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground">Aucune classe assignée.</p>
+          <p className="rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground"><T fr="Aucune classe assignée." en="No class assigned." /></p>
         ) : (
           <AttendanceForm classes={classes} action={recordAttendanceAction} />
         )
@@ -129,7 +130,7 @@ export async function AttendanceBoard() {
           {missingSchema(history.error) ? "Le registre est indisponible pour le moment." : "La liste des présences est indisponible pour le moment."}
         </p>
       ) : (history.data ?? []).length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground">Aucune présence enregistrée.</p>
+        <p className="rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground"><T fr="Aucune présence enregistrée." en="No attendance recorded." /></p>
       ) : (
         <ul className="space-y-2 text-sm">
           {(history.data ?? []).map((row) => (

@@ -25,7 +25,7 @@ export default function HomeworkUpload({ assignmentId, onUploaded }: HomeworkUpl
 
   const upload = useMutation({
     mutationFn: async () => {
-      if (!file || !user) throw new Error('No file selected');
+      if (!file || !user) throw new Error(t.homework.chooseFile);
 
       const extension = file.name.split('.').pop()?.toLowerCase() ?? 'pdf';
       const decision = validateHomeworkFile({

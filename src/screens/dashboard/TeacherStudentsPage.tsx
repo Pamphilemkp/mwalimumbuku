@@ -16,8 +16,10 @@ import { Users, Mail, Phone, Send, Lightbulb, BarChart3 } from 'lucide-react';
 import { toast } from '@/src/components/ui/sonner';
 import { missingSchema } from '@/lib/portals/schema';
 import { reverseRewardAction } from '@/features/games/actions';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 export default function TeacherStudentsPage() {
+  const { tr, tx } = useLanguage();
   const { user } = useAuth();
   const [recoFor, setRecoFor] = useState<string | null>(null);
   const [reason, setReason] = useState('');
@@ -69,7 +71,7 @@ export default function TeacherStudentsPage() {
         }).filter(Boolean);
         const enrolledCourses = myEnrolls.map(e => (courses ?? []).find(c => c.id === e.course_id)?.title).filter(Boolean);
         return {
-          id: sid, name: p?.full_name ?? 'Élève', phone: p?.phone, code: p?.student_code,
+          id: sid, name: p?.full_name ?? tx('Élève'), phone: p?.phone, code: p?.student_code,
           avatar: p?.avatar_url, classLevel: sp?.class_level, school: sp?.school_name,
           weakSubjects: sp?.weak_subjects ?? [],
           total, correct, points,
@@ -114,10 +116,10 @@ export default function TeacherStudentsPage() {
     if (error) { toast.error(error.message); return; }
     const reversed = new Set((data ?? []).filter((row) => row.kind === 'reversal').map((row) => row.reverses_id));
     const entry = (data ?? []).find((row) => row.kind === 'game_xp' && !reversed.has(row.id));
-    if (!entry) { toast.error('Aucun XP de jeu à corriger.'); return; }
+    if (!entry) { toast.error(tr("Aucun XP de jeu à corriger.", "No game XP to correct.")); return; }
     const result = await reverseRewardAction(entry.id, text);
     if (!result.ok) { toast.error(result.message); return; }
-    toast.success('Correction enregistrée');
+    toast.success(tr("Correction enregistrée", "Correction saved"));
     setReason('');
   };
 
@@ -127,7 +129,7 @@ export default function TeacherStudentsPage() {
       teacher_id: user.id, student_id: recoFor, message: message.trim(), priority,
     });
     if (error) { toast.error(error.message); return; }
-    toast.success('Recommandation envoyée');
+    toast.success(tr("Recommandation envoyée", "Recommendation sent"));
     setRecoFor(null); setMessage(''); setPriority('normal');
   };
 
@@ -135,9 +137,9 @@ export default function TeacherStudentsPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
         <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-foreground">
-          <Users className="h-6 w-6 text-primary" /> Mes élèves
+          <Users className="h-6 w-6 text-primary" /> {tx('Mes élèves')}
         </h1>
-        <p className="text-sm text-muted-foreground">Suivi, parents, performance et recommandations personnalisées</p>
+        <p className="text-sm text-muted-foreground">{tr("Suivi, parents, performance et recommandations personnalisées", "Follow-up, parents, performance and personalised recommendations")}</p>
       </div>
 
       {boards?.map((board) => (
@@ -157,7 +159,7 @@ export default function TeacherStudentsPage() {
       ))}
 
       {(!roster || roster.length === 0) && (
-        <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">Aucun élève inscrit dans vos cours.</CardContent></Card>
+        <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">{tr("Aucun élève inscrit dans vos cours.", "No students enrolled in your courses.")}</CardContent></Card>
       )}
 
       <div className="grid gap-3">
@@ -175,25 +177,25 @@ export default function TeacherStudentsPage() {
                 </div>
                 <Dialog open={recoFor === s.id} onOpenChange={(o) => setRecoFor(o ? s.id : null)}>
                   <DialogTrigger asChild>
-                    <Button size="sm" variant="outline"><Lightbulb className="mr-1 h-3 w-3" /> Recommandation</Button>
+                    <Button size="sm" variant="outline"><Lightbulb className="mr-1 h-3 w-3" /> {tr("Recommandation", "Recommendation")}</Button>
                   </DialogTrigger>
                   <DialogContent>
                     <DialogHeader><DialogTitle>Recommandation pour {s.name}</DialogTitle></DialogHeader>
                     <div className="space-y-3">
                       <div>
-                        <Label>Priorité</Label>
+                        <Label>{tr("Priorité", "Priority")}</Label>
                         <Select value={priority} onValueChange={(v) => setPriority(v as 'low' | 'normal' | 'high')}>
                           <SelectTrigger><SelectValue /></SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="low">Faible</SelectItem>
-                            <SelectItem value="normal">Normale</SelectItem>
-                            <SelectItem value="high">Élevée</SelectItem>
+                            <SelectItem value="low">{tr("Faible", "Low")}</SelectItem>
+                            <SelectItem value="normal">{tr("Normale", "Normal")}</SelectItem>
+                            <SelectItem value="high">{tx("Élevée")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
                       <div>
-                        <Label>Message</Label>
-                        <Textarea rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Conseils, axes d'amélioration…" />
+                        <Label>{tr("Message", "Message")}</Label>
+                        <Textarea rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={tr("Conseils, axes d'amélioration…", "Advice, areas to improve…")} />
                       </div>
                       <Button className="w-full" onClick={sendReco} disabled={!message.trim()}>
                         <Send className="mr-1 h-4 w-4" /> Envoyer
@@ -206,15 +208,15 @@ export default function TeacherStudentsPage() {
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-lg bg-primary/5 p-2">
                   <p className="text-lg font-bold text-primary">{s.points}</p>
-                  <p className="text-[10px] text-muted-foreground">Points</p>
+                  <p className="text-[10px] text-muted-foreground">{tr("Points", "Points")}</p>
                 </div>
                 <div className="rounded-lg bg-accent/5 p-2">
                   <p className="text-lg font-bold text-accent">{s.accuracy}%</p>
-                  <p className="text-[10px] text-muted-foreground">Précision</p>
+                  <p className="text-[10px] text-muted-foreground">{tr("Précision", "Accuracy")}</p>
                 </div>
                 <div className="rounded-lg bg-secondary/5 p-2">
                   <p className="text-lg font-bold text-secondary">{s.total}</p>
-                  <p className="text-[10px] text-muted-foreground">Exercices</p>
+                  <p className="text-[10px] text-muted-foreground">{tr("Exercices", "Exercises")}</p>
                 </div>
                 <div className="rounded-lg bg-primary/5 p-2">
                   <p className="text-lg font-bold text-primary">{rewards?.find((row) => row.student_id === s.id)?.xp ?? 0}</p>
@@ -222,28 +224,28 @@ export default function TeacherStudentsPage() {
                 </div>
                 <div className="rounded-lg bg-accent/5 p-2">
                   <p className="text-lg font-bold text-accent">{rewards?.find((row) => row.student_id === s.id)?.level ?? 1}</p>
-                  <p className="text-[10px] text-muted-foreground">Niveau</p>
+                  <p className="text-[10px] text-muted-foreground">{tr("Niveau", "Level")}</p>
                 </div>
                 <div className="rounded-lg bg-secondary/5 p-2">
                   <p className="text-lg font-bold text-secondary">{rewards?.find((row) => row.student_id === s.id)?.streak ?? 0}</p>
-                  <p className="text-[10px] text-muted-foreground">Série</p>
+                  <p className="text-[10px] text-muted-foreground">{tr("Série", "Series")}</p>
                 </div>
               </div>
               <div className="flex flex-col gap-2 sm:flex-row">
-                <Input value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Motif d'une correction d'XP" />
-                <Button type="button" variant="outline" onClick={() => void reverseLatest(s.id)} disabled={reason.trim().length < 3}>Corriger l&apos;XP</Button>
+                <Input value={reason} onChange={(event) => setReason(event.target.value)} placeholder={tr("Motif d'une correction d'XP", "Reason for an XP correction")} />
+                <Button type="button" variant="outline" onClick={() => void reverseLatest(s.id)} disabled={reason.trim().length < 3}>{tr("Corriger l'XP", "Correct XP")}</Button>
               </div>
 
               {s.weakSubjects.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                  <span className="text-muted-foreground"><BarChart3 className="inline h-3 w-3" /> Points faibles:</span>
+                  <span className="text-muted-foreground"><BarChart3 className="inline h-3 w-3" /> {tr("Points faibles:", "Weak points:")}</span>
                   {s.weakSubjects.map((w: string) => <Badge key={w} variant="destructive" className="text-[10px]">{w}</Badge>)}
                 </div>
               )}
 
               {s.parents.length > 0 && (
                 <div className="border-t border-border pt-2">
-                  <p className="text-xs font-semibold text-foreground mb-1">Parents:</p>
+                  <p className="text-xs font-semibold text-foreground mb-1">{tr("Parents :", "Parents:")}</p>
                   {s.parents.map((p, i: number) => (
                     <div key={i} className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                       <span><Mail className="inline h-3 w-3" /> {p?.full_name}</span>

@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { FileText, Film, Image as ImageIcon, Presentation, Paperclip, Plus, Trash2, Upload } from 'lucide-react';
 import { toast } from '@/src/components/ui/sonner';
 import { errorMessage } from '@/src/lib/errors';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 type Material = {
   id: string; course_id: string; lesson_id: string | null;
@@ -38,6 +39,7 @@ const detectType = (name: string): string => {
 };
 
 export default function CourseMaterialsSection({ courseId, lessons }: { courseId: string; lessons?: { id: string; title: string }[] }) {
+  const { tr, tx } = useLanguage();
   const { user } = useAuth();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -85,48 +87,48 @@ export default function CourseMaterialsSection({ courseId, lessons }: { courseId
         uploaded_by: user.id,
       });
       if (error) throw error;
-      toast.success('Document ajouté');
+      toast.success(tr("Document ajouté", tr("Document ajouté", "Document added")));
       setOpen(false); setTitle(''); setDesc(''); setFile(null); setLessonId('none');
       qc.invalidateQueries({ queryKey: ['course-materials', courseId] });
     } catch (e: unknown) {
-      toast.error(errorMessage(e, 'Erreur d\'upload'));
+      toast.error(errorMessage(e, tr("Erreur d'upload", "Upload error")));
     } finally { setBusy(false); }
   };
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="font-display text-lg font-semibold text-foreground">Documents du cours</h3>
+        <h3 className="font-display text-lg font-semibold text-foreground">{tr("Documents du cours", "Course documents")}</h3>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button size="sm" variant="outline"><Plus className="mr-1 h-4 w-4" /> Ajouter</Button>
+            <Button size="sm" variant="outline"><Plus className="mr-1 h-4 w-4" /> {tr("Ajouter", "Add")}</Button>
           </DialogTrigger>
           <DialogContent>
-            <DialogHeader><DialogTitle>Nouveau document</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>{tr("Nouveau document", "New document")}</DialogTitle></DialogHeader>
             <div className="space-y-3">
-              <div><Label>Titre</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} /></div>
-              <div><Label>Description (optionnel)</Label><Input value={desc} onChange={(e) => setDesc(e.target.value)} /></div>
+              <div><Label>{tr("Titre", "Title")}</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} /></div>
+              <div><Label>{tr("Description (optionnel)", "Description (optional)")}</Label><Input value={desc} onChange={(e) => setDesc(e.target.value)} /></div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <Label>Type</Label>
+                  <Label>{tr("Type", "Type")}</Label>
                   <Select value={type} onValueChange={setType}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
+                    <SelectContent>{TYPES.map(t => <SelectItem key={t.value} value={t.value}>{tx(t.label)}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div>
-                  <Label>Leçon (optionnel)</Label>
+                  <Label>{tr("Leçon (optionnel)", "Lesson (optional)")}</Label>
                   <Select value={lessonId} onValueChange={setLessonId}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">Aucune</SelectItem>
+                      <SelectItem value="none">{tr("Aucune", "None")}</SelectItem>
                       {lessons?.map(l => <SelectItem key={l.id} value={l.id}>{l.title}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
               </div>
               <div>
-                <Label>Fichier</Label>
+                <Label>{tr("Fichier", "File")}</Label>
                 <Input type="file" onChange={(e) => {
                   const f = e.target.files?.[0] ?? null;
                   setFile(f);
@@ -134,7 +136,7 @@ export default function CourseMaterialsSection({ courseId, lessons }: { courseId
                 }} />
               </div>
               <Button className="w-full" onClick={upload} disabled={busy || !file || !title.trim()}>
-                <Upload className="mr-1 h-4 w-4" />{busy ? 'Envoi…' : 'Téléverser'}
+                <Upload className="mr-1 h-4 w-4" />{busy ? tx('Envoi…') : tx('Téléverser')}
               </Button>
             </div>
           </DialogContent>
@@ -142,7 +144,7 @@ export default function CourseMaterialsSection({ courseId, lessons }: { courseId
       </div>
 
       {(!materials || materials.length === 0) && (
-        <p className="text-sm text-muted-foreground">Aucun document pour ce cours.</p>
+        <p className="text-sm text-muted-foreground">{tr("Aucun document pour ce cours.", "No documents for this course.")}</p>
       )}
       <div className="grid gap-2 sm:grid-cols-2">
         {materials?.map((m) => {
@@ -155,7 +157,7 @@ export default function CourseMaterialsSection({ courseId, lessons }: { courseId
               <div className="min-w-0 flex-1">
                 <a href={m.file_url} target="_blank" rel="noreferrer" className="block truncate text-sm font-medium hover:underline">{m.title}</a>
                 {m.description && <p className="truncate text-xs text-muted-foreground">{m.description}</p>}
-                <Badge variant="outline" className="mt-1 text-[10px]">{T.label}</Badge>
+                <Badge variant="outline" className="mt-1 text-[10px]">{tx(T.label)}</Badge>
               </div>
               <Button size="icon" variant="ghost" onClick={() => del.mutate(m.id)}>
                 <Trash2 className="h-4 w-4 text-destructive" />
