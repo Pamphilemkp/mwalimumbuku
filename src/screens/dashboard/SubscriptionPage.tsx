@@ -112,9 +112,9 @@ export default function SubscriptionPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-display text-3xl font-bold text-foreground">{t.subscription.title}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">{t.subscription.title}</h1>
           <p className="mt-1 text-muted-foreground">
             {t.subscription.currentPlan}{' '}
             <Badge variant={isPremium ? 'default' : 'secondary'}>{currentTier === 'premium' ? t.subscription.premium : t.subscription.free}</Badge>

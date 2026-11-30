@@ -53,4 +53,44 @@
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display), sans-serif;
   }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Visible keyboard focus on every interactive element. */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  /* Finger-sized controls on touch screens (phones and tablets). Switches, checkboxes and
+     radios keep their drawn size; mark a deliberately small control with data-compact. */
+  @media (pointer: coarse) {
+    button:not([role="checkbox"]):not([role="switch"]):not([role="radio"]):not([data-compact]) {
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+    }
+    select,
+    textarea,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+      min-height: 2.75rem;
+    }
+    /* 16px stops iOS Safari zooming the page when a field is focused. */
+    select,
+    textarea,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+      font-size: 16px !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }

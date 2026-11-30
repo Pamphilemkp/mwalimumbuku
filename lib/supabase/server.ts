@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { supabaseCookieOptions } from "@/lib/supabase/cookie-options";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
+import { SERVER_REQUEST_TIMEOUT_MS, createTimeoutFetch } from "@/lib/supabase/timeout-fetch";
 
 /**
  * Server Supabase client for Server Components, Server Actions, and
@@ -14,6 +15,7 @@ export async function createClient() {
 
   return createServerClient(url, publishableKey, {
     cookieOptions: supabaseCookieOptions(),
+    global: { fetch: createTimeoutFetch(SERVER_REQUEST_TIMEOUT_MS) },
     cookies: {
       getAll() {
         return cookieStore.getAll();

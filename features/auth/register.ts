@@ -1,6 +1,7 @@
 import { AUTH_LIMITS } from "../../lib/auth/limits.ts";
 import type { RateLimiter } from "../../lib/auth/rate-limit.ts";
 import { parseEmail, parseNewPassword } from "../../lib/auth/validation.ts";
+import { parseSignupProfile, type SignupProfile } from "../../lib/auth/signup-profile.ts";
 import type { AuthFailure } from "./sign-in.ts";
 
 export type PublicRole = "student" | "parent";
@@ -52,6 +53,7 @@ export async function runRegister(
       password: string;
       fullName: string;
       role: PublicRole;
+      profile: SignupProfile | null;
       redirectTo: string;
     }) => Promise<{ error: AuthFailure | null }>;
   },
@@ -60,6 +62,8 @@ export async function runRegister(
     email: unknown;
     password: unknown;
     fullName: unknown;
+    /** The extra registration details. Absent for a plain sign-up; present but invalid is refused. */
+    profile?: unknown;
     address: string;
     redirectTo: string;
   },
@@ -69,6 +73,8 @@ export async function runRegister(
   const password = parseNewPassword(input.password);
   const fullName = parsePersonName(input.fullName);
   if (!role || !email || !password || !fullName) return { status: "failed", code: "invalid", message: INVALID };
+  const profile = input.profile === undefined ? null : parseSignupProfile(role, input.profile);
+  if (input.profile !== undefined && !profile) return { status: "failed", code: "invalid", message: INVALID };
   if (!input.redirectTo.startsWith("https://") && !input.redirectTo.startsWith("http://localhost") && !input.redirectTo.startsWith("http://127.0.0.1")) {
     return { status: "failed", code: "unavailable", message: UNAVAILABLE };
   }
@@ -77,7 +83,7 @@ export async function runRegister(
   if (!decision.allowed) return { status: "failed", code: "limited", message: LIMITED };
 
   try {
-    const { error } = await deps.signUp({ email, password, fullName, role, redirectTo: input.redirectTo });
+    const { error } = await deps.signUp({ email, password, fullName, role, profile, redirectTo: input.redirectTo });
     if (error && isOutage(error)) return { status: "failed", code: "unavailable", message: UNAVAILABLE };
   } catch {
     return { status: "failed", code: "unavailable", message: UNAVAILABLE };

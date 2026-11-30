@@ -69,4 +69,29 @@ describe("runRegister", () => {
     assert.equal(short.status, "failed");
     assert.equal(calls, 0);
   });
+
+  it("passes a valid profile to sign-up and refuses an invalid one before any call", async () => {
+    let seen: unknown = "unset";
+    const deps = {
+      consume: () => ({ allowed: true as const }),
+      signUp: async (input: { profile: unknown }) => {
+        seen = input.profile;
+        return { error: null };
+      },
+    };
+    const base = { role: "student", email: "ada@example.com", password: "longpassword", fullName: "Ada L", address: "203.0.113.11", redirectTo: "https://mwalimumbuku.vercel.app/auth/confirmed" };
+    const good = { phone: "+243810000000", city: "Kinshasa", schoolName: "EP Lumière", classLevel: "6ème" };
+    const ok = await runRegister(deps, { ...base, profile: good });
+    assert.equal(ok.status, "accepted");
+    assert.equal((seen as { city: string }).city, "Kinshasa");
+
+    seen = "unset";
+    const bad = await runRegister(deps, { ...base, address: "203.0.113.12", profile: { ...good, schoolName: "" } });
+    assert.equal(bad.status, "failed");
+    assert.equal(seen, "unset");
+
+    const plain = await runRegister(deps, { ...base, address: "203.0.113.13" });
+    assert.equal(plain.status, "accepted");
+    assert.equal(seen, null);
+  });
 });

@@ -15,7 +15,7 @@ export default function Index() {
   const { t } = useLanguage();
   const { user, loading } = useAuth();
 
-  if (loading) return <div className="flex h-screen items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" /></div>;
+  if (loading) return <div className="flex h-dvh items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" /></div>;
   if (!loading && user) return <Navigate to="/dashboard" replace />;
 
   const features = [
@@ -41,7 +41,7 @@ export default function Index() {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       {/* Nav */}
       <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-lg">
         <nav className="container flex h-14 sm:h-16 items-center justify-between px-4">

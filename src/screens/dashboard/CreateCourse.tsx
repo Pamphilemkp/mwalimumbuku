@@ -104,7 +104,7 @@ export default function CreateCourse() {
               <div className="space-y-2">
                 <Label className="text-sm font-semibold">Subject</Label>
                 <Select value={subject} onValueChange={setSubject}>
-                  <SelectTrigger className="h-11"><SelectValue placeholder="Select a subject" /></SelectTrigger>
+                  <SelectTrigger className="h-11" aria-label="Subject"><SelectValue placeholder="Select a subject" /></SelectTrigger>
                   <SelectContent>
                     {SUBJECTS.map((s) => (
                       <SelectItem key={s} value={s}>{s}</SelectItem>

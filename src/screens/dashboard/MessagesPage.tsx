@@ -12,7 +12,7 @@ import { Textarea } from '@/src/components/ui/textarea';
 import { Input } from '@/src/components/ui/input';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { toast } from '@/src/components/ui/sonner';
-import { Send, MessageCircle, User, Search } from 'lucide-react';
+import { Send, MessageCircle, User, Search, ArrowLeft } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
 import { fr, enUS } from 'date-fns/locale';
@@ -31,7 +31,7 @@ export default function MessagesPage() {
   const { data: conversations, isLoading } = useQuery({
     queryKey: ['conversations', user?.id],
     queryFn: async () => {
-      const { data, error } = await supabase.from('messages').select('*').or(`sender_id.eq.${user!.id},receiver_id.eq.${user!.id}`).order('created_at', { ascending: false });
+      const { data, error } = await supabase.from('messages').select('*').or(`sender_id.eq.${user!.id},receiver_id.eq.${user!.id}`).order('created_at', { ascending: false }).limit(300);
       if (error) throw error;
       const contactIds = new Set<string>();
       data.forEach((m) => { if (m.sender_id !== user!.id) contactIds.add(m.sender_id); if (m.receiver_id !== user!.id) contactIds.add(m.receiver_id); });
@@ -58,8 +58,9 @@ export default function MessagesPage() {
   const { data: chatMessages } = useQuery({
     queryKey: ['messages', user?.id, selectedContact],
     queryFn: async () => {
-      const { data, error } = await supabase.from('messages').select('*').or(`and(sender_id.eq.${user!.id},receiver_id.eq.${selectedContact}),and(sender_id.eq.${selectedContact},receiver_id.eq.${user!.id})`).order('created_at');
+      const { data, error } = await supabase.from('messages').select('*').or(`and(sender_id.eq.${user!.id},receiver_id.eq.${selectedContact}),and(sender_id.eq.${selectedContact},receiver_id.eq.${user!.id})`).order('created_at', { ascending: false }).limit(200);
       if (error) throw error;
+      data.reverse(); // newest 200 messages, shown oldest first
       const unreadIds = data.filter((m) => m.receiver_id === user!.id && !m.is_read).map((m) => m.id);
       if (unreadIds.length > 0) { await supabase.from('messages').update({ is_read: true }).in('id', unreadIds); qc.invalidateQueries({ queryKey: ['conversations'] }); }
       return data;
@@ -97,14 +98,14 @@ export default function MessagesPage() {
   const contactName = conversations?.find((c) => c.contactId === selectedContact)?.name || searchResults?.find((s) => s.user_id === selectedContact)?.full_name || 'User';
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-3xl font-bold text-foreground">{t.messages.title}</h1>
+    <div className="space-y-4 sm:space-y-6">
+      <div className={cn(selectedContact && 'hidden lg:block')}>
+        <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">{t.messages.title}</h1>
         <p className="mt-1 text-muted-foreground">{t.messages.subtitle}</p>
         <p className="mt-1 text-xs text-muted-foreground">{lang === 'fr' ? 'La conversation se met à jour quand vous revenez sur cette page.' : 'The conversation refreshes when you return to this page.'}</p>
       </div>
-      <div className="grid h-[calc(100vh-250px)] gap-4 lg:grid-cols-[300px_1fr]">
-        <div className="flex flex-col rounded-xl border border-border bg-card">
+      <div className="grid h-[calc(100dvh-11rem-env(safe-area-inset-bottom))] min-h-[22rem] gap-4 lg:h-[calc(100dvh-15rem)] lg:grid-cols-[300px_1fr]">
+        <div className={cn('flex min-h-0 flex-col rounded-xl border border-border bg-card', selectedContact && 'hidden lg:flex')}>
           <div className="border-b border-border p-3">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -134,13 +135,16 @@ export default function MessagesPage() {
             )))}
           </div>
         </div>
-        <div className="flex flex-col rounded-xl border border-border bg-card">
+        <div className={cn('flex min-h-0 min-w-0 flex-col rounded-xl border border-border bg-card', !selectedContact && 'hidden lg:flex')}>
           {selectedContact ? (
             <>
-              <div className="border-b border-border px-5 py-3"><p className="font-medium text-foreground">{contactName}</p></div>
+              <div className="flex items-center gap-2 border-b border-border px-2 py-1 lg:px-5 lg:py-3">
+                <Button type="button" variant="ghost" size="icon" className="lg:hidden" onClick={() => setSelectedContact(null)} aria-label={t.messages.title}><ArrowLeft className="h-5 w-5" /></Button>
+                <p className="min-w-0 truncate font-medium text-foreground">{contactName}</p>
+              </div>
               <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3">
                 {chatMessages?.map((m) => (
-                  <div key={m.id} className={cn('max-w-[75%] rounded-2xl px-4 py-2.5 text-sm', m.sender_id === user!.id ? 'ml-auto bg-primary text-primary-foreground' : 'bg-muted text-foreground')}>
+                  <div key={m.id} className={cn('max-w-[85%] break-words rounded-2xl px-4 py-2.5 text-sm sm:max-w-[75%]', m.sender_id === user!.id ? 'ml-auto bg-primary text-primary-foreground' : 'bg-muted text-foreground')}>
                     <p>{m.content}</p>
                     <p className={cn('mt-1 text-[10px]', m.sender_id === user!.id ? 'text-primary-foreground/60' : 'text-muted-foreground')}>
                       {formatDistanceToNow(new Date(m.created_at), { addSuffix: true, locale: dateLocale })}
@@ -148,10 +152,10 @@ export default function MessagesPage() {
                   </div>
                 ))}
               </div>
-              <div className="border-t border-border p-3 flex gap-2">
+              <div className="flex gap-2 border-t border-border p-3">
                 <Textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t.messages.typeMessage} rows={1} className="flex-1 resize-none"
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (message.trim()) sendMessage.mutate(); } }} />
-                <Button size="icon" onClick={() => sendMessage.mutate()} disabled={!message.trim() || sendMessage.isPending}><Send className="h-4 w-4" /></Button>
+                <Button size="icon" className="shrink-0" onClick={() => sendMessage.mutate()} disabled={!message.trim() || sendMessage.isPending} aria-label="Send"><Send className="h-4 w-4" /></Button>
               </div>
             </>
           ) : (

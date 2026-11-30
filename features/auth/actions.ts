@@ -137,6 +137,7 @@ export async function registerAccountAction(input: {
   email?: string;
   password?: string;
   fullName?: string;
+  profile?: unknown;
 }) {
   const headerList = await headers();
   const production = process.env.NODE_ENV === "production";
@@ -156,13 +157,14 @@ export async function registerAccountAction(input: {
   return runRegister(
     {
       consume: authRateLimiter,
-      signUp: async ({ email, password, fullName, role, redirectTo }) => {
+      signUp: async ({ email, password, fullName, role, profile, redirectTo }) => {
         const supabase = await createClient();
         const { error } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            data: { full_name: fullName, role },
+            // `signup_profile` is copied to the profile tables on first sign-in, then removed.
+            data: profile ? { full_name: fullName, role, signup_profile: profile } : { full_name: fullName, role },
             emailRedirectTo: redirectTo,
           },
         });
@@ -176,6 +178,7 @@ export async function registerAccountAction(input: {
       email: input?.email,
       password: input?.password,
       fullName: input?.fullName,
+      profile: input?.profile,
       address: clientAddress(headerList.get("x-forwarded-for")),
       redirectTo: `${origin}${SIGNUP_CONFIRM_PATH}`,
     },

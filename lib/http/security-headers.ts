@@ -15,8 +15,26 @@ export function baselineSecurityHeaders(): { key: string; value: string }[] {
   }));
 }
 
-export function applyProxyResponseHeaders(headers: { set(name: string, value: string): void }): void {
-  headers.set("Cache-Control", PROXY_CACHE_CONTROL);
+/**
+ * Pages that are prerendered at build time and identical for every visitor. They may be cached
+ * by the CDN, which keeps the landing and information pages fast on slow mobile networks and
+ * off the server when many students arrive at once. Everything else (sign-in, dashboards,
+ * auth callbacks) stays `private, no-store`.
+ */
+export const PUBLIC_STATIC_PATHS: readonly string[] = [
+  "/", "/about", "/contact", "/how-it-works", "/mission", "/parents", "/schools", "/students",
+  "/signup", "/signup/student", "/signup/parent", "/forgot-password",
+];
+
+export function isPublicStaticPath(pathname: string): boolean {
+  return PUBLIC_STATIC_PATHS.includes(pathname);
+}
+
+export function applyProxyResponseHeaders(
+  headers: { set(name: string, value: string): void },
+  pathname?: string,
+): void {
+  if (!pathname || !isPublicStaticPath(pathname)) headers.set("Cache-Control", PROXY_CACHE_CONTROL);
   for (const header of BASELINE_SECURITY_HEADERS) {
     headers.set(header.key, header.value);
   }

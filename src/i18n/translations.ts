@@ -28,6 +28,12 @@ export const translations = {
     // Nav labels
     nav: {
       dashboard: 'Tableau de bord',
+      more: 'Plus',
+      home: 'Accueil',
+      openMenu: 'Ouvrir le menu',
+      closeMenu: 'Fermer le menu',
+      primaryNav: 'Navigation principale',
+      allSections: 'Toutes les sections',
       courses: 'Cours',
       myCourses: 'Mes cours',
       createCourse: 'Créer un cours',
@@ -335,6 +341,8 @@ export const translations = {
       levelLabel: 'Niveau',
       retrySubmit: 'Renvoyer le résultat',
       notSaved: 'Le résultat n’a pas été enregistré.',
+      practiceMode: 'Mode entraînement : les parties enregistrées ne sont pas disponibles pour le moment. Votre score ne sera pas enregistré.',
+      practiceNote: 'Mode entraînement : ce score n’est pas enregistré et ne donne pas d’XP.',
       wpm: 'MPM',
       accuracy: 'Précision',
       corrected: 'corrections',
@@ -698,6 +706,12 @@ export const translations = {
 
     nav: {
       dashboard: 'Dashboard',
+      more: 'More',
+      home: 'Home',
+      openMenu: 'Open menu',
+      closeMenu: 'Close menu',
+      primaryNav: 'Main navigation',
+      allSections: 'All sections',
       courses: 'Courses',
       myCourses: 'My Courses',
       createCourse: 'Create Course',
@@ -996,6 +1010,8 @@ export const translations = {
       levelLabel: 'Level',
       retrySubmit: 'Send the result again',
       notSaved: 'The result was not saved.',
+      practiceMode: 'Practice mode: saved games are not available right now. Your score will not be saved.',
+      practiceNote: 'Practice mode: this score is not saved and earns no XP.',
       wpm: 'WPM',
       accuracy: 'Accuracy',
       corrected: 'corrections',

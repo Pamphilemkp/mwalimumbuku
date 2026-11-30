@@ -12,6 +12,8 @@ interface AuthContextType {
   role: AppRole | null;
   loading: boolean;
   isReady: boolean;
+  /** True while the role of a signed-in user is still being fetched. */
+  roleLoading: boolean;
   signOut: () => Promise<void>;
 }
 
@@ -21,6 +23,7 @@ const AuthContext = createContext<AuthContextType>({
   role: null,
   loading: true,
   isReady: false,
+  roleLoading: false,
   signOut: async () => {},
 });
 
@@ -29,6 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [role, setRole] = useState<AppRole | null>(null);
   const [loading, setLoading] = useState(true);
   const [isReady, setIsReady] = useState(false);
+  const [roleLoading, setRoleLoading] = useState(false);
 
   const handleSignOut = useCallback(async () => {
     try {
@@ -84,10 +88,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return;
         }
         if (sess?.user) {
+          setRoleLoading(true);
           getUserRole(sess.user.id).then(r => {
             if (mounted) setRole(r);
           }).catch(() => {
             if (mounted) setRole(null);
+          }).finally(() => {
+            if (mounted) setRoleLoading(false);
           });
         } else {
           setRole(null);
@@ -118,6 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       role,
       loading,
       isReady,
+      roleLoading,
       signOut: handleSignOut,
     }}>
       {children}

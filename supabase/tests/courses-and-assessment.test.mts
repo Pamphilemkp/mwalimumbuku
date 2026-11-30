@@ -7,6 +7,7 @@ import { PGlite } from "@electric-sql/pglite";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const migrationSql = readFileSync(join(here, "../migrations/20261125160000_courses_and_assessment.sql"), "utf8");
+const pointsOnceSql = readFileSync(join(here, "../migrations/20261129120000_points_once.sql"), "utf8");
 
 const teacher = "00000000-0000-0000-0000-000000000004";
 const student = "00000000-0000-0000-0000-000000000006";
@@ -218,6 +219,7 @@ describe("courses and assessment", { timeout: 120000 }, () => {
       $$;
     `);
     await db.exec(migrationSql);
+    await db.exec(pointsOnceSql);
     await db.exec(`
       update public.exercises set attempt_limit = 1 where id = '30000000-0000-0000-0000-000000000001';
       update public.exercises set partial_credit = true where id = '30000000-0000-0000-0000-000000000002';
@@ -255,6 +257,22 @@ describe("courses and assessment", { timeout: 120000 }, () => {
     );
     assert.equal(partial.rows[0].result.points_earned, 5);
     assert.equal(partial.rows[0].result.is_correct, false);
+
+    // Points are earned once: a full answer adds only the missing 5, and repeats add nothing.
+    const improved = await asUser(db, student, () =>
+      db.query(`select public.check_answer('30000000-0000-0000-0000-000000000002', 'cat=chat|dog=chien') as result`),
+    );
+    assert.equal(improved.rows[0].result.is_correct, true);
+    assert.equal(improved.rows[0].result.points_earned, 5);
+    const repeated = await asUser(db, student, () =>
+      db.query(`select public.check_answer('30000000-0000-0000-0000-000000000002', 'cat=chat|dog=chien') as result`),
+    );
+    assert.equal(repeated.rows[0].result.is_correct, true);
+    assert.equal(repeated.rows[0].result.points_earned, 0);
+    const total = await db.query(
+      `select coalesce(sum(points_earned), 0)::int as total from public.results where exercise_id = '30000000-0000-0000-0000-000000000002' and user_id = '${student}'`,
+    );
+    assert.equal(total.rows[0].total, 10);
 
     const hidden = await asUser(db, student, () =>
       db.query(`select * from public.get_lesson_exercises('20000000-0000-0000-0000-000000000002')`),

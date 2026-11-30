@@ -94,7 +94,7 @@ export default function ChildProgress() {
         <Tabs defaultValue={children?.[0]?.student_id} className="space-y-6">
           <TabsList className="flex-wrap h-auto gap-1">
             {children?.map((child) => (
-              <TabsTrigger key={child.student_id} value={child.student_id} className="gap-2">
+              <TabsTrigger key={child.student_id} value={child.student_id} className="max-w-full gap-2 whitespace-normal text-left">
                 <Users className="h-3.5 w-3.5" />
                 {child.profiles?.full_name || 'Student'}
               </TabsTrigger>

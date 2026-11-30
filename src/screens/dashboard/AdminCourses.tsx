@@ -130,9 +130,9 @@ export default function AdminCourses() {
           <h1 className="font-display text-3xl font-bold text-foreground">Gestion des Cours</h1>
           <p className="mt-1 text-muted-foreground">{courses?.length ?? 0} cours sur la plateforme.</p>
         </div>
-        <Link to="/dashboard/create-course">
-          <Button className="gap-2"><BookOpen className="h-4 w-4" /> Créer un cours</Button>
-        </Link>
+        <Button asChild className="gap-2">
+          <Link to="/dashboard/create-course"><BookOpen className="h-4 w-4" /> Créer un cours</Link>
+        </Button>
       </div>
 
       <div className="relative max-w-sm">
@@ -183,17 +183,17 @@ export default function AdminCourses() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1">
-                        <Link to={`/dashboard/courses/${c.id}/edit`}>
-                          <Button size="sm" variant="ghost" className="h-8 w-8 p-0"><Edit className="h-3.5 w-3.5" /></Button>
-                        </Link>
-                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0"
+                        <Button asChild size="sm" variant="ghost" className="h-8 w-8 p-0" aria-label="Modifier le cours">
+                          <Link to={`/dashboard/courses/${c.id}/edit`}><Edit className="h-3.5 w-3.5" /></Link>
+                        </Button>
+                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0" aria-label={c.is_published ? 'Dépublier le cours' : 'Publier le cours'}
                           onClick={() => togglePublish.mutate({ id: c.id, publish: !c.is_published })}>
                           {c.is_published ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                         </Button>
-                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => setAssignDialog(c.id)}>
+                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0" aria-label="Assigner un enseignant" onClick={() => setAssignDialog(c.id)}>
                           <UserPlus className="h-3.5 w-3.5" />
                         </Button>
-                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0 text-destructive hover:text-destructive" aria-label="Supprimer le cours"
                           onClick={() => { if (confirm('Supprimer ce cours et tout son contenu ?')) deleteCourse.mutate(c.id); }}>
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>

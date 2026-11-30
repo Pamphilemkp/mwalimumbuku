@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { RegisterForm } from "@/features/public/register-form";
+import Signup from "@/src/screens/Signup";
 
 export const metadata: Metadata = {
   title: "Inscription parent — Mwalimu Mbuku",
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <RegisterForm role="parent" />;
+  return <Signup initialRole="parent" />;
 }

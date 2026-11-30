@@ -27,7 +27,7 @@ export default function ForgotPassword() {
 
   if (sent) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-8">
+      <div className="flex min-h-dvh items-center justify-center bg-background p-8">
         <div className="max-w-md text-center space-y-4">
           <Mail className="mx-auto h-12 w-12 text-primary" />
           <h2 className="font-display text-2xl font-bold">{t.auth.checkEmail}</h2>
@@ -39,7 +39,7 @@ export default function ForgotPassword() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-8">
+    <div className="flex min-h-dvh items-center justify-center bg-background p-8">
       <div className="w-full max-w-md space-y-6">
         <Link to="/login" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> {t.auth.backToLogin}

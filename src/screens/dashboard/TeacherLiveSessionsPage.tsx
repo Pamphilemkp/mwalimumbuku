@@ -85,8 +85,8 @@ export default function TeacherLiveSessionsPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-foreground">
             <Video className="h-6 w-6 text-primary" /> Sessions en direct
           </h1>
@@ -131,24 +131,24 @@ export default function TeacherLiveSessionsPage() {
         {sessions?.map((s) => {
           const upcoming = isInFuture(s.scheduled_at);
           return (
-            <Card key={s.id}>
+            <Card key={s.id} className="min-w-0">
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between gap-2">
-                  <CardTitle className="text-base">{s.title}</CardTitle>
-                  <Badge variant={s.status === 'live' ? 'default' : 'secondary'} className="text-[10px]">
+                  <CardTitle className="min-w-0 break-words text-base">{s.title}</CardTitle>
+                  <Badge variant={s.status === 'live' ? 'default' : 'secondary'} className="shrink-0 text-[10px]">
                     {s.status || (upcoming ? 'scheduled' : 'ended')}
                   </Badge>
                 </div>
               </CardHeader>
               <CardContent className="space-y-2">
                 <p className="text-xs text-muted-foreground">{s.courses?.title}</p>
-                {s.description && <p className="text-sm">{s.description}</p>}
-                <div className="flex items-center gap-2 text-sm">
-                  <Calendar className="h-4 w-4 text-muted-foreground" />
+                {s.description && <p className="break-words text-sm">{s.description}</p>}
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <Calendar className="h-4 w-4 shrink-0 text-muted-foreground" />
                   {formatNicosia(s.scheduled_at)} · {s.duration_minutes} min
                   {s.access_instructions || s.description ? <span className="block text-muted-foreground">{s.access_instructions || s.description}</span> : null}
                 </div>
-                <div className="flex gap-2 pt-1">
+                <div className="flex flex-wrap gap-2 pt-1">
                   {s.meeting_url && (
                     <Button size="sm" variant="outline" asChild>
                       <a href={s.meeting_url} target="_blank" rel="noreferrer">
@@ -163,7 +163,7 @@ export default function TeacherLiveSessionsPage() {
                           {status}
                         </Button>
                       ))}
-                      <Button size="sm" variant="ghost" onClick={() => del.mutate(s.id)}>
+                      <Button size="sm" variant="ghost" onClick={() => del.mutate(s.id)} aria-label="Supprimer la session">
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </>

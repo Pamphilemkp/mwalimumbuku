@@ -9,7 +9,7 @@ export default function NotFound() {
   const { t } = useLanguage();
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-dvh items-center justify-center bg-background px-4">
       <div className="text-center max-w-md space-y-6">
         <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-primary/10">
           <span className="font-display text-4xl font-bold text-primary">404</span>

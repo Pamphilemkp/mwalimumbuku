@@ -46,8 +46,8 @@ export default function SupportPage() {
 
   return (
     <div className="mx-auto max-w-7xl">
-      <div className="mb-6 flex items-center justify-between gap-2">
-        <div>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground">
             <LifeBuoy className="h-6 w-6 text-primary" /> Contactez-nous
           </h1>

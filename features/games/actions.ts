@@ -27,7 +27,8 @@ type SubmitOk = {
   stats: Record<string, number>;
 };
 
-type Fail = { ok: false; message: string };
+/** `unavailable` means the verified-game functions cannot be reached (not migrated, or offline): the page may offer practice mode. */
+type Fail = { ok: false; message: string; unavailable?: boolean };
 
 const DENIED = "Connectez-vous pour jouer.";
 const LIMITED = "Trop de parties. Réessayez dans quelques minutes.";
@@ -67,9 +68,11 @@ export async function startGameAction(game: string, difficulty: string): Promise
     data = response.data;
     error = response.error;
   } catch {
-    return { ok: false, message: UNAVAILABLE };
+    return { ok: false, message: UNAVAILABLE, unavailable: true };
   }
-  if (error || !data || typeof data !== "object") return { ok: false, message: failMessage(error) };
+  if (error || !data || typeof data !== "object") {
+    return { ok: false, message: failMessage(error), unavailable: missingSchema(error) };
+  }
   const row = data as { attemptId?: unknown; startedAt?: unknown; serverNow?: unknown; round?: unknown };
   if (typeof row.attemptId !== "string" || typeof row.startedAt !== "string" || typeof row.serverNow !== "string") {
     return { ok: false, message: INVALID };

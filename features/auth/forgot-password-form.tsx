@@ -63,12 +63,12 @@ export function ForgotPasswordForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-md bg-primary px-4 py-2.5 text-base font-medium text-primary-foreground disabled:opacity-60"
+        className="min-h-11 w-full rounded-md bg-primary px-4 py-2.5 text-base font-medium text-primary-foreground disabled:opacity-60"
       >
         {pending ? "Sending…" : "Send reset link"}
       </button>
       <p className="text-sm">
-        <Link href="/login" className="font-medium text-primary underline-offset-2 hover:underline">
+        <Link href="/login" className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-2 hover:underline">
           Back to sign in
         </Link>
       </p>

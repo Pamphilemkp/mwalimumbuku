@@ -72,23 +72,23 @@ export default function AdminSettingsPage() {
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-2">
-            <Label>{lang === 'fr' ? 'Temps Facile (sec)' : 'Easy Time (sec)'}</Label>
-            <Input type="number" value={gameSettings.easy_time}
+            <Label htmlFor="game-easy_time">{lang === 'fr' ? 'Temps Facile (sec)' : 'Easy Time (sec)'}</Label>
+            <Input type="number" value={gameSettings.easy_time} id="game-easy_time"
               onChange={(e) => setGameSettings({ ...gameSettings, easy_time: parseInt(e.target.value) || 0 })} />
           </div>
           <div className="space-y-2">
-            <Label>{lang === 'fr' ? 'Temps Moyen (sec)' : 'Medium Time (sec)'}</Label>
-            <Input type="number" value={gameSettings.medium_time}
+            <Label htmlFor="game-medium_time">{lang === 'fr' ? 'Temps Moyen (sec)' : 'Medium Time (sec)'}</Label>
+            <Input type="number" value={gameSettings.medium_time} id="game-medium_time"
               onChange={(e) => setGameSettings({ ...gameSettings, medium_time: parseInt(e.target.value) || 0 })} />
           </div>
           <div className="space-y-2">
-            <Label>{lang === 'fr' ? 'Temps Difficile (sec)' : 'Hard Time (sec)'}</Label>
-            <Input type="number" value={gameSettings.hard_time}
+            <Label htmlFor="game-hard_time">{lang === 'fr' ? 'Temps Difficile (sec)' : 'Hard Time (sec)'}</Label>
+            <Input type="number" value={gameSettings.hard_time} id="game-hard_time"
               onChange={(e) => setGameSettings({ ...gameSettings, hard_time: parseInt(e.target.value) || 0 })} />
           </div>
           <div className="space-y-2">
-            <Label>{lang === 'fr' ? 'Multiplicateur de points' : 'Points Multiplier'}</Label>
-            <Input type="number" step="0.1" value={gameSettings.points_multiplier}
+            <Label htmlFor="game-points_multiplier">{lang === 'fr' ? 'Multiplicateur de points' : 'Points Multiplier'}</Label>
+            <Input type="number" step="0.1" value={gameSettings.points_multiplier} id="game-points_multiplier"
               onChange={(e) => setGameSettings({ ...gameSettings, points_multiplier: parseFloat(e.target.value) || 1 })} />
           </div>
         </div>
@@ -113,12 +113,12 @@ export default function AdminSettingsPage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {(['calculator', 'spellcheck', 'dictation', 'tts', 'recorder'] as const).map(tool => (
             <div key={tool} className="flex items-center justify-between rounded-xl bg-muted/50 px-4 py-3">
-              <Label className="capitalize">{
+              <Label htmlFor={`tool-${tool}`} className="capitalize">{
                 lang === 'fr' 
                   ? { calculator: 'Calculatrice', spellcheck: 'Correcteur', dictation: 'Dictée', tts: 'Synthèse vocale', recorder: 'Enregistreur' }[tool]
                   : { calculator: 'Calculator', spellcheck: 'Spell Check', dictation: 'Dictation', tts: 'Text-to-Speech', recorder: 'Recorder' }[tool]
               }</Label>
-              <Switch checked={toolboxSettings[tool]}
+              <Switch id={`tool-${tool}`} checked={toolboxSettings[tool]}
                 onCheckedChange={(v) => setToolboxSettings({ ...toolboxSettings, [tool]: v })} />
             </div>
           ))}

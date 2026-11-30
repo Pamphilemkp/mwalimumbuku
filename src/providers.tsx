@@ -1,45 +1,22 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/src/components/ui/toaster";
-import { Toaster as Sonner } from "@/src/components/ui/sonner";
-import { TooltipProvider } from "@/src/components/ui/tooltip";
-import SupportWidget from "@/src/components/support/SupportWidget";
-import { AuthProvider } from "@/src/hooks/useAuth";
-import { LanguageProvider } from "@/src/i18n/LanguageContext";
+import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+
+/**
+ * Public information pages are prerendered, never touch the session and have no cached data, so
+ * they skip the account providers (Supabase client, data cache, toasts, tooltips, support panel)
+ * and do not download that code. Every other route loads them through one dynamic import.
+ */
+export const NO_PROVIDER_PATHS: readonly string[] = [
+  "/", "/about", "/contact", "/how-it-works", "/mission", "/parents", "/schools", "/students",
+];
+
+const AppProviders = dynamic(() => import("@/src/app-providers"));
 
 export function ProductProviders({ children }: { children: ReactNode }) {
-  const [queryClient] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          queries: {
-            staleTime: 1000 * 60 * 2,
-            gcTime: 1000 * 60 * 5,
-            refetchOnWindowFocus: false,
-            retry: 2,
-          },
-        },
-      }),
-  );
-
-  useEffect(() => {
-    (window as Window & { __queryClient?: QueryClient }).__queryClient = queryClient;
-  }, [queryClient]);
-
-  return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <LanguageProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Sonner />
-            <SupportWidget />
-            {children}
-          </TooltipProvider>
-        </LanguageProvider>
-      </AuthProvider>
-    </QueryClientProvider>
-  );
+  const pathname = usePathname();
+  if (NO_PROVIDER_PATHS.includes(pathname)) return <>{children}</>;
+  return <AppProviders>{children}</AppProviders>;
 }
