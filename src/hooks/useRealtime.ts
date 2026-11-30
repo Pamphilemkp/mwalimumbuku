@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { supabase } from '@/src/integrations/supabase/client';
 
 export type RealtimeListener = {
@@ -24,12 +24,16 @@ export function useRealtime(name: string, listeners: RealtimeListener[], onChang
     handler.current = onChange;
   });
   const key = JSON.stringify(listeners);
+  // Every hook instance gets its own topic. Supabase hands back the *existing* channel for a topic
+  // that is still being closed (React remounts, two components using the same name), and adding
+  // listeners to a channel that is already subscribed throws.
+  const instance = useId();
 
   useEffect(() => {
     if (!enabled) return;
     const parsed = JSON.parse(key) as RealtimeListener[];
     let wasConnected = false;
-    let channel = supabase.channel(`rt:${name}`);
+    let channel = supabase.channel(`rt:${name}:${instance}`);
     for (const listener of parsed) {
       channel = channel.on(
         'postgres_changes',
@@ -53,7 +57,7 @@ export function useRealtime(name: string, listeners: RealtimeListener[], onChang
       setConnected(false);
       void supabase.removeChannel(channel);
     };
-  }, [name, key, enabled]);
+  }, [name, key, enabled, instance]);
 
   return connected;
 }

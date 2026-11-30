@@ -8,6 +8,8 @@ import { PGlite } from "@electric-sql/pglite";
 const here = dirname(fileURLToPath(import.meta.url));
 const migrationSql = readFileSync(join(here, "../migrations/20261125160000_courses_and_assessment.sql"), "utf8");
 const deadlineSql = readFileSync(join(here, "../migrations/20261201120000_homework_deadlines.sql"), "utf8");
+const capSql = readFileSync(join(here, "../maintenance/cap_duplicate_exercise_points.sql"), "utf8");
+const auditSql = readFileSync(join(here, "../maintenance/audit_exercise_points.sql"), "utf8");
 const pointsOnceSql = readFileSync(join(here, "../migrations/20261129120000_points_once.sql"), "utf8");
 
 const teacher = "00000000-0000-0000-0000-000000000004";
@@ -466,5 +468,40 @@ describe("courses and assessment", { timeout: 120000 }, () => {
     // The helper the upload policy uses.
     const open = await db.query(`select public.homework_window_open('40000000-0000-0000-0000-000000000010') as a, public.homework_window_open('40000000-0000-0000-0000-000000000011') as b, public.homework_window_open('40000000-0000-0000-0000-000000000012') as c, public.homework_window_open('00000000-0000-0000-0000-0000000000ff') as d`);
     assert.deepEqual(open.rows[0], { a: true, b: false, c: true, d: false });
+  });
+
+  it("audits and caps historical duplicate exercise points without losing attempts", async () => {
+    const db = new PGlite();
+    await db.exec(fixture);
+    await db.exec(`
+      insert into auth.users (id) values ('${student}'), ('${other}');
+      insert into public.courses (id, teacher_id, title, subject, is_published) values ('10000000-0000-0000-0000-000000000001', '${student}', 'C', 'M', true);
+      insert into public.lessons (id, course_id, title, content) values ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'L', 'x');
+      insert into public.exercises (id, lesson_id, question, correct_answer, exercise_type, points)
+      values ('30000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', 'Q', 'a', 'short_answer', 10);
+      -- student: three full-credit rows (old bug) -> 30 points for a 10 point exercise
+      insert into public.results (user_id, exercise_id, answer, is_correct, points_earned, created_at) values
+        ('${student}', '30000000-0000-0000-0000-000000000001', 'a', true, 10, now() - interval '3 hours'),
+        ('${student}', '30000000-0000-0000-0000-000000000001', 'a', true, 10, now() - interval '2 hours'),
+        ('${student}', '30000000-0000-0000-0000-000000000001', 'a', true, 10, now() - interval '1 hour'),
+      -- other: legitimate partial credit that adds up to the cap exactly
+        ('${other}', '30000000-0000-0000-0000-000000000001', 'x', false, 4, now() - interval '2 hours'),
+        ('${other}', '30000000-0000-0000-0000-000000000001', 'a', true, 6, now() - interval '1 hour');
+    `);
+    const audit = await db.query(auditSql);
+    assert.equal(audit.rows.length, 1, "only the student is over the cap");
+    assert.equal(audit.rows[0].user_id, student);
+    assert.equal(Number(audit.rows[0].points_over_cap), 20);
+
+    await db.exec(capSql);
+    const total = async (user) => Number((await db.query(`select coalesce(sum(points_earned),0) as n from public.results where user_id = '${user}'`)).rows[0].n);
+    assert.equal(await total(student), 10, "the student keeps the points once");
+    assert.equal(await total(other), 10, "legitimate partial credit is untouched");
+    assert.equal(Number((await db.query(`select count(*) as n from public.results where user_id = '${student}'`)).rows[0].n), 3, "attempts are kept");
+    assert.equal(Number((await db.query(`select count(*) as n from public.results_points_backup`)).rows[0].n), 2, "originals are backed up");
+
+    await db.exec(capSql); // idempotent
+    assert.equal(await total(student), 10);
+    assert.equal((await db.query(auditSql)).rows.length, 0);
   });
 });
