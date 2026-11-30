@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SignupChooser } from "@/features/public/register-form";
+import Signup from "@/src/screens/Signup";
 
 export const metadata: Metadata = {
   title: "Créer un compte — Mwalimu Mbuku",
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <SignupChooser />;
+  return <Signup />;
 }

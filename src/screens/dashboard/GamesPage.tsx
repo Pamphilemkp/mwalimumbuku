@@ -71,10 +71,20 @@ export default function GamesPage({ api = SERVER_API }: { api?: GamesApi }) {
   const start = async (gameId: string) => {
     setBusy(true);
     setNotice("");
-    const response = serverDown.current ? null : await api.start(gameId, difficulty);
+    // A server call that throws (network loss, a blocked request) must not crash the screen:
+    // it is treated like "verified games unavailable" and the round is played in practice mode.
+    let thrown = false;
+    const response = serverDown.current
+      ? null
+      : await api.start(gameId, difficulty).catch((): { ok: false; message: string; unavailable: true } => {
+          thrown = true;
+          return { ok: false, message: t.games.notSaved, unavailable: true };
+        });
     setBusy(false);
     if (!response || (!response.ok && response.unavailable)) {
-      serverDown.current = true;
+      // Only an answer from the server that says the functions are missing is remembered for the
+      // session; a thrown call may be a passing network problem, so the next round tries again.
+      if (!thrown) serverDown.current = true;
       const seed = crypto.getRandomValues(new Uint32Array(1))[0];
       const local = startPractice(gameId, difficulty, seed, Date.now());
       if (!local) {
@@ -125,11 +135,13 @@ export default function GamesPage({ api = SERVER_API }: { api?: GamesApi }) {
       return;
     }
     setBusy(true);
-    const response = await api.submit({
-      attemptId: attemptRef.current,
-      idempotencyKey: idempotencyKey.current,
-      events: payload.current,
-    });
+    const response = await api
+      .submit({
+        attemptId: attemptRef.current,
+        idempotencyKey: idempotencyKey.current,
+        events: payload.current,
+      })
+      .catch((): { ok: false; message: string } => ({ ok: false, message: "Connexion impossible. Réessayez." }));
     setBusy(false);
     if (!response.ok) {
       sent.current = false;

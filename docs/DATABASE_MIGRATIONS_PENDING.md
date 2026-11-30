@@ -1,3 +1,5 @@
+> **Update 2026-11-30:** the owner applied the migrations to a new project (`wuiafqhxgchvhsglzlwd`). A read-only probe with its publishable key confirmed `open_game_attempt`, `submit_game_attempt` and `check_answer` exist and answer "Not authenticated", and `schools`, `reward_ledger`, `game_attempts`, `contact_messages` and `class_attendance` exist. Whether `20261129120000_points_once.sql` and the index migration were applied was not checked. The text below describes the old project (`juoyxunkhokvgazqcqah`).
+
 # Hosted database is behind the code (found in Phase 19, probed on 2026-11-29)
 
 A read-only probe of the project's public REST API (anon key only, no writes) showed:

@@ -1,11 +1,10 @@
 "use client";
 
 import { useState, type ReactNode } from 'react';
-import { Link, useNavigate, Navigate } from '@/src/lib/next-router';
+import { Link, Navigate } from '@/src/lib/next-router';
 import { motion } from 'framer-motion';
-import { signUp, AppRole } from '@/src/lib/auth';
+import { registerAccountAction } from '@/features/auth/actions';
 import { useAuth } from '@/src/hooks/useAuth';
-import { supabase } from '@/src/integrations/supabase/client';
 import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
 import { Label } from '@/src/components/ui/label';
@@ -16,7 +15,6 @@ import { toast } from '@/src/components/ui/sonner';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import LanguageSwitcher from '@/src/components/LanguageSwitcher';
 import PasswordStrength from '@/src/components/PasswordStrength';
-import AvatarUpload from '@/src/components/AvatarUpload';
 import { ageInYears } from '@/src/lib/time';
 import Image from 'next/image';
 const logo = "/logo.png";
@@ -32,22 +30,22 @@ function SignupSection({ icon: Icon, title, children }: { icon: LucideIcon; titl
   );
 }
 
-export default function Signup() {
+type SignupRoleKey = 'student' | 'parent';
+
+export default function Signup({ initialRole = 'student' }: { initialRole?: SignupRoleKey }) {
   const { t } = useLanguage();
   const { user, loading: authLoading } = useAuth();
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
   // Account
-  const [role, setRole] = useState<AppRole>('student');
+  const [role, setRole] = useState<SignupRoleKey>(initialRole);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
   // Common profile
   const [fullName, setFullName] = useState('');
-  const [avatarUrl, setAvatarUrl] = useState('');
-  const [gender, setGender] = useState('');
+    const [gender, setGender] = useState('');
   const [dob, setDob] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
@@ -95,76 +93,30 @@ export default function Signup() {
     if (err) { toast.error(err); return; }
 
     setLoading(true);
-
-    // 1) Create account
-    const { data, error } = await signUp(email, password, fullName, role);
-    if (error) {
-      setLoading(false);
-      const msg = error.message?.toLowerCase() ?? '';
-      if (msg.includes('already') || msg.includes('registered') || msg.includes('exists') || msg.includes('user already')) {
-        toast.error('Cet email est déjà utilisé. Connectez-vous ou utilisez un autre email.');
-      } else {
-        toast.error(error.message);
-      }
-      return;
-    }
-
-    // If email confirmation required, profile rows are created by trigger,
-    // but we cannot write to them without an active session. Show success state.
-    if (!data?.session) {
-      setLoading(false);
-      setSuccess(true);
-      return;
-    }
-
-    const userId = data.user!.id;
-
-    try {
-      // 2) Update profile with all collected info + mark onboarding complete
-      const { error: pErr } = await supabase.from('profiles').update({
-        full_name: fullName,
-        avatar_url: avatarUrl || null,
-        gender: gender || null,
-        date_of_birth: dob || null,
-        phone,
-        address: address || null,
-        country,
-        city,
-        preferred_language: preferredLanguage,
-        onboarding_completed: true,
-        onboarding_step: 99,
-      }).eq('user_id', userId);
-      if (pErr) throw pErr;
-
-      // 3) Role-specific profile
-      if (role === 'student') {
-        await supabase.from('student_profiles').upsert({
-          user_id: userId,
-          school_name: schoolName,
-          class_level: classLevel,
-          learning_language: learningLanguage,
-          academic_goals: academicGoals,
-          subjects_of_interest: subjectsInterest.split(',').map(s => s.trim()).filter(Boolean),
-          weak_subjects: weakSubjects.split(',').map(s => s.trim()).filter(Boolean),
-          guardian_info: { name: guardianName, phone: guardianPhone, email: guardianEmail },
-        });
-      } else if (role === 'parent') {
-        await supabase.from('parent_profiles').upsert({
-          user_id: userId,
-          occupation,
-          relationship_to_child: relationship,
-          number_of_children: numChildren,
-          communication_language: preferredLanguage,
-        });
-      }
-    } catch (err: unknown) {
-      console.error('Profile update error:', err);
-      // Non-blocking; user can still complete in dashboard
-    }
-
+    // The server action checks the role, applies rate limits and creates the account. The other
+    // details go with it and are saved to the profile on first sign-in.
+    const result = await registerAccountAction({
+      role,
+      email,
+      password,
+      fullName,
+      profile: {
+        gender, dateOfBirth: dob, phone, address, country, city, preferredLanguage,
+        schoolName, classLevel, learningLanguage, subjectsInterest, weakSubjects, academicGoals,
+        guardianName, guardianPhone, guardianEmail,
+        occupation, relationship, numChildren,
+      },
+    }).catch(() => null);
     setLoading(false);
-    toast.success('Compte créé avec succès !');
-    navigate('/dashboard');
+    if (!result) {
+      toast.error("Connexion impossible. Vérifiez votre réseau et réessayez : vos informations sont conservées.");
+      return;
+    }
+    if (result.status === 'failed') {
+      toast.error(result.message);
+      return;
+    }
+    setSuccess(true);
   };
 
   if (success) {
@@ -207,9 +159,9 @@ export default function Signup() {
           <form onSubmit={handleSubmit} className="space-y-5">
             <SignupSection icon={User} title="Type de compte">
               <div className="space-y-2">
-                <Label>{t.auth.iAmA}</Label>
-                <Select value={role} onValueChange={(v) => setRole(v as AppRole)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                <Label htmlFor="signup-field-1">{t.auth.iAmA}</Label>
+                <Select value={role} onValueChange={(v) => setRole(v as SignupRoleKey)}>
+                  <SelectTrigger id="signup-field-1"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="student">{t.auth.student}</SelectItem>
                     <SelectItem value="parent">{t.auth.parent}</SelectItem>
@@ -240,18 +192,17 @@ export default function Signup() {
             </SignupSection>
 
             <SignupSection icon={User} title="Identité">
-              <AvatarUpload value={avatarUrl} onChange={setAvatarUrl} />
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="sm:col-span-2 space-y-2">
-                  <Label>{t.auth.fullName} *</Label>
-                  <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Jean Dupont" required />
+                  <Label htmlFor="signup-field-2">{t.auth.fullName} *</Label>
+                  <Input id="signup-field-2" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Jean Dupont" required />
                 </div>
                 {role === 'student' && (
                   <>
                     <div className="space-y-2">
-                      <Label>Genre</Label>
+                      <Label htmlFor="signup-field-3">Genre</Label>
                       <Select value={gender} onValueChange={setGender}>
-                        <SelectTrigger><SelectValue placeholder="Choisir" /></SelectTrigger>
+                        <SelectTrigger id="signup-field-3"><SelectValue placeholder="Choisir" /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="male">Masculin</SelectItem>
                           <SelectItem value="female">Féminin</SelectItem>
@@ -260,8 +211,8 @@ export default function Signup() {
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label>Date de naissance</Label>
-                      <Input type="date" value={dob} onChange={(e) => setDob(e.target.value)} />
+                      <Label htmlFor="signup-field-4">Date de naissance</Label>
+                      <Input id="signup-field-4" type="date" value={dob} onChange={(e) => setDob(e.target.value)} />
                       {dob && <p className="text-xs text-muted-foreground">Âge : {computeAge(dob)} ans</p>}
                     </div>
                   </>
@@ -272,24 +223,24 @@ export default function Signup() {
             <SignupSection icon={MapPin} title="Coordonnées">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label>Téléphone *</Label>
+                  <Label htmlFor="signup-field-5">Téléphone *</Label>
                   <div className="relative">
                     <Phone className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input className="pl-10" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+243…" required />
+                    <Input id="signup-field-5" className="pl-10" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+243…" required />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label>Pays</Label>
-                  <Input value={country} onChange={(e) => setCountry(e.target.value)} />
+                  <Label htmlFor="signup-field-6">Pays</Label>
+                  <Input id="signup-field-6" value={country} onChange={(e) => setCountry(e.target.value)} />
                 </div>
                 <div className="space-y-2">
-                  <Label>Ville *</Label>
-                  <Input value={city} onChange={(e) => setCity(e.target.value)} required />
+                  <Label htmlFor="signup-field-7">Ville *</Label>
+                  <Input id="signup-field-7" value={city} onChange={(e) => setCity(e.target.value)} required />
                 </div>
                 <div className="space-y-2">
-                  <Label>Langue préférée</Label>
+                  <Label htmlFor="signup-field-8">Langue préférée</Label>
                   <Select value={preferredLanguage} onValueChange={setPreferredLanguage}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="signup-field-8"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="fr">Français</SelectItem>
                       <SelectItem value="en">English</SelectItem>
@@ -299,8 +250,8 @@ export default function Signup() {
                   </Select>
                 </div>
                 <div className="space-y-2 sm:col-span-2">
-                  <Label>Adresse</Label>
-                  <Input value={address} onChange={(e) => setAddress(e.target.value)} />
+                  <Label htmlFor="signup-field-9">Adresse</Label>
+                  <Input id="signup-field-9" value={address} onChange={(e) => setAddress(e.target.value)} />
                 </div>
               </div>
             </SignupSection>
@@ -310,17 +261,17 @@ export default function Signup() {
                 <SignupSection icon={GraduationCap} title="Scolarité">
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="space-y-2 sm:col-span-2">
-                      <Label>Nom de l&apos;école *</Label>
-                      <Input value={schoolName} onChange={(e) => setSchoolName(e.target.value)} required />
+                      <Label htmlFor="signup-field-10">Nom de l&apos;école *</Label>
+                      <Input id="signup-field-10" value={schoolName} onChange={(e) => setSchoolName(e.target.value)} required />
                     </div>
                     <div className="space-y-2">
-                      <Label>Classe / Niveau *</Label>
-                      <Input value={classLevel} onChange={(e) => setClassLevel(e.target.value)} placeholder="ex. 5ème" required />
+                      <Label htmlFor="signup-field-11">Classe / Niveau *</Label>
+                      <Input id="signup-field-11" value={classLevel} onChange={(e) => setClassLevel(e.target.value)} placeholder="ex. 5ème" required />
                     </div>
                     <div className="space-y-2">
-                      <Label>Langue d&apos;apprentissage</Label>
+                      <Label htmlFor="signup-field-12">Langue d&apos;apprentissage</Label>
                       <Select value={learningLanguage} onValueChange={setLearningLanguage}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger id="signup-field-12"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="fr">Français</SelectItem>
                           <SelectItem value="en">English</SelectItem>
@@ -330,16 +281,16 @@ export default function Signup() {
                       </Select>
                     </div>
                     <div className="space-y-2 sm:col-span-2">
-                      <Label>Matières d&apos;intérêt (séparées par virgules)</Label>
-                      <Input value={subjectsInterest} onChange={(e) => setSubjectsInterest(e.target.value)} placeholder="Maths, Sciences" />
+                      <Label htmlFor="signup-field-13">Matières d&apos;intérêt (séparées par virgules)</Label>
+                      <Input id="signup-field-13" value={subjectsInterest} onChange={(e) => setSubjectsInterest(e.target.value)} placeholder="Maths, Sciences" />
                     </div>
                     <div className="space-y-2 sm:col-span-2">
-                      <Label>Matières à renforcer</Label>
-                      <Input value={weakSubjects} onChange={(e) => setWeakSubjects(e.target.value)} placeholder="Français, Anglais" />
+                      <Label htmlFor="signup-field-14">Matières à renforcer</Label>
+                      <Input id="signup-field-14" value={weakSubjects} onChange={(e) => setWeakSubjects(e.target.value)} placeholder="Français, Anglais" />
                     </div>
                     <div className="space-y-2 sm:col-span-2">
-                      <Label>Objectifs académiques</Label>
-                      <Textarea rows={2} value={academicGoals} onChange={(e) => setAcademicGoals(e.target.value)} />
+                      <Label htmlFor="signup-field-15">Objectifs académiques</Label>
+                      <Textarea id="signup-field-15" rows={2} value={academicGoals} onChange={(e) => setAcademicGoals(e.target.value)} />
                     </div>
                   </div>
                 </SignupSection>
@@ -347,16 +298,16 @@ export default function Signup() {
                 <SignupSection icon={Users} title="Parent / Tuteur">
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="space-y-2 sm:col-span-2">
-                      <Label>Nom du tuteur</Label>
-                      <Input value={guardianName} onChange={(e) => setGuardianName(e.target.value)} />
+                      <Label htmlFor="signup-field-16">Nom du tuteur</Label>
+                      <Input id="signup-field-16" value={guardianName} onChange={(e) => setGuardianName(e.target.value)} />
                     </div>
                     <div className="space-y-2">
-                      <Label>Téléphone tuteur</Label>
-                      <Input value={guardianPhone} onChange={(e) => setGuardianPhone(e.target.value)} />
+                      <Label htmlFor="signup-field-17">Téléphone tuteur</Label>
+                      <Input id="signup-field-17" value={guardianPhone} onChange={(e) => setGuardianPhone(e.target.value)} />
                     </div>
                     <div className="space-y-2">
-                      <Label>Email tuteur</Label>
-                      <Input type="email" value={guardianEmail} onChange={(e) => setGuardianEmail(e.target.value)} />
+                      <Label htmlFor="signup-field-18">Email tuteur</Label>
+                      <Input id="signup-field-18" type="email" value={guardianEmail} onChange={(e) => setGuardianEmail(e.target.value)} />
                     </div>
                   </div>
                 </SignupSection>
@@ -367,13 +318,13 @@ export default function Signup() {
               <SignupSection icon={Briefcase} title="Informations parent">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label>Profession</Label>
-                    <Input value={occupation} onChange={(e) => setOccupation(e.target.value)} />
+                    <Label htmlFor="signup-field-19">Profession</Label>
+                    <Input id="signup-field-19" value={occupation} onChange={(e) => setOccupation(e.target.value)} />
                   </div>
                   <div className="space-y-2">
-                    <Label>Lien avec l&apos;enfant</Label>
+                    <Label htmlFor="signup-field-20">Lien avec l&apos;enfant</Label>
                     <Select value={relationship} onValueChange={setRelationship}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger id="signup-field-20"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="parent">Parent</SelectItem>
                         <SelectItem value="mother">Mère</SelectItem>
@@ -384,8 +335,8 @@ export default function Signup() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Nombre d&apos;enfants</Label>
-                    <Input type="number" min={1} value={numChildren} onChange={(e) => setNumChildren(parseInt(e.target.value) || 1)} />
+                    <Label htmlFor="signup-field-21">Nombre d&apos;enfants</Label>
+                    <Input id="signup-field-21" type="number" min={1} value={numChildren} onChange={(e) => setNumChildren(parseInt(e.target.value) || 1)} />
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground">Vous pourrez ajouter les détails de chaque enfant depuis votre tableau de bord.</p>

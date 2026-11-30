@@ -12,10 +12,12 @@ import GamesPage, { type GamesApi } from "@/src/screens/dashboard/GamesPage";
 function Inner() {
   const mode = useSearchParams().get("mode") ?? "down";
   const api: GamesApi = {
-    start: async () =>
-      mode === "denied"
+    start: async () => {
+      if (mode === "throws") throw new Error("Invalid Server Actions request.");
+      return mode === "denied"
         ? { ok: false, message: "Connectez-vous pour jouer." }
-        : { ok: false, message: "Les jeux vérifiés sont indisponibles pour le moment.", unavailable: true },
+        : { ok: false, message: "Les jeux vérifiés sont indisponibles pour le moment.", unavailable: true };
+    },
     submit: async () => ({ ok: false, message: "unreachable" }),
   };
   return (

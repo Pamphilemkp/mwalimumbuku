@@ -79,6 +79,16 @@ async function open(mode, options) {
   await ctx.close();
 }
 
+// 4. A server call that throws (blocked request, lost connection) must not crash the page.
+{
+  const { ctx, page, errors } = await open("throws", { viewport: { width: 390, height: 844 } });
+  await page.locator("div.grid > button").nth(2).click();
+  await page.locator("button.h-12.gap-2").first().click();
+  const started = await page.locator("#math-answer").waitFor({ timeout: 8000 }).then(() => true).catch(() => false);
+  check("a thrown server call falls back to practice mode instead of crashing", started && errors.length === 0, errors.join(" | "));
+  await ctx.close();
+}
+
 await browser.close();
 console.log(`\n${total - failed}/${total} checks passed`);
 process.exit(failed ? 1 : 0);

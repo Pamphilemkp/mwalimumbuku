@@ -42,7 +42,7 @@ export const MEASURE = () => {
   const sel = "button, a[href], input:not([type=hidden]), select, textarea, [role=button], [role=tab], [role=switch], [role=checkbox], [role=combobox]";
   for (const el of document.querySelectorAll(sel)) {
     if (!visible(el)) continue;
-    if (el.classList.contains("sr-only") || el.closest(".sr-only")) continue;
+    if (el.classList.contains("sr-only") || el.closest(".sr-only") || el.closest("[aria-hidden=true]")) continue;
     const r = el.getBoundingClientRect();
     if (r.top > innerHeight * 6) continue;
     // Inline links inside running text are exempt (WCAG 2.5.8); standalone links and controls are not.

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, useLocation } from '@/src/lib/next-router';
 import { useAuth } from '@/src/hooks/useAuth';
+import { useApplySignupProfile } from '@/src/hooks/useApplySignupProfile';
 import { Button } from '@/src/components/ui/button';
 import { cn } from '@/src/lib/utils';
 import { useLanguage } from '@/src/i18n/LanguageContext';
@@ -120,6 +121,7 @@ function useIsDesktop() {
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, role, signOut: handleSignOut } = useAuth();
+  useApplySignupProfile(user, role);
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);

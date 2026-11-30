@@ -9,6 +9,7 @@ Names only. Never commit values; set them in the dashboards named below.
 | `NEXT_PUBLIC_SUPABASE_URL` | Production, Preview | browser and server (`lib/supabase/env.ts`, `proxy.ts`) | Public. Use a separate Supabase project for Preview. |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Production, Preview | browser and server | Public publishable (anon) key only. |
 | `NEXT_PUBLIC_SITE_URL` | Production | `lib/auth/site.ts` | `https://mwalimumbuku.vercel.app`. Confirmation and reset links always use that origin (it is also hard-coded as the fallback), so links from a Preview deployment open the production site. |
+| `SERVER_ACTIONS_ALLOWED_ORIGINS` | optional | `next.config.ts` | Comma-separated hosts allowed to call Server Actions when the site is reached through a proxy or tunnel whose host differs from the one the server sees (symptom: "Invalid Server Actions request"). Empty in production by default. |
 | `AUTH_EMAIL_LOG_SECRET` | Production, Preview (server only) | `features/auth` via `lib/email` | Shared secret sent to the `record-auth-email` function. Must equal the same variable on Supabase. |
 
 The legacy names `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are still accepted as fallbacks by `next.config.ts`; remove them once the `NEXT_PUBLIC_` names are set.
