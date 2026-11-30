@@ -22,10 +22,13 @@ function noticeCopy(value: unknown): string | null {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string | string[]; notice?: string | string[] }>;
+  searchParams: Promise<{ next?: string | string[]; notice?: string | string[]; stale?: string | string[] }>;
 }) {
   const params = await searchParams;
-  const session = await loadAppSession();
+  // `stale` means the browser could not use the session the server accepted. Showing the form
+  // (instead of bouncing back to the dashboard) is what stops a redirect loop between the two.
+  const stale = singleQueryValue(params.stale) !== null;
+  const session = stale ? { hasSession: false, resolution: null } : await loadAppSession();
   const target = loginPageRedirect({
     hasSession: session.hasSession,
     resolution: session.resolution,

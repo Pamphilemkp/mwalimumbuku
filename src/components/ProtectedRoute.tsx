@@ -18,7 +18,7 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
   if (decision === 'wait') {
     return <PageLoader />;
   }
-  if (decision === 'login') return <Navigate to="/login" replace />;
+  if (decision === 'login') return <Navigate to="/login?stale=1" replace />;
   // Fail closed: a role that could not be loaded is not an allowed role. The server page and the
   // database policies are the real boundary; this keeps the UI honest.
   if (decision === 'deny') return <Navigate to="/dashboard" replace />;

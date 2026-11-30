@@ -71,9 +71,28 @@ export function useSlowLoading(active: boolean, slowAfterMs = 10_000): boolean {
   return useDelayedFlag(active, slowAfterMs);
 }
 
+/**
+ * When the page goes through several loading stages in a row (server loading.tsx, session check,
+ * role check, data), each stage mounts its own PageLoader. Without memory every stage would start
+ * blank for the short delay and then show the loader again, which looks like blinking. A loader
+ * that mounts right after another one was on screen therefore appears immediately.
+ */
+let loaderLastSeen = 0;
+
 export function PageLoader({ label, onRetry, delayMs = 150 }: { label?: string; onRetry?: () => void; delayMs?: number }) {
   const { t } = useLanguage();
-  const visible = useDelayedFlag(true, delayMs);
+  const [continuing] = useState(() => Date.now() - loaderLastSeen < 1500);
+  const shown = useDelayedFlag(true, delayMs);
+  const visible = continuing || shown;
+  useEffect(() => {
+    const mark = () => { loaderLastSeen = Date.now(); };
+    mark();
+    const timer = setInterval(mark, 400);
+    return () => {
+      clearInterval(timer);
+      mark();
+    };
+  }, []);
   const slow = useSlowLoading(true);
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background px-6">

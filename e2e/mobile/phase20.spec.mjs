@@ -156,6 +156,38 @@ for (const vp of VIEWPORTS.filter((v) => ["phone-320", "phone-390", "tablet-768"
   await context.close();
 }
 
+// 5. No loading loop or blinking: the loader appears at most once while the page loads, and
+//    auth events for the same signed-in user (token refresh, returning to the tab) never swap the
+//    page for the loader again or remount the screen.
+{
+  const vp = VIEWPORTS.find((v) => v.name === "phone-390");
+  const { context, page } = await newPage(vp);
+  await page.addInitScript(() => {
+    window.__loader = { shown: 0, mainRemoved: 0 };
+    const isLoader = (n) => n.nodeType === 1 && (n.matches?.(".animate-spin") || n.querySelector?.(".animate-spin.rounded-full"));
+    new MutationObserver((records) => {
+      for (const r of records) {
+        for (const n of r.addedNodes) if (isLoader(n) && n.closest?.("main") === null) window.__loader.shown += 1;
+        for (const n of r.removedNodes) if (n.nodeType === 1 && (n.tagName === "MAIN" || n.querySelector?.("main"))) window.__loader.mainRemoved += 1;
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto(`${BASE}/e2e-harness/dashboard?screen=StudentHome`, { waitUntil: "load" });
+  await page.waitForSelector("main", { timeout: 20000 });
+  await page.waitForTimeout(1500);
+  const settled = await page.evaluate(() => ({ ...window.__loader }));
+  for (let i = 0; i < 3; i += 1) {
+    await page.evaluate(() => { document.dispatchEvent(new Event("visibilitychange")); window.dispatchEvent(new Event("focus")); window.dispatchEvent(new Event("online")); });
+    await page.waitForTimeout(800);
+  }
+  const after = await page.evaluate(() => ({ ...window.__loader }));
+  check(settled.shown <= 2, `loader should appear at most once or twice while loading, appeared ${settled.shown} times`);
+  check(after.shown === settled.shown, `returning to the tab must not show the loader again (${settled.shown} -> ${after.shown})`);
+  check(after.mainRemoved === settled.mainRemoved, `returning to the tab must not remount the page (${settled.mainRemoved} -> ${after.mainRemoved})`);
+  check((await page.locator("main").count()) >= 1, "page content should still be on screen");
+  await context.close();
+}
+
 await browser.close();
 for (const f of failures) console.log("FAIL ", f);
 console.log(`\n${checks - failures.length}/${checks} checks passed`);

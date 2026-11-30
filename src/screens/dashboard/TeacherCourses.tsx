@@ -50,7 +50,7 @@ export default function TeacherCourses() {
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <Badge variant="secondary">{course.subject}</Badge>
                 <Badge variant={course.is_published ? 'default' : 'outline'}>
-                  {course.is_published ? 'Published' : 'Draft'}
+                  {course.is_published ? tr('Publié', 'Published') : tr('Brouillon', 'Draft')}
                 </Badge>
                 {course.is_premium && (
                   <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20">
@@ -60,12 +60,12 @@ export default function TeacherCourses() {
               </div>
               <h3 className="font-display text-lg font-semibold text-foreground">{course.title}</h3>
               <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{course.description}</p>
-              <div className="mt-4 flex gap-2">
+              <div className="mt-4 flex flex-wrap gap-2">
                 <Link to={`/dashboard/courses/${course.id}/edit`}>
                   <Button size="sm" variant="outline">{tr("Modifier", "Edit")}</Button>
                 </Link>
                 <Button size="sm" variant="ghost" onClick={() => handleToggle(course.id, course.is_published)}>
-                  {course.is_published ? <><EyeOff className="mr-1 h-3 w-3" /> {tr("Retirer la publication", "Unpublish")}</> : <><Eye className="mr-1 h-3 w-3" /> {tr("Publier", "Publish")}</>}
+                  {course.is_published ? <><EyeOff className="mr-1 h-3 w-3" /> {tr("Dépublier", "Unpublish")}</> : <><Eye className="mr-1 h-3 w-3" /> {tr("Publier", "Publish")}</>}
                 </Button>
               </div>
             </motion.div>

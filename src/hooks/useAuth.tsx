@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, createContext, useContext, useCallback, ReactNode } from 'react';
+import { useState, useEffect, useRef, createContext, useContext, useCallback, ReactNode } from 'react';
 import { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/src/integrations/supabase/client';
 import { AppRole, getUserRole } from '@/src/lib/auth';
@@ -27,12 +27,23 @@ const AuthContext = createContext<AuthContextType>({
   signOut: async () => {},
 });
 
+/** Token refreshes give a new session object for the same sign-in; keeping the old one avoids re-rendering and re-running every effect that depends on the user. */
+function sameSession(a: Session | null, b: Session | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return a.access_token === b.access_token && a.user.id === b.user.id && a.user.updated_at === b.user.updated_at;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [role, setRole] = useState<AppRole | null>(null);
   const [loading, setLoading] = useState(true);
   const [isReady, setIsReady] = useState(false);
   const [roleLoading, setRoleLoading] = useState(false);
+  // The user whose role is loaded (or being loaded). Token refreshes and tab-focus events deliver
+  // the same user again; those must not reset the role or swap the page for a loader.
+  const roleUser = useRef<string | null>(null);
+  const roleOk = useRef(false);
 
   const handleSignOut = useCallback(async () => {
     try {
@@ -64,10 +75,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // 1. Restore session first
     supabase.auth.getSession().then(async ({ data: { session: sess } }) => {
       if (!mounted) return;
-      setSession(sess);
+      setSession((prev) => sameSession(prev, sess) ? prev : sess);
       if (sess?.user) {
+        roleUser.current = sess.user.id;
         try {
           const userRole = await getUserRole(sess.user.id);
+          roleOk.current = userRole !== null;
           if (mounted) setRole(userRole);
         } catch (err) {
           console.error('getUserRole error:', err);
@@ -81,15 +94,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, sess) => {
         if (!mounted) return;
-        setSession(sess);
+        setSession((prev) => sameSession(prev, sess) ? prev : sess);
         if (event === 'SIGNED_OUT') {
+          roleUser.current = null;
+          roleOk.current = false;
           setRole(null);
           markReady();
           return;
         }
-        if (sess?.user) {
+        if (sess?.user && roleUser.current === sess.user.id && roleOk.current) {
+          // Same user as before (token refresh, tab focus): keep the role, show nothing new.
+        } else if (sess?.user) {
+          roleUser.current = sess.user.id;
           setRoleLoading(true);
           getUserRole(sess.user.id).then(r => {
+            roleOk.current = r !== null;
             if (mounted) setRole(r);
           }).catch(() => {
             if (mounted) setRole(null);
@@ -97,6 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (mounted) setRoleLoading(false);
           });
         } else {
+          roleUser.current = null;
           setRole(null);
         }
         if (mounted) markReady();
