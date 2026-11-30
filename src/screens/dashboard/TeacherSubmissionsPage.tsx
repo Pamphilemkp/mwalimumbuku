@@ -13,7 +13,8 @@ import { Label } from '@/src/components/ui/label';
 import { Textarea } from '@/src/components/ui/textarea';
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/src/components/ui/dialog';
-import { NotebookPen, FileText, CheckCircle2, Clock, User as UserIcon, Filter } from 'lucide-react';
+import { NotebookPen, FileText, CheckCircle2, Clock, User as UserIcon, Filter, AlertTriangle } from 'lucide-react';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { toast } from 'sonner';
@@ -42,6 +43,7 @@ async function loadSubmissions() {
 type Submission = Awaited<ReturnType<typeof loadSubmissions>>[number];
 
 export default function TeacherSubmissionsPage() {
+  const { t } = useLanguage();
   const { user, role } = useAuth();
   const qc = useQueryClient();
   const [filter, setFilter] = useState<'all' | 'pending' | 'graded'>('all');
@@ -168,11 +170,12 @@ export default function TeacherSubmissionsPage() {
                     ) : (
                       <Badge variant="secondary" className="text-[10px]"><Clock className="h-3 w-3 mr-1" /> En attente</Badge>
                     )}
+                    {s.is_late ? <Badge variant="destructive" className="text-[10px]"><AlertTriangle className="h-3 w-3 mr-1" /> {t.homework.late}</Badge> : null}
                   </div>
                   <h4 className="font-semibold text-sm text-foreground">{s.assignments?.title}</h4>
                   <div className="mt-2 grid gap-1 sm:grid-cols-2 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1.5"><UserIcon className="h-3 w-3" /> {s.profiles?.full_name || 'Élève'} {s.profiles?.student_code && <span className="font-mono text-primary">#{s.profiles.student_code}</span>}</span>
-                    <span className="flex items-center gap-1.5"><Clock className="h-3 w-3" /> Soumis le {format(new Date(s.created_at), 'dd MMM yyyy HH:mm', { locale: fr })}</span>
+                    <span className="flex items-center gap-1.5"><Clock className="h-3 w-3" /> {t.homework.submittedAt} {format(new Date(s.created_at), 'dd MMM yyyy HH:mm', { locale: fr })}{s.is_late ? ` · ${t.homework.late}` : ''}</span>
                   </div>
                   {s.teacher_comment && (
                     <p className="mt-2 text-sm text-foreground rounded-lg bg-muted p-2">{s.teacher_comment}</p>

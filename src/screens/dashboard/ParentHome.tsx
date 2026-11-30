@@ -10,8 +10,10 @@ import { Skeleton } from '@/src/components/ui/skeleton';
 import { Progress } from '@/src/components/ui/progress';
 import { motion } from 'framer-motion';
 import { useLanguage } from '@/src/i18n/LanguageContext';
+import { useDisplayName } from '@/src/hooks/useProfile';
 
 export default function ParentHome() {
+  const displayName = useDisplayName('Parent');
   const { user } = useAuth();
   const { t } = useLanguage();
 
@@ -67,7 +69,7 @@ export default function ParentHome() {
     <div className="space-y-8">
       <div>
         <h1 className="font-display text-3xl font-bold text-foreground">
-          {t.parentHome.welcome}, {user?.user_metadata?.full_name || 'Parent'} !
+          {t.parentHome.welcome}, {displayName} !
         </h1>
         <p className="mt-1 text-muted-foreground">{t.parentHome.monitorDesc}</p>
       </div>

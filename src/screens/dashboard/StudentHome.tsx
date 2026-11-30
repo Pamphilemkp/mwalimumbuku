@@ -12,8 +12,10 @@ import { useLanguage } from '@/src/i18n/LanguageContext';
 import { cn } from '@/src/lib/utils';
 import { Badge } from '@/src/components/ui/badge';
 import StudentAssignments from '@/src/components/StudentAssignments';
+import { useDisplayName } from '@/src/hooks/useProfile';
 
 export default function StudentHome() {
+  const displayName = useDisplayName('Student');
   const { user } = useAuth();
   const { data: results } = useUserResults();
   const { data: badges } = useUserBadges();
@@ -60,7 +62,7 @@ export default function StudentHome() {
         <div className="relative z-10">
           <p className="text-sm font-medium text-muted-foreground">{greeting()}</p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground mt-1">
-            {user?.user_metadata?.full_name || 'Student'} !
+            {displayName} !
           </h1>
           <p className="mt-2 text-muted-foreground max-w-lg">{t.studentHome.overview}</p>
           {totalAttempts > 0 && (

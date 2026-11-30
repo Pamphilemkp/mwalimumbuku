@@ -6,6 +6,7 @@ import { useOnboarding } from '@/src/hooks/useOnboarding';
 import StudentOnboarding from './StudentOnboarding';
 import ParentOnboarding from './ParentOnboarding';
 import TeacherOnboarding from './TeacherOnboarding';
+import { PageLoader } from '@/src/components/ui/loading';
 
 export default function OnboardingRouter() {
   const { role: paramRole } = useParams();
@@ -13,11 +14,7 @@ export default function OnboardingRouter() {
   const { data: onb, isLoading } = useOnboarding();
 
   if (loading || !isReady || isLoading) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center bg-background">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
-    );
+    return <PageLoader />;
   }
   if (!user) return <Navigate to="/login" replace />;
   if (onb?.onboarding_completed) return <Navigate to="/dashboard" replace />;

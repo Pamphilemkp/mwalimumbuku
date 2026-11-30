@@ -23,8 +23,9 @@ export default function Login() {
   const { t } = useLanguage();
   const { user, loading: authLoading } = useAuth();
 
-  if (authLoading) return <div className="flex h-dvh items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" /></div>;
-  if (user) return <Navigate to="/dashboard" replace />;
+  // The server page already redirected anyone with a session, so the form is shown at once.
+  // If a session appears while the page is open (another tab signed in), move on.
+  if (!authLoading && user) return <Navigate to="/dashboard" replace />;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

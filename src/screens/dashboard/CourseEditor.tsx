@@ -21,8 +21,11 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/src/components/ui/pop
 import { Calendar as CalendarUI } from '@/src/components/ui/calendar';
 import { format } from 'date-fns';
 import { errorMessage } from '@/src/lib/errors';
+import { parseYouTube } from '@/lib/video/youtube';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 export default function CourseEditor() {
+  const { t } = useLanguage();
   const { courseId } = useParams();
   const qc = useQueryClient();
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
@@ -51,6 +54,7 @@ export default function CourseEditor() {
   const [assignDesc, setAssignDesc] = useState('');
   const [assignDueDate, setAssignDueDate] = useState<Date | undefined>();
   const [allowResubmit, setAllowResubmit] = useState(false);
+  const [allowLate, setAllowLate] = useState(true);
 
   const { data: course } = useQuery({
     queryKey: ['course', courseId],
@@ -102,7 +106,7 @@ export default function CourseEditor() {
   });
 
   const createAssignment = useMutation({
-    mutationFn: async (values: { title: string; description: string; due_date: string; course_id: string; allow_resubmit?: boolean }) => {
+    mutationFn: async (values: { title: string; description: string; due_date: string; course_id: string; allow_resubmit?: boolean; allow_late_submission?: boolean }) => {
       const { data, error } = await supabase.from('assignments').insert(values).select().single();
       if (error) throw error;
       return data;
@@ -136,13 +140,17 @@ export default function CourseEditor() {
 
   const handleAddLesson = () => {
     if (!lessonTitle) return;
+    if (lessonVideoUrl.trim() && !parseYouTube(lessonVideoUrl)) {
+      toast.error(t.lessonVideo.invalid);
+      return;
+    }
     createLesson.mutate(
       {
         title: lessonTitle,
         content: lessonContent,
         course_id: courseId!,
         sort_order: (lessons?.length ?? 0) + 1,
-        ...(lessonVideoUrl ? { video_url: lessonVideoUrl } : {}),
+        ...(lessonVideoUrl.trim() ? { video_url: lessonVideoUrl.trim() } : {}),
         ...(lessonObjectives ? { objectives: lessonObjectives } : {}),
         ...(lessonExamples ? { examples: lessonExamples } : {}),
         ...(lessonSummary ? { summary: lessonSummary } : {}),
@@ -216,6 +224,7 @@ export default function CourseEditor() {
         due_date: assignDueDate.toISOString(),
         course_id: courseId!,
         ...(allowResubmit ? { allow_resubmit: true } : {}),
+        allow_late_submission: allowLate,
       },
       {
         onSuccess: () => {
@@ -482,6 +491,13 @@ export default function CourseEditor() {
                     <label className="flex items-center gap-2 text-sm">
                       <input type="checkbox" checked={allowResubmit} onChange={(e) => setAllowResubmit(e.target.checked)} />
                       Allow a new submission after the work is returned
+                    </label>
+                    <label className="flex items-start gap-2 text-sm">
+                      <input type="checkbox" className="mt-1" checked={allowLate} onChange={(e) => setAllowLate(e.target.checked)} />
+                      <span>
+                        {t.homework.allowLate}
+                        <span className="block text-xs text-muted-foreground">{t.homework.allowLateHint}</span>
+                      </span>
                     </label>
                     <Button onClick={handleAddAssignment} disabled={createAssignment.isPending || !assignTitle || !assignDueDate}>Add Assignment</Button>
                   </div>

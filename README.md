@@ -75,3 +75,5 @@ Deploy on `https://mwalimumbuku.vercel.app`.
 ## Roles
 
 The only roles are `student`, `parent`, `teacher`, and `admin`.
+
+Auth email links: see [docs/AUTH_EMAIL_SETUP.md](docs/AUTH_EMAIL_SETUP.md).

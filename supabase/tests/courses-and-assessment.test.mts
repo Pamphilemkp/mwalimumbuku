@@ -7,6 +7,7 @@ import { PGlite } from "@electric-sql/pglite";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const migrationSql = readFileSync(join(here, "../migrations/20261125160000_courses_and_assessment.sql"), "utf8");
+const deadlineSql = readFileSync(join(here, "../migrations/20261201120000_homework_deadlines.sql"), "utf8");
 const pointsOnceSql = readFileSync(join(here, "../migrations/20261129120000_points_once.sql"), "utf8");
 
 const teacher = "00000000-0000-0000-0000-000000000004";
@@ -220,6 +221,7 @@ describe("courses and assessment", { timeout: 120000 }, () => {
     `);
     await db.exec(migrationSql);
     await db.exec(pointsOnceSql);
+    await db.exec(deadlineSql);
     await db.exec(`
       update public.exercises set attempt_limit = 1 where id = '30000000-0000-0000-0000-000000000001';
       update public.exercises set partial_credit = true where id = '30000000-0000-0000-0000-000000000002';
@@ -405,5 +407,64 @@ describe("courses and assessment", { timeout: 120000 }, () => {
     );
     assert.equal(grade.rows[0].grade, null);
     assert.equal(migrationSql.includes("UPDATE public.homework_submissions"), false);
+
+    // Deadlines (Phase 20). Four assignments: open, closed-no-late, late-allowed, and the default.
+    await db.exec(`
+      insert into public.assignments (id, course_id, title, due_date, allow_late_submission)
+      values
+        ('40000000-0000-0000-0000-000000000010', '10000000-0000-0000-0000-000000000001', 'Open', now() + interval '2 days', false),
+        ('40000000-0000-0000-0000-000000000011', '10000000-0000-0000-0000-000000000001', 'Closed', now() - interval '1 day', false),
+        ('40000000-0000-0000-0000-000000000012', '10000000-0000-0000-0000-000000000001', 'Late ok', now() - interval '1 day', true);
+      insert into storage.objects (bucket_id, name)
+      values
+        ('homework-files', '${student}/40000000-0000-0000-0000-000000000010/a.pdf'),
+        ('homework-files', '${student}/40000000-0000-0000-0000-000000000011/a.pdf'),
+        ('homework-files', '${student}/40000000-0000-0000-0000-000000000012/a.pdf');
+    `);
+    const submit = (assignment, extra = "") =>
+      asUser(db, student, () =>
+        db.query(
+          `insert into public.homework_submissions (assignment_id, user_id, file_url, file_name${extra ? ", " + extra.split("=")[0] : ""})
+           values ('${assignment}', '${student}', '${student}/${assignment}/a.pdf', 'a.pdf'${extra ? ", " + extra.split("=")[1] : ""})`,
+        ),
+      );
+
+    await expectMessage(() => submit("40000000-0000-0000-0000-000000000011"), /submissions are closed/);
+    const none = await db.query(`select count(*)::int as n from public.homework_submissions where assignment_id = '40000000-0000-0000-0000-000000000011'`);
+    assert.equal(none.rows[0].n, 0);
+
+    await submit("40000000-0000-0000-0000-000000000010");
+    const onTime = await db.query(`select is_late from public.homework_submissions where assignment_id = '40000000-0000-0000-0000-000000000010'`);
+    assert.equal(onTime.rows[0].is_late, false);
+
+    await submit("40000000-0000-0000-0000-000000000012");
+    const late = await db.query(`select is_late, created_at > now() - interval '1 minute' as stamped_now from public.homework_submissions where assignment_id = '40000000-0000-0000-0000-000000000012'`);
+    assert.equal(late.rows[0].is_late, true);
+    assert.equal(late.rows[0].stamped_now, true);
+
+    // A browser cannot back-date a submission or claim it was on time.
+    await db.exec(`delete from public.homework_submissions where assignment_id = '40000000-0000-0000-0000-000000000010'`);
+    await asUser(db, student, () =>
+      db.query(
+        `insert into public.homework_submissions (assignment_id, user_id, file_url, file_name, created_at, is_late)
+         values ('40000000-0000-0000-0000-000000000012', '${student}', '${student}/40000000-0000-0000-0000-000000000012/a.pdf', 'a.pdf', now() - interval '3 days', false)`,
+      ),
+    ).catch(() => undefined);
+    const forged = await db.query(`select is_late, created_at > now() - interval '1 minute' as stamped_now from public.homework_submissions where assignment_id = '40000000-0000-0000-0000-000000000012' order by created_at desc limit 1`);
+    assert.equal(forged.rows[0].is_late, true);
+    assert.equal(forged.rows[0].stamped_now, true);
+
+    // Stored submissions cannot be edited into on-time ones.
+    await expectMessage(
+      () =>
+        asUser(db, student, () =>
+          db.query(`update public.homework_submissions set is_late = false where assignment_id = '40000000-0000-0000-0000-000000000012'`),
+        ),
+      /cannot be changed/,
+    );
+
+    // The helper the upload policy uses.
+    const open = await db.query(`select public.homework_window_open('40000000-0000-0000-0000-000000000010') as a, public.homework_window_open('40000000-0000-0000-0000-000000000011') as b, public.homework_window_open('40000000-0000-0000-0000-000000000012') as c, public.homework_window_open('00000000-0000-0000-0000-0000000000ff') as d`);
+    assert.deepEqual(open.rows[0], { a: true, b: false, c: true, d: false });
   });
 });

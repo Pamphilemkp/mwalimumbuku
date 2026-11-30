@@ -23,7 +23,6 @@ export function baselineSecurityHeaders(): { key: string; value: string }[] {
  */
 export const PUBLIC_STATIC_PATHS: readonly string[] = [
   "/", "/about", "/contact", "/how-it-works", "/mission", "/parents", "/schools", "/students",
-  "/signup", "/signup/student", "/signup/parent", "/forgot-password",
 ];
 
 export function isPublicStaticPath(pathname: string): boolean {

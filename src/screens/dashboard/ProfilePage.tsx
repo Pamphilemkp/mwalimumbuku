@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import { useProfile } from '@/src/hooks/useProfile';
 import { useAuth } from '@/src/hooks/useAuth';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import { supabase } from '@/src/integrations/supabase/client';
@@ -27,15 +28,7 @@ export default function ProfilePage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [changingPassword, setChangingPassword] = useState(false);
 
-  const { data: profile, isLoading, isError } = useQuery({
-    queryKey: ['profile', user?.id],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('profiles').select('*').eq('user_id', user!.id).maybeSingle();
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!user, retry: 1, staleTime: 30000,
-  });
+  const { data: profile, isLoading, isError } = useProfile();
 
   const fullName = nameDraft ?? profile?.full_name ?? '';
   const dyslexiaMode = dyslexiaDraft ?? !!profile?.dyslexia_mode;
@@ -43,10 +36,29 @@ export default function ProfilePage() {
 
   const updateProfile = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from('profiles').update({ full_name: fullName, dyslexia_mode: dyslexiaMode }).eq('user_id', user!.id);
+      const name = fullName.trim().replace(/\s+/g, ' ');
+      if (name.length < 2 || name.length > 80) throw new Error(t.profilePage.nameInvalid);
+      // `select` returns the saved row, so a write that the database refused cannot look like a success.
+      const { data, error } = await supabase
+        .from('profiles')
+        .update({ full_name: name, dyslexia_mode: dyslexiaMode })
+        .eq('user_id', user!.id)
+        .select('full_name')
+        .maybeSingle();
       if (error) throw error;
+      if (!data) throw new Error(t.loadState.error);
+      // Keep the account's own copy of the name (used in e-mails and on first paint) in step.
+      await supabase.auth.updateUser({ data: { full_name: name } }).catch(() => undefined);
+      return name;
     },
-    onSuccess: () => { toast.success(t.profilePage.profileUpdated); qc.invalidateQueries({ queryKey: ['profile'] }); },
+    onSuccess: (name) => {
+      toast.success(t.profilePage.profileUpdated);
+      qc.setQueryData(['profile', user?.id], (old: typeof profile) => (old ? { ...old, full_name: name, dyslexia_mode: dyslexiaMode } : old));
+      setFullName(null);
+      setDyslexiaMode(null);
+      // Every screen that shows a name (messages, forum, lists) reloads it.
+      void qc.invalidateQueries();
+    },
     onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
@@ -155,7 +167,7 @@ export default function ProfilePage() {
               <Switch id="profile-dyslexia" checked={dyslexiaMode} onCheckedChange={setDyslexiaMode} />
               <Label htmlFor="profile-dyslexia">{t.profilePage.dyslexiaMode}</Label>
             </div>
-            <Button onClick={() => updateProfile.mutate()} disabled={updateProfile.isPending} className="w-full">
+            <Button onClick={() => updateProfile.mutate()} loading={updateProfile.isPending} className="w-full">
               {t.profilePage.saveChanges}
             </Button>
           </div>

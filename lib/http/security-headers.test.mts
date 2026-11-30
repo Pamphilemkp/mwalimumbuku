@@ -50,18 +50,18 @@ describe("proxy response headers", () => {
   });
 
   it("lets the CDN cache only the public static pages", () => {
-    for (const path of ["/", "/about", "/students", "/signup"]) {
+    for (const path of ["/", "/about", "/students", "/contact"]) {
       const headers = new Headers();
       applyProxyResponseHeaders(headers, path);
       assert.equal(headers.get("Cache-Control"), null, path);
       assert.equal(headers.get("X-Frame-Options"), "DENY", path);
     }
-    for (const path of ["/login", "/dashboard", "/dashboard/courses", "/holding", "/auth/callback", "/reset-password", "/onboarding/student"]) {
+    for (const path of ["/login", "/dashboard", "/dashboard/courses", "/holding", "/auth/callback", "/reset-password", "/onboarding/student", "/signup", "/forgot-password"]) {
       const headers = new Headers();
       applyProxyResponseHeaders(headers, path);
       assert.equal(headers.get("Cache-Control"), "private, no-store", path);
     }
     assert.equal(isPublicStaticPath("/dashboard"), false);
-    assert.equal(isPublicStaticPath("/signup/student"), true);
+    assert.equal(isPublicStaticPath("/signup/student"), false);
   });
 });

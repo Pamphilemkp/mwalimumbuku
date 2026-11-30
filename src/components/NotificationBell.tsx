@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Bell } from 'lucide-react';
 import { useAuth } from '@/src/hooks/useAuth';
 import { supabase } from '@/src/integrations/supabase/client';
@@ -8,12 +8,16 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import { cn } from '@/src/lib/utils';
 import { Button } from '@/src/components/ui/button';
+import { useRealtime } from '@/src/hooks/useRealtime';
 
 export default function NotificationBell() {
   const { user } = useAuth();
   const { lang } = useLanguage();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+
+  const refreshNotifications = useCallback(() => void qc.invalidateQueries({ queryKey: ['notifications'] }), [qc]);
+  const live = useRealtime('notifications', user ? [{ table: 'notifications', filter: `user_id=eq.${user.id}` }] : [], refreshNotifications, !!user);
 
   const { data: notifications } = useQuery({
     queryKey: ['notifications', user?.id],
@@ -28,7 +32,20 @@ export default function NotificationBell() {
       return data;
     },
     enabled: !!user,
-    refetchInterval: 30000,
+    // Live updates arrive through the channel below; the poll is the fallback when it is down.
+    refetchInterval: live ? 120000 : 30000,
+  });
+
+  // The badge counts every unread notification, not only the 20 shown in the list.
+  const { data: unreadTotal } = useQuery({
+    queryKey: ['notifications', 'unread-count', user?.id],
+    queryFn: async () => {
+      const { count, error } = await supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', user!.id).eq('is_read', false);
+      if (error) throw error;
+      return count ?? 0;
+    },
+    enabled: !!user,
+    refetchInterval: live ? 120000 : 30000,
   });
 
   const markRead = useMutation({
@@ -45,7 +62,7 @@ export default function NotificationBell() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['notifications'] }),
   });
 
-  const unreadCount = notifications?.filter(n => !n.is_read).length ?? 0;
+  const unreadCount = unreadTotal ?? notifications?.filter(n => !n.is_read).length ?? 0;
 
   const typeColors: Record<string, string> = {
     assignment: 'bg-primary/10 text-primary',
@@ -59,7 +76,7 @@ export default function NotificationBell() {
     <div className="relative">
       <button
         onClick={() => setOpen(!open)}
-        title={lang === 'fr' ? 'La liste se met à jour toutes les 30 secondes' : 'This list refreshes every 30 seconds'}
+        title={live ? (lang === 'fr' ? 'Mises à jour en direct' : 'Live updates') : (lang === 'fr' ? 'Mise à jour toutes les 30 secondes' : 'Refreshes every 30 seconds')}
         aria-label={lang === 'fr' ? 'Notifications' : 'Notifications'}
         aria-expanded={open}
         className="relative flex h-11 w-11 items-center justify-center rounded-full hover:bg-muted active:bg-muted transition-colors"

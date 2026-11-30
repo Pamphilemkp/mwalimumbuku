@@ -10,8 +10,10 @@ import { motion } from 'framer-motion';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import { cn } from '@/src/lib/utils';
+import { useDisplayName } from '@/src/hooks/useProfile';
 
 export default function TeacherHome() {
+  const displayName = useDisplayName('Teacher');
   const { user } = useAuth();
   const { data: courses, isLoading } = useTeacherCourses();
   const { t } = useLanguage();
@@ -58,7 +60,7 @@ export default function TeacherHome() {
         <div className="relative z-10">
           <p className="text-sm font-medium text-muted-foreground">👋 {t.teacherHome.welcome}</p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground mt-1">
-            {user?.user_metadata?.full_name || 'Teacher'}
+            {displayName}
           </h1>
           <p className="mt-2 text-muted-foreground">{t.teacherHome.manageDesc}</p>
           {(courses?.length ?? 0) > 0 && (
