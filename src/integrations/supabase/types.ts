@@ -14,8 +14,87 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_audit_log: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          entity: string
+          entity_id: string | null
+          id: string
+          school_id: string | null
+          summary: string
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          entity: string
+          entity_id?: string | null
+          id?: string
+          school_id?: string | null
+          summary: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          entity?: string
+          entity_id?: string | null
+          id?: string
+          school_id?: string | null
+          summary?: string
+        }
+        Relationships: []
+      }
+      email_deliveries: {
+        Row: {
+          created_at: string
+          detail: string
+          id: string
+          kind: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          detail: string
+          id?: string
+          kind: string
+          status: string
+        }
+        Update: {
+          created_at?: string
+          detail?: string
+          id?: string
+          kind?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      payment_events: {
+        Row: {
+          event_id: string
+          event_type: string
+          received_at: string
+          status: string
+        }
+        Insert: {
+          event_id: string
+          event_type: string
+          received_at?: string
+          status: string
+        }
+        Update: {
+          event_id?: string
+          event_type?: string
+          received_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
       assignments: {
         Row: {
+          allow_resubmit: boolean
           course_id: string
           created_at: string
           description: string | null
@@ -24,6 +103,7 @@ export type Database = {
           title: string
         }
         Insert: {
+          allow_resubmit?: boolean
           course_id: string
           created_at?: string
           description?: string | null
@@ -32,6 +112,7 @@ export type Database = {
           title: string
         }
         Update: {
+          allow_resubmit?: boolean
           course_id?: string
           created_at?: string
           description?: string | null
@@ -98,6 +179,7 @@ export type Database = {
           id: string
           name: string
           points_required: number
+          achievement_code: string | null
         }
         Insert: {
           created_at?: string
@@ -106,6 +188,7 @@ export type Database = {
           id?: string
           name: string
           points_required?: number
+          achievement_code?: string | null
         }
         Update: {
           created_at?: string
@@ -114,6 +197,7 @@ export type Database = {
           id?: string
           name?: string
           points_required?: number
+          achievement_code?: string | null
         }
         Relationships: []
       }
@@ -235,10 +319,13 @@ export type Database = {
       }
       courses: {
         Row: {
+          archived: boolean
           created_at: string
           deadline: string | null
           description: string | null
+          education_stage: string | null
           id: string
+          school_id: string | null
           is_open_enrollment: boolean
           is_premium: boolean
           is_published: boolean
@@ -249,10 +336,13 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          archived?: boolean
           created_at?: string
           deadline?: string | null
           description?: string | null
+          education_stage?: string | null
           id?: string
+          school_id?: string | null
           is_open_enrollment?: boolean
           is_premium?: boolean
           is_published?: boolean
@@ -263,10 +353,13 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          archived?: boolean
           created_at?: string
           deadline?: string | null
           description?: string | null
+          education_stage?: string | null
           id?: string
+          school_id?: string | null
           is_open_enrollment?: boolean
           is_premium?: boolean
           is_published?: boolean
@@ -304,32 +397,38 @@ export type Database = {
       }
       exercises: {
         Row: {
+          attempt_limit: number
           correct_answer: string
           created_at: string
           exercise_type: string
           id: string
           lesson_id: string
           options: Json | null
+          partial_credit: boolean
           points: number
           question: string
         }
         Insert: {
+          attempt_limit?: number
           correct_answer: string
           created_at?: string
           exercise_type?: string
           id?: string
           lesson_id: string
           options?: Json | null
+          partial_credit?: boolean
           points?: number
           question: string
         }
         Update: {
+          attempt_limit?: number
           correct_answer?: string
           created_at?: string
           exercise_type?: string
           id?: string
           lesson_id?: string
           options?: Json | null
+          partial_credit?: boolean
           points?: number
           question?: string
         }
@@ -350,6 +449,7 @@ export type Database = {
           created_at: string
           id: string
           role_visibility: string[]
+          school_id: string | null
           title: string
           updated_at: string
           user_id: string
@@ -360,6 +460,7 @@ export type Database = {
           created_at?: string
           id?: string
           role_visibility?: string[]
+          school_id?: string | null
           title: string
           updated_at?: string
           user_id: string
@@ -370,6 +471,7 @@ export type Database = {
           created_at?: string
           id?: string
           role_visibility?: string[]
+          school_id?: string | null
           title?: string
           updated_at?: string
           user_id?: string
@@ -476,8 +578,12 @@ export type Database = {
           content: string | null
           course_id: string
           created_at: string
+          examples: string | null
           id: string
+          objectives: string | null
+          resource_url: string | null
           sort_order: number
+          summary: string | null
           title: string
           updated_at: string
           video_url: string | null
@@ -487,8 +593,12 @@ export type Database = {
           content?: string | null
           course_id: string
           created_at?: string
+          examples?: string | null
           id?: string
+          objectives?: string | null
+          resource_url?: string | null
           sort_order?: number
+          summary?: string | null
           title: string
           updated_at?: string
           video_url?: string | null
@@ -498,8 +608,12 @@ export type Database = {
           content?: string | null
           course_id?: string
           created_at?: string
+          examples?: string | null
           id?: string
+          objectives?: string | null
+          resource_url?: string | null
           sort_order?: number
+          summary?: string | null
           title?: string
           updated_at?: string
           video_url?: string | null
@@ -514,12 +628,36 @@ export type Database = {
           },
         ]
       }
+      lesson_progress: {
+        Row: {
+          completed_at: string
+          id: string
+          lesson_id: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          id?: string
+          lesson_id: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          id?: string
+          lesson_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       live_sessions: {
         Row: {
+          access_instructions: string | null
+          class_id: string | null
           course_id: string
           created_at: string
           description: string | null
           duration_minutes: number
+          ends_at: string | null
           id: string
           meeting_url: string | null
           scheduled_at: string
@@ -529,10 +667,13 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          access_instructions?: string | null
+          class_id?: string | null
           course_id: string
           created_at?: string
           description?: string | null
           duration_minutes?: number
+          ends_at?: string | null
           id?: string
           meeting_url?: string | null
           scheduled_at: string
@@ -542,10 +683,13 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          access_instructions?: string | null
+          class_id?: string | null
           course_id?: string
           created_at?: string
           description?: string | null
           duration_minutes?: number
+          ends_at?: string | null
           id?: string
           meeting_url?: string | null
           scheduled_at?: string
@@ -666,18 +810,27 @@ export type Database = {
           created_at: string
           id: string
           parent_id: string
+          relationship: string | null
+          school_id: string | null
+          status: string
           student_id: string
         }
         Insert: {
           created_at?: string
           id?: string
           parent_id: string
+          relationship?: string | null
+          school_id?: string | null
+          status?: string
           student_id: string
         }
         Update: {
           created_at?: string
           id?: string
           parent_id?: string
+          relationship?: string | null
+          school_id?: string | null
+          status?: string
           student_id?: string
         }
         Relationships: []
@@ -891,6 +1044,45 @@ export type Database = {
           },
         ]
       }
+      reward_ledger: {
+        Row: {
+          amount: number
+          attempt_id: string | null
+          created_at: string
+          id: string
+          idempotency_key: string | null
+          kind: string
+          local_day: string | null
+          reason: string | null
+          reverses_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          attempt_id?: string | null
+          created_at?: string
+          id?: string
+          idempotency_key?: string | null
+          kind: string
+          local_day?: string | null
+          reason?: string | null
+          reverses_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          attempt_id?: string | null
+          created_at?: string
+          id?: string
+          idempotency_key?: string | null
+          kind?: string
+          local_day?: string | null
+          reason?: string | null
+          reverses_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       student_profiles: {
         Row: {
           academic_goals: string | null
@@ -1024,6 +1216,7 @@ export type Database = {
           id: string
           last_message_at: string
           priority: Database["public"]["Enums"]["support_priority"]
+          school_id: string | null
           status: Database["public"]["Enums"]["support_status"]
           subject: string
           updated_at: string
@@ -1036,6 +1229,7 @@ export type Database = {
           id?: string
           last_message_at?: string
           priority?: Database["public"]["Enums"]["support_priority"]
+          school_id?: string | null
           status?: Database["public"]["Enums"]["support_status"]
           subject: string
           updated_at?: string
@@ -1048,6 +1242,7 @@ export type Database = {
           id?: string
           last_message_at?: string
           priority?: Database["public"]["Enums"]["support_priority"]
+          school_id?: string | null
           status?: Database["public"]["Enums"]["support_status"]
           subject?: string
           updated_at?: string
@@ -1197,6 +1392,14 @@ export type Database = {
       }
     }
     Views: {
+      profile_labels: {
+        Row: {
+          avatar_url: string | null
+          full_name: string | null
+          user_id: string | null
+        }
+        Relationships: []
+      }
       student_exercises: {
         Row: {
           created_at: string | null
@@ -1223,6 +1426,60 @@ export type Database = {
         Args: { _badge_id: string }
         Returns: undefined
       }
+      admin_notify_school: {
+        Args: { target_school: string; title: string; message: string }
+        Returns: number
+      }
+      find_account_for_admin: {
+        Args: { _code: string }
+        Returns: { user_id: string; full_name: string }[]
+      }
+      provision_teacher: {
+        Args: { target_user: string; target_school: string }
+        Returns: undefined
+      }
+      record_email_delivery: {
+        Args: { _kind: string; _status: string; _detail: string }
+        Returns: undefined
+      }
+      signup_role: {
+        Args: { raw: string }
+        Returns: Database["public"]["Enums"]["app_role"]
+      }
+      open_game_attempt: {
+        Args: { _game: string; _difficulty: string }
+        Returns: Json
+      }
+      submit_game_attempt: {
+        Args: { _attempt_id: string; _idempotency_key: string; _events: Json }
+        Returns: Json
+      }
+      reverse_reward_entry: {
+        Args: { _entry_id: string; _reason: string }
+        Returns: Json
+      }
+      reward_summary: {
+        Args: { _student_id: string }
+        Returns: Json
+      }
+      student_reward_summary: {
+        Args: never
+        Returns: Json
+      }
+      reward_summaries: {
+        Args: { _student_ids: string[] }
+        Returns: {
+          student_id: string
+          xp: number
+          level: number
+          streak: number
+          today_xp: number
+        }[]
+      }
+      my_game_leaderboards: {
+        Args: never
+        Returns: Json
+      }
       check_answer: {
         Args: { _answer: string; _exercise_id: string }
         Returns: Json
@@ -1230,6 +1487,7 @@ export type Database = {
       get_lesson_exercises: {
         Args: { _lesson_id: string }
         Returns: {
+          attempt_limit: number
           created_at: string
           exercise_type: string
           id: string
@@ -1280,12 +1538,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1309,11 +1567,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1334,11 +1592,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1359,11 +1617,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1376,11 +1634,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never) = never,
+    : never = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
