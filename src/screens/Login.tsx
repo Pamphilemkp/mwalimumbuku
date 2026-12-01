@@ -10,33 +10,54 @@ import { Input } from '@/src/components/ui/input';
 import { Label } from '@/src/components/ui/label';
 import { Mail, Lock } from 'lucide-react';
 import { toast } from '@/src/components/ui/sonner';
+import { useHydrated } from '@/src/hooks/useHydrated';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import LanguageSwitcher from '@/src/components/LanguageSwitcher';
 import Image from 'next/image';
 const logo = "/logo.png";
 
+/** Supabase answers in English; show the common ones in the visitor's language and keep any other text as sent. */
+function signInMessage(message: string, tr: (fr: string, en: string) => string): string {
+  const text = message.toLowerCase();
+  if (text.includes('invalid login credentials')) return tr('E-mail ou mot de passe incorrect.', 'Incorrect email or password.');
+  if (text.includes('email not confirmed')) return tr("Votre e-mail n'est pas encore confirmé. Ouvrez le lien reçu par e-mail.", 'Your email is not confirmed yet. Open the link we sent you.');
+  if (text.includes('rate limit') || text.includes('too many')) return tr('Trop de tentatives. Patientez quelques minutes.', 'Too many attempts. Please wait a few minutes.');
+  return message;
+}
+
 export default function Login() {
+  const hydrated = useHydrated();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, tr } = useLanguage();
+  const [formError, setFormError] = useState<string | null>(null);
   const { user, loading: authLoading } = useAuth();
 
   // The server page already redirected anyone with a session, so the form is shown at once.
   // If a session appears while the page is open (another tab signed in), move on.
   if (!authLoading && user) return <Navigate to="/dashboard" replace />;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    // Read the fields themselves: text typed before the page finished loading is in the input but not yet in state.
+    const data = new FormData(e.currentTarget);
+    const typedEmail = String(data.get('email') ?? email);
+    const typedPassword = String(data.get('password') ?? password);
     setLoading(true);
+    setFormError(null);
     try {
-      const { error } = await signIn(email, password);
+      const { error } = await signIn(typedEmail, typedPassword);
       setLoading(false);
-      if (error) toast.error(error.message);
-      else navigate('/dashboard');
+      if (error) {
+        const text = signInMessage(error.message, tr);
+        setFormError(text);
+        toast.error(text);
+      } else navigate('/dashboard');
     } catch {
       setLoading(false);
+      setFormError(t.loadState.error);
       toast.error(t.loadState.error);
     }
   };
@@ -62,12 +83,12 @@ export default function Login() {
             <h2 className="font-display text-3xl font-bold text-foreground">{t.auth.welcomeBack}</h2>
             <p className="mt-2 text-muted-foreground">{t.auth.signInContinue}</p>
           </div>
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form method="post" onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
               <Label htmlFor="email">{t.auth.email}</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input id="email" type="email" placeholder="you@example.com" className="pl-10" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                <Input id="email" name="email" type="email" placeholder="you@example.com" className="pl-10" value={email} onChange={(e) => setEmail(e.target.value)} required />
               </div>
             </div>
             <div className="space-y-2">
@@ -77,10 +98,13 @@ export default function Login() {
               </div>
               <div className="relative">
                 <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input id="password" type="password" placeholder="••••••••" className="pl-10" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                <Input id="password" name="password" type="password" placeholder="••••••••" className="pl-10" value={password} onChange={(e) => setPassword(e.target.value)} required />
               </div>
             </div>
-            <Button type="submit" className="w-full" size="lg" disabled={loading}>
+            {formError ? (
+              <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{formError}</p>
+            ) : null}
+            <Button type="submit" className="w-full" size="lg" disabled={loading || !hydrated} loading={loading}>
               {loading ? t.auth.signingIn : t.auth.signIn}
             </Button>
           </form>

@@ -13,6 +13,7 @@ import { Textarea } from '@/src/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/src/components/ui/select';
 import { Mail, Lock, User, Phone, MapPin, GraduationCap, Briefcase, Users, type LucideIcon } from 'lucide-react';
 import { toast } from '@/src/components/ui/sonner';
+import { useHydrated } from '@/src/hooks/useHydrated';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import LanguageSwitcher from '@/src/components/LanguageSwitcher';
 import PasswordStrength from '@/src/components/PasswordStrength';
@@ -34,6 +35,7 @@ function SignupSection({ icon: Icon, title, children }: { icon: LucideIcon; titl
 type SignupRoleKey = 'student' | 'parent';
 
 export default function Signup({ initialRole = 'student' }: { initialRole?: SignupRoleKey }) {
+  const hydrated = useHydrated();
   const { t, tr, tx } = useLanguage();
   const { user, loading: authLoading } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -158,7 +160,7 @@ export default function Signup({ initialRole = 'student' }: { initialRole?: Sign
             <p className="mt-2 text-muted-foreground">{tr("Remplissez tout en une seule étape — pas d'onboarding supplémentaire.", "Fill everything in one step — no extra onboarding.")}</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form method="post" onSubmit={handleSubmit} className="space-y-5">
             <SignupSection icon={User} title={tr("Type de compte", "Account type")}>
               <div className="space-y-2">
                 <Label htmlFor="signup-field-1">{t.auth.iAmA}</Label>
@@ -345,7 +347,7 @@ export default function Signup({ initialRole = 'student' }: { initialRole?: Sign
               </SignupSection>
             )}
 
-            <Button type="submit" className="w-full" size="lg" disabled={loading}>
+            <Button type="submit" className="w-full" size="lg" disabled={loading || !hydrated}>
               {loading ? t.auth.creatingAccount : t.auth.createAccount}
             </Button>
           </form>

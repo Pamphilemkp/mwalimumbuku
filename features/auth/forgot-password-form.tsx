@@ -79,6 +79,7 @@ export function ForgotPasswordForm() {
         {status !== "sent" ? (
           <motion.form
             key="form"
+            method="post"
             onSubmit={onSubmit}
             noValidate
             className="space-y-4"
