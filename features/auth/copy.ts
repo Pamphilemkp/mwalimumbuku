@@ -7,6 +7,18 @@ import type { Language } from "@/features/landing/copy";
 export const authCopy = {
   en: {
     email: "Email",
+    emailPlaceholder: "you@example.com",
+    emailInvalid: "Enter a valid email address.",
+    emailOk: "Looks good",
+    sentTitle: "Email sent",
+    sentBody: "We sent a password reset link to",
+    sentHint: "It can take a minute to arrive. Check your spam folder too.",
+    sentSteps: ["Open the email from Mwalimu Mbuku", "Tap “Reset password” (the link works once)", "Choose your new password"],
+    sentSameBrowser: "Open the link in this same browser.",
+    resend: "Send again",
+    resendIn: "Send again in {n}s",
+    resentOk: "A new email is on its way.",
+    useAnother: "Use another email",
     cards: {
       forgot: { title: "Reset your password", lede: "Enter your email. If an account exists, we will send a link to choose a new password." },
       invalidLink: { title: "Link not valid", lede: "This page needs a valid reset link. The link may have expired, or the session could not be verified." },
@@ -31,6 +43,18 @@ export const authCopy = {
   },
   fr: {
     email: "E-mail",
+    emailPlaceholder: "vous@exemple.com",
+    emailInvalid: "Saisissez une adresse e-mail valide.",
+    emailOk: "C’est bon",
+    sentTitle: "E-mail envoyé",
+    sentBody: "Nous avons envoyé un lien de réinitialisation à",
+    sentHint: "Il peut mettre une minute à arriver. Vérifiez aussi vos courriers indésirables.",
+    sentSteps: ["Ouvrez l’e-mail de Mwalimu Mbuku", "Touchez « Réinitialiser le mot de passe » (le lien ne marche qu’une fois)", "Choisissez votre nouveau mot de passe"],
+    sentSameBrowser: "Ouvrez le lien dans ce même navigateur.",
+    resend: "Renvoyer",
+    resendIn: "Renvoyer dans {n} s",
+    resentOk: "Un nouvel e-mail est en route.",
+    useAnother: "Utiliser une autre adresse",
     cards: {
       forgot: { title: "Réinitialiser votre mot de passe", lede: "Saisissez votre e-mail. Si un compte existe, nous vous enverrons un lien pour choisir un nouveau mot de passe." },
       invalidLink: { title: "Lien non valide", lede: "Cette page nécessite un lien de réinitialisation valide. Le lien a peut-être expiré, ou la session n’a pas pu être vérifiée." },

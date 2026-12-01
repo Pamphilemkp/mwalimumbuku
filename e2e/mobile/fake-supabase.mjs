@@ -26,6 +26,11 @@ http.createServer((req, res) => {
   if (url.pathname === "/auth/v1/user") { hits.user += 1; res.writeHead(200, cors); return res.end(JSON.stringify({ id: uid, aud: "authenticated", role: "authenticated", email: "student@example.test", user_metadata: { full_name: "Élève" }, app_metadata: {} })); }
   if (url.pathname === "/auth/v1/token" && url.searchParams.get("grant_type") === "password") { hits.password = (hits.password ?? 0) + 1; res.writeHead(200, cors); return res.end(JSON.stringify(makeSession())); }
   if (url.pathname === "/auth/v1/token" && !HANG_REFRESH) { hits.refresh = (hits.refresh ?? 0) + 1; res.writeHead(200, cors); return res.end(JSON.stringify(makeSession())); }
+  if (url.pathname === "/auth/v1/recover" || url.pathname === "/auth/v1/signup") {
+    (hits.redirects ??= []).push({ path: url.pathname, redirect_to: url.searchParams.get("redirect_to") });
+    res.writeHead(200, cors);
+    return res.end(url.pathname.endsWith("signup") ? JSON.stringify({ id: uid, email: "new@example.test", identities: [{}], user_metadata: {} }) : "{}");
+  }
   if (url.pathname === "/auth/v1/logout") { res.writeHead(204, cors); return res.end(); }
   if (url.pathname === "/auth/v1/token") { hits.token += 1; if (req.headers.origin) return; /* the browser waits forever */ res.writeHead(400, cors); return res.end(JSON.stringify({ error: "invalid_grant" })); /* the server fails fast */ }
   if (url.pathname === "/auth/v1/.well-known/jwks.json") { res.writeHead(200, cors); return res.end(JSON.stringify({ keys: [] })); }

@@ -90,3 +90,12 @@ What the app does now (code):
 Note: the e-mail named project `wjgitvuvgjzgxsxvgjyt`. Earlier work used other project references
 (`wuiafqhxgchvhsglzlwd`, `juoyxunkhokvgazqcqah`). The Vercel environment variables must point at the
 project whose dashboard you edited, otherwise the dashboard changes have no effect.
+
+## Which address goes into e-mail links
+
+Every reset and sign-up e-mail link is built from **`NEXT_PUBLIC_SITE_URL`** (`https://mwalimumbuku.vercel.app`
+today), whatever address the person used to request it. When you buy a domain, change that one variable
+(Vercel → Environment Variables, all environments, then redeploy) and add the new domain to Supabase
+→ Authentication → URL Configuration (Site URL and `https://<new domain>/**` under Redirect URLs).
+Only when the variable is empty does the app fall back to localhost (development), this project's own
+Vercel address, or `https://mwalimumbuku.vercel.app`. A Lovable address is never used.
