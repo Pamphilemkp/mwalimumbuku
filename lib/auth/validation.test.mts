@@ -72,10 +72,19 @@ describe("authEmailOrigin", () => {
     assert.equal(
       authEmailOrigin({
         siteUrl: undefined,
-        requestOrigin: "https://mwalimumbuku-git-preview.vercel.app",
+        requestOrigin: "https://someone-elses-app.vercel.app",
         production: true,
       }),
       VERCEL_SITE_ORIGIN,
+    );
+    assert.equal(
+      authEmailOrigin({
+        siteUrl: "https://mwalimumbuku.vercel.app",
+        requestOrigin: "https://mwalimumbuku-pamphile-musondas-projects.vercel.app",
+        production: true,
+      }),
+      "https://mwalimumbuku-pamphile-musondas-projects.vercel.app",
+      "links return to the project's own preview deployment the person is using",
     );
     assert.equal(
       authEmailOrigin({

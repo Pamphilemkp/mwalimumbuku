@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, Navigate } from '@/src/lib/next-router';
 import { motion } from 'framer-motion';
 import { registerAccountAction } from '@/features/auth/actions';
+import { rememberAuthIntent } from '@/features/auth/link-landing';
 import { useAuth } from '@/src/hooks/useAuth';
 import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
@@ -95,6 +96,7 @@ export default function Signup({ initialRole = 'student' }: { initialRole?: Sign
     setLoading(true);
     // The server action checks the role, applies rate limits and creates the account. The other
     // details go with it and are saved to the profile on first sign-in.
+    rememberAuthIntent('signup');
     const result = await registerAccountAction({
       role,
       email,

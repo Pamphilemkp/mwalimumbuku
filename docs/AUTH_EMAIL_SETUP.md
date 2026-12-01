@@ -55,3 +55,38 @@ forgot-password pages now say so in a red banner instead of failing with a serve
 Project → Settings → Environment Variables → tick **Preview** for the three variables, then redeploy
 (variables are read at build time for `NEXT_PUBLIC_*`). For previews, also add the preview URL pattern to
 Supabase → Authentication → URL Configuration → Redirect URLs.
+
+## "Email link is invalid or has expired" after clicking a link
+
+Seen on a preview deployment: the e-mail link was
+`…supabase.co/auth/v1/verify?token=pkce_…&type=recovery&redirect_to=https://<preview>.vercel.app/`
+and the browser ended on `https://<preview>.vercel.app/?error=access_denied&error_code=otp_expired…`.
+
+What it means:
+
+1. **`redirect_to` was the site root, not `/auth/callback`.** The app always asks for
+   `<address>/auth/callback` (recovery) or `<address>/auth/confirmed` (sign-up). Supabase only keeps that
+   address when it is on **Authentication → URL Configuration → Redirect URLs**; otherwise it silently
+   falls back to the **Site URL**. A root `redirect_to` therefore means the exact address was not
+   allow-listed. Adding only the site root is not enough: add the paths, or a wildcard:
+   - `https://mwalimumbuku-pamphile-musondas-projects.vercel.app/**` (your preview/team alias)
+   - `https://mwalimumbuku.vercel.app/**` (production)
+   - `http://localhost:3000/**` (local development)
+2. **`otp_expired`** is Supabase's answer when the token was already used or is older than the
+   expiry. Common causes: the mail provider's link scanner opened the link first, the link was clicked
+   twice, a newer e-mail was requested (it cancels the older link), or *Authentication → Providers →
+   Email → OTP expiry* is very short. Use the newest e-mail, click it once, and open it in the same browser
+   where you asked for the reset (the sign-in proof for this flow is stored in that browser).
+
+What the app does now (code):
+
+- E-mail links go back to the address you are actually using when it is this project's own Vercel
+  deployment (`mwalimumbuku*.vercel.app`) or localhost; before, preview requests were rewritten to the
+  production address, which is the one that was not allow-listed.
+- If Supabase still sends a link to the Site URL root, the app picks it up: an expired/invalid link ends on
+  `/login` with a clear message (French or English); a `?code=` is forwarded to `/auth/callback`
+  (password reset) or `/auth/confirmed` (sign-up), chosen from the e-mail you last asked for in this browser.
+
+Note: the e-mail named project `wjgitvuvgjzgxsxvgjyt`. Earlier work used other project references
+(`wuiafqhxgchvhsglzlwd`, `juoyxunkhokvgazqcqah`). The Vercel environment variables must point at the
+project whose dashboard you edited, otherwise the dashboard changes have no effect.

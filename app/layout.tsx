@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { DM_Sans, Space_Grotesk } from "next/font/google";
 import { LanguageProvider } from "@/features/landing/language";
 import { ProductProviders } from "@/src/providers";
+import { AuthLinkLanding } from "@/features/auth/link-landing";
 import "./globals.css";
 
 const bodyFont = DM_Sans({
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fr" className={`${bodyFont.variable} ${displayFont.variable}`}>
       <body className={`${bodyFont.className} min-h-dvh`}>
+        <AuthLinkLanding />
         <LanguageProvider>
           <ProductProviders>{children}</ProductProviders>
         </LanguageProvider>

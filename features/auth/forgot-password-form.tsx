@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { requestPasswordResetAction } from "@/features/auth/actions";
+import { rememberAuthIntent } from "@/features/auth/link-landing";
 import { useLanguage } from "@/features/landing/language";
 import { authCopy, translateAuthMessage } from "@/features/auth/copy";
 
@@ -21,6 +22,7 @@ export function ForgotPasswordForm() {
     setPending(true);
 
     try {
+      rememberAuthIntent("recovery");
       const result = await requestPasswordResetAction({ email });
       if (result.status === "failed") {
         setError(translateAuthMessage(result.message, lang));
