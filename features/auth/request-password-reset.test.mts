@@ -58,4 +58,16 @@ describe("runRequestPasswordReset", () => {
     assert.equal(result.status, "failed");
     assert.equal(calls, 0);
   });
+
+  it("does not claim an e-mail was sent when the provider's rate limit or mail sending failed", async () => {
+    const run = (status: number) =>
+      runRequestPasswordReset(
+        { consume: () => ({ allowed: true }), resetPasswordForEmail: async () => ({ error: { name: "AuthApiError", status } }) },
+        { email: "a@example.com", address: "203.0.113.21" },
+        "https://staging.example",
+      );
+    assert.equal((await run(429)).status, "failed", "email rate limit reached");
+    assert.equal((await run(500)).status, "failed", "Error sending recovery email");
+    assert.equal((await run(422)).status, "accepted", "other client errors keep the neutral answer");
+  });
 });

@@ -84,6 +84,8 @@ export async function runRegister(
 
   try {
     const { error } = await deps.signUp({ email, password, fullName, role, profile, redirectTo: input.redirectTo });
+    // Supabase answers 429 when its e-mail or sign-up rate limit is reached. Saying "an e-mail is on its way" then would be false.
+    if (error?.status === 429) return { status: "failed", code: "limited", message: LIMITED };
     if (error && isOutage(error)) return { status: "failed", code: "unavailable", message: UNAVAILABLE };
   } catch {
     return { status: "failed", code: "unavailable", message: UNAVAILABLE };

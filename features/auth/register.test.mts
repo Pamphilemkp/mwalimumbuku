@@ -94,4 +94,16 @@ describe("runRegister", () => {
     assert.equal(plain.status, "accepted");
     assert.equal(seen, null);
   });
+
+  it("does not say a confirmation e-mail is on its way when Supabase's e-mail rate limit is reached", async () => {
+    const result = await runRegister(
+      {
+        consume: () => ({ allowed: true }),
+        signUp: async () => ({ error: { name: "AuthApiError", status: 429 } }),
+      },
+      { role: "student", email: "a@example.com", password: "correct-horse-1", fullName: "Ada Lovelace", address: "1.1.1.9", redirectTo: "https://staging.example/auth/confirmed" },
+    );
+    assert.equal(result.status, "failed");
+    if (result.status === "failed") assert.equal(result.code, "limited");
+  });
 });

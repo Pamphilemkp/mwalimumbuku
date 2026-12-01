@@ -99,3 +99,19 @@ today), whatever address the person used to request it. When you buy a domain, c
 → Authentication → URL Configuration (Site URL and `https://<new domain>/**` under Redirect URLs).
 Only when the variable is empty does the app fall back to localhost (development), this project's own
 Vercel address, or `https://mwalimumbuku.vercel.app`. A Lovable address is never used.
+
+## "Invalid login" and no e-mails arriving
+
+**Invalid login with a password you know is right.** Accounts live inside one Supabase project. If
+you registered while the app pointed at another project (`juoyxunkhokvgazqcqah`, `wjgitvuvgjzgxsxvgjyt`,
+…), that account does not exist in `wuiafqhxgchvhsglzlwd` and Supabase answers "Invalid login credentials". Check
+Authentication → Users in the project the app uses. If the user is not listed, register again (or
+move the users). An account that is listed but unconfirmed gives "Email not confirmed" instead.
+
+**No e-mails.** Supabase's built-in mailer is for testing: a very low hourly limit (a handful of e-mails
+per hour for the whole project) and, on the free plan, it only delivers to addresses of your own
+organisation's team. Once the limit is hit, Supabase answers 429 ("email rate limit exceeded") and later
+5xx "Error sending … email"; nothing is delivered. The app now reports these instead of saying "email sent".
+Fix: Authentication → Emails → **SMTP Settings** → enable custom SMTP with a provider (Resend, Brevo,
+Postmark, Gmail SMTP for small tests) and a verified sender address, then raise Authentication → Rate
+Limits → "Rate limit for sending emails". Look at Logs → Auth for the exact error of a failed send.

@@ -38,7 +38,9 @@ export async function runRequestPasswordReset(
   try {
     const { error } = await deps.resetPasswordForEmail(email, redirectTo);
     if (deps.recordDelivery) await deps.recordDelivery(emailOutcome("password_recovery", error));
-    if (error && isUnreachable(error)) return { status: "failed", message: UNAVAILABLE };
+    if (error?.status === 429) return { status: "failed", message: LIMITED };
+    // 5xx includes "Error sending recovery email" (the mail provider refused). Unknown addresses never error: Supabase answers 200 for them.
+    if (error && (isUnreachable(error) || (error.status ?? 0) >= 500)) return { status: "failed", message: UNAVAILABLE };
   } catch {
     if (deps.recordDelivery) await deps.recordDelivery(emailOutcome("password_recovery", { status: 0 }));
     return { status: "failed", message: UNAVAILABLE };
