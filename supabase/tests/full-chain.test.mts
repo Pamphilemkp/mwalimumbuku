@@ -114,6 +114,21 @@ describe("full migration chain", { timeout: 300000 }, () => {
     assert.deepEqual(overview, [{ email: "owner@example.com", confirmed: true, roles: "admin" }]);
     const readable = await one(`select has_table_privilege('authenticated', 'public.admin_users_overview', 'select') as a, has_table_privilege('anon', 'public.admin_users_overview', 'select') as b`);
     assert.deepEqual(readable, [{ a: false, b: false }], "the overview is not readable through the API roles");
+    // The admin-create-user Edge Function: a teacher is created as a student by the signup trigger, then
+    // its role is replaced. These are the same statements the function sends (service role, no auth.uid()).
+    const teacherMeta = JSON.stringify({ full_name: "Created Teacher", role: "student" });
+    const teacher = (await db.query(`insert into auth.users (email, raw_user_meta_data) values ('teacher@example.test', '${teacherMeta}'::jsonb) returning id`)).rows[0] as { id: string };
+    await db.exec(`
+      delete from public.user_roles where user_id = '${teacher.id}';
+      insert into public.user_roles (user_id, role) values ('${teacher.id}', 'teacher');
+      delete from public.student_profiles where user_id = '${teacher.id}';
+      delete from public.parent_profiles where user_id = '${teacher.id}';
+      insert into public.teacher_profiles (user_id) values ('${teacher.id}') on conflict (user_id) do nothing;
+      insert into public.admin_audit_log (actor_id, action, entity, entity_id, summary) values ('${adminId}', 'create_user', 'user', '${teacher.id}', 'Created a teacher account');
+    `);
+    assert.deepEqual((await one(`select role from public.user_roles where user_id = '${teacher.id}'`)).map((r) => r.role), ["teacher"]);
+    assert.equal((await one(`select 1 from public.teacher_profiles where user_id = '${teacher.id}'`)).length, 1);
+    assert.equal((await one(`select 1 from public.student_profiles where user_id = '${teacher.id}'`)).length, 0);
     // Running the two Phase 20 migrations again must be harmless (idempotent).
     for (const file of files.filter((name) => name.startsWith("202612011201") || name.startsWith("20261201120000"))) {
       await db.exec(readFileSync(join(dir, file), "utf8"));

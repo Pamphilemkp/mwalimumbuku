@@ -31,6 +31,19 @@ http.createServer((req, res) => {
     res.writeHead(200, cors);
     return res.end(url.pathname.endsWith("signup") ? JSON.stringify({ id: uid, email: "new@example.test", identities: [{}], user_metadata: {} }) : "{}");
   }
+  if (url.pathname === "/functions/v1/admin-create-user") {
+    let raw = "";
+    req.on("data", (c) => { raw += c; });
+    req.on("end", () => {
+      const body = JSON.parse(raw || "{}");
+      (hits.created ??= []).push({ ...body, password: body.password ? "<set>" : undefined, auth: Boolean(req.headers.authorization) });
+      res.writeHead(200, cors);
+      res.end(body.email === "taken@example.test"
+        ? JSON.stringify({ status: "failed", code: "exists", message: "An account with this email already exists." })
+        : JSON.stringify({ status: "created", userId: uid, email: String(body.email).toLowerCase(), role: body.role }));
+    });
+    return;
+  }
   if (url.pathname === "/auth/v1/logout") { res.writeHead(204, cors); return res.end(); }
   if (url.pathname === "/auth/v1/token") { hits.token += 1; if (req.headers.origin) return; /* the browser waits forever */ res.writeHead(400, cors); return res.end(JSON.stringify({ error: "invalid_grant" })); /* the server fails fast */ }
   if (url.pathname === "/auth/v1/.well-known/jwks.json") { res.writeHead(200, cors); return res.end(JSON.stringify({ keys: [] })); }

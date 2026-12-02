@@ -17,6 +17,7 @@ import { usePagination } from '@/src/hooks/usePagination';
 import PaginationControls from '@/src/components/PaginationControls';
 import { errorMessage } from '@/src/lib/errors';
 import { useLanguage } from '@/src/i18n/LanguageContext';
+import CreateUserDialog from '@/src/components/admin/CreateUserDialog';
 
 export default function AdminUsers() {
   const { tr, tx } = useLanguage();
@@ -149,6 +150,7 @@ export default function AdminUsers() {
             {tx("Les rôles et les rattachements d'école se gèrent dans Structure. Cette liste ne modifie pas un rôle et ne supprime pas un dossier.")}
           </p>
         </div>
+        <CreateUserDialog />
       </div>
 
       {/* Stats cards */}
