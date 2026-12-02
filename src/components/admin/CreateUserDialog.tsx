@@ -55,10 +55,18 @@ export default function CreateUserDialog() {
       // The Edge Function checks that the caller is an administrator and holds the service key.
       const { data, error: invokeError } = await supabase.functions.invoke("admin-create-user", { body: { ...typed, role } });
       if (invokeError || !data) {
-        const missing = String((invokeError as { context?: { status?: number } } | null)?.context?.status) === "404";
-        setError(missing
-          ? tr("La fonction « admin-create-user » n'est pas déployée : exécutez « supabase functions deploy admin-create-user ».", "The “admin-create-user” function is not deployed: run “supabase functions deploy admin-create-user”.")
-          : tr("Impossible de créer le compte pour le moment. Réessayez.", "The account could not be created right now. Try again."));
+        // A function that is not deployed answers 404 without CORS headers, so the browser reports it
+        // as a network failure (FunctionsFetchError) with no status. Both mean "deploy it".
+        const name = (invokeError as { name?: string } | null)?.name;
+        const status = (invokeError as { context?: { status?: number } } | null)?.context?.status;
+        const notDeployed = name === "FunctionsFetchError" || status === 404;
+        setError(
+          notDeployed
+            ? tr("La fonction « admin-create-user » est introuvable ou injoignable. Déployez-la : « supabase functions deploy admin-create-user » (voir docs/ADMIN_USERS.md).", "The “admin-create-user” function was not found or could not be reached. Deploy it: “supabase functions deploy admin-create-user” (see docs/ADMIN_USERS.md).")
+            : status === 401
+              ? tr("Session expirée : reconnectez-vous puis réessayez.", "Session expired: sign in again, then retry.")
+              : tr("Impossible de créer le compte pour le moment. Réessayez.", "The account could not be created right now. Try again."),
+        );
         return;
       }
       const result = data as { status: "created"; email: string; role: Role } | { status: "failed"; message: string };

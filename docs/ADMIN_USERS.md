@@ -32,3 +32,23 @@ role key, which Supabase gives to Edge Functions automatically. The web app neve
 
 Run the deploy command above, then try again. In the Supabase dashboard it appears under Edge
 Functions → `admin-create-user`; its logs show any error.
+
+## Where to run the commands
+
+In a terminal on **your own computer**, inside the project folder (the one that contains the
+`supabase/` directory and `package.json`), after pulling this branch:
+
+```bash
+git pull
+supabase login                                   # once, opens the browser
+supabase link --project-ref wuiafqhxgchvhsglzlwd # once per computer
+supabase functions deploy admin-create-user
+```
+
+The Supabase CLI must be installed (`supabase --version`). The deploy reads `supabase/config.toml`
+(which sets `verify_jwt = false` for this function; the function checks the session itself). If you
+deploy from the dashboard instead (Edge Functions → Deploy a new function), paste `index.ts` and
+`logic.ts` and switch **Verify JWT** off.
+
+Check it worked: Dashboard → Edge Functions should list `admin-create-user`; open **Logs** there while you
+click "Create account" to see any error.
