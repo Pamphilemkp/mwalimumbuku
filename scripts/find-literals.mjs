@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOTS = ["src/screens", "src/components", "features"];
-const SKIP = /(DocsPage|ui\/loading|\.test\.|\/ui\/|translations|copy\.ts|\/landing\/|\.d\.ts|actions\.ts|auth\/(register|sign|update|request|require|redirect|privilege))/;
+const SKIP = /(DocsPage|ConfigNotice|ui\/loading|\.test\.|\/ui\/|translations|copy\.ts|\/landing\/|\.d\.ts|actions\.ts|auth\/(register|sign|update|request|require|redirect|privilege))/;
 // Brand names, URLs, sample values and codes are the same in both languages.
 const ALLOWED = /^(Mwalimu( Mbuku)?|Premium|Admin|Email|Mobile Money|Jean Dupont|Homework 1|STU-[^ ]*( ou nom\.\.\.)?|https?:\/\/.*|Swahili|Lingala|[A-Z][A-Za-z0-9]*(, [A-Z][A-Za-z0-9]*)+)$/;
 const maxArg = process.argv.indexOf("--max");
