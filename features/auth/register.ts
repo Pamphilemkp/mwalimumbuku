@@ -15,6 +15,8 @@ const ACCEPTED =
 const INVALID = "Check the name, email, and password and try again.";
 const LIMITED = "Too many attempts. Wait a few minutes and try again.";
 const UNAVAILABLE = "Registration is unavailable right now. Try again in a few minutes.";
+const EMAIL_FAILED = "The account could not be created because the confirmation e-mail could not be sent. Try again later or contact your school.";
+const SETUP_FAILED = "The account could not be created because of a server setup problem. Contact your school.";
 
 function hasControlChar(value: string): boolean {
   return /[\u0000-\u001f\u007f]/.test(value);
@@ -39,6 +41,14 @@ export function parseShortText(value: unknown, max: number): string | null {
   const text = value.trim().replace(/\s+/g, " ");
   if (text.length === 0 || text.length > max) return null;
   return text;
+}
+
+/** Supabase 5xx answers that name a cause are shown as that cause; anything else stays generic. */
+function outageMessage(error: AuthFailure): string {
+  const detail = (error.detail ?? "").toLowerCase();
+  if (detail.includes("sending") && detail.includes("email")) return EMAIL_FAILED;
+  if (detail.includes("database error")) return SETUP_FAILED;
+  return UNAVAILABLE;
 }
 
 function isOutage(error: AuthFailure): boolean {
@@ -86,7 +96,7 @@ export async function runRegister(
     const { error } = await deps.signUp({ email, password, fullName, role, profile, redirectTo: input.redirectTo });
     // Supabase answers 429 when its e-mail or sign-up rate limit is reached. Saying "an e-mail is on its way" then would be false.
     if (error?.status === 429) return { status: "failed", code: "limited", message: LIMITED };
-    if (error && isOutage(error)) return { status: "failed", code: "unavailable", message: UNAVAILABLE };
+    if (error && isOutage(error)) return { status: "failed", code: "unavailable", message: outageMessage(error) };
   } catch {
     return { status: "failed", code: "unavailable", message: UNAVAILABLE };
   }

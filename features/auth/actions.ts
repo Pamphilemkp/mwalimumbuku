@@ -33,12 +33,24 @@ async function recordAuthEmail(outcome: EmailOutcome) {
   }
 }
 
-function failureOf(error: { name?: string; status?: number } | null): { name?: string; status?: number } | null {
+function failureOf(
+  error: { name?: string; status?: number; code?: string; message?: string } | null,
+  context?: string,
+): { name?: string; status?: number; code?: string; detail?: string } | null {
   if (!error) return null;
-  return {
+  const failure = {
     name: typeof error.name === "string" ? error.name : undefined,
     status: typeof error.status === "number" ? error.status : undefined,
+    code: typeof error.code === "string" ? error.code : undefined,
+    // Supabase's own wording for server-side failures ("Error sending confirmation email",
+    // "Database error saving new user"). It never contains the visitor's address.
+    detail: typeof error.message === "string" ? error.message.slice(0, 120) : undefined,
   };
+  if (context && (failure.status === undefined || failure.status >= 400)) {
+    // Shown in the server log so a failing deployment can be diagnosed; nothing personal is included.
+    console.error(`${context} failed`, { status: failure.status, code: failure.code, detail: failure.detail });
+  }
+  return failure;
 }
 
 export async function signInAction(input: { email?: string; password?: string; next?: string }) {
@@ -91,7 +103,7 @@ export async function requestPasswordResetAction(input: { email?: string }) {
       resetPasswordForEmail: async (email, redirectTo) => {
         const supabase = await createClient();
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
-        return { error: failureOf(error) };
+        return { error: failureOf(error, "password reset request") };
       },
       recordDelivery: recordAuthEmail,
     },
@@ -168,7 +180,7 @@ export async function registerAccountAction(input: {
             emailRedirectTo: redirectTo,
           },
         });
-        const failure = failureOf(error);
+        const failure = failureOf(error, "sign-up");
         await recordAuthEmail(emailOutcome("auth_signup", failure));
         return { error: failure };
       },

@@ -106,4 +106,18 @@ describe("runRegister", () => {
     assert.equal(result.status, "failed");
     if (result.status === "failed") assert.equal(result.code, "limited");
   });
+
+  it("names the cause when Supabase reports that the e-mail or the database step failed", async () => {
+    const run = (detail: string) =>
+      runRegister(
+        { consume: () => ({ allowed: true }), signUp: async () => ({ error: { name: "AuthApiError", status: 500, code: "unexpected_failure", detail } }) },
+        { role: "student", email: "a@example.com", password: "correct-horse-1", fullName: "Ada Lovelace", address: "1.1.1.8", redirectTo: "https://staging.example/auth/confirmed" },
+      );
+    const mail = await run("Error sending confirmation email");
+    const database = await run("Database error saving new user");
+    const other = await run("something else");
+    assert.match(mail.status === "failed" ? mail.message : "", /confirmation e-mail could not be sent/);
+    assert.match(database.status === "failed" ? database.message : "", /server setup problem/);
+    assert.match(other.status === "failed" ? other.message : "", /unavailable right now/);
+  });
 });

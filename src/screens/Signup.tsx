@@ -5,6 +5,7 @@ import { Link, Navigate } from '@/src/lib/next-router';
 import { motion } from 'framer-motion';
 import { registerAccountAction } from '@/features/auth/actions';
 import { rememberAuthIntent } from '@/features/auth/link-landing';
+import { translateAuthMessage } from '@/features/auth/copy';
 import { useAuth } from '@/src/hooks/useAuth';
 import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
@@ -36,7 +37,7 @@ type SignupRoleKey = 'student' | 'parent';
 
 export default function Signup({ initialRole = 'student' }: { initialRole?: SignupRoleKey }) {
   const hydrated = useHydrated();
-  const { t, tr, tx } = useLanguage();
+  const { t, tr, tx, lang } = useLanguage();
   const { user, loading: authLoading } = useAuth();
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -117,7 +118,7 @@ export default function Signup({ initialRole = 'student' }: { initialRole?: Sign
       return;
     }
     if (result.status === 'failed') {
-      toast.error(result.message);
+      toast.error(translateAuthMessage(result.message, lang));
       return;
     }
     setSuccess(true);

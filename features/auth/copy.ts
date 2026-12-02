@@ -84,6 +84,10 @@ const FR_MESSAGES: Record<string, string> = {
     "Si cette adresse peut être enregistrée, un message de confirmation est en route. Vous pouvez réutiliser le même formulaire s’il n’arrive pas.",
   "Check the name, email, and password and try again.": "Vérifiez le nom, l’e-mail et le mot de passe, puis réessayez.",
   "Too many attempts. Wait a few minutes and try again.": "Trop de tentatives. Patientez quelques minutes puis réessayez.",
+  "The account could not be created because the confirmation e-mail could not be sent. Try again later or contact your school.":
+    "Le compte n’a pas pu être créé car l’e-mail de confirmation n’a pas pu être envoyé. Réessayez plus tard ou contactez votre école.",
+  "The account could not be created because of a server setup problem. Contact your school.":
+    "Le compte n’a pas pu être créé à cause d’un problème de configuration du serveur. Contactez l’administrateur de l’école.",
   "Registration is unavailable right now. Try again in a few minutes.": "L’inscription est indisponible pour le moment. Réessayez dans quelques minutes.",
   "If an account exists for that email, a reset link is on its way. It expires soon and can only be used on this site.":
     "Si un compte existe pour cet e-mail, un lien de réinitialisation est en route. Il expire bientôt et ne fonctionne que sur ce site.",

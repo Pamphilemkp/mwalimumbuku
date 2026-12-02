@@ -74,6 +74,16 @@ describe("full migration chain", { timeout: 300000 }, () => {
     // Every public table must have row level security on (the app relies on it).
     const open = await one(`select c.relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity order by 1`);
     assert.deepEqual(open.map((row) => row.relname), [], "public tables without row level security");
+    // Registration: the sign-up metadata the app sends must create the profile and the role. If this
+    // trigger failed, Supabase would answer 500 "Database error saving new user" and nobody could register.
+    for (const [role, extra] of [["student", { school_name: "Ecole X", city: "Kinshasa" }], ["parent", { phone: "+243810000000" }]] as const) {
+      const meta = JSON.stringify({ full_name: "Test " + role, role, signup_profile: extra });
+      const inserted = await db.query(`insert into auth.users (email, raw_user_meta_data) values ('${role}@example.test', '${meta}'::jsonb) returning id`);
+      const id = (inserted.rows[0] as { id: string }).id;
+      const roles = await one(`select role from public.user_roles where user_id = '${id}'`);
+      assert.deepEqual(roles.map((row) => row.role), [role], `${role} sign-up creates exactly one role row`);
+      assert.equal((await one(`select 1 from public.profiles where user_id = '${id}'`)).length, 1, `${role} sign-up creates a profile`);
+    }
     // Running the two Phase 20 migrations again must be harmless (idempotent).
     for (const file of files.filter((name) => name.startsWith("202612011201") || name.startsWith("20261201120000"))) {
       await db.exec(readFileSync(join(dir, file), "utf8"));
