@@ -14,9 +14,14 @@ function client(): Client {
     // NEXT_PUBLIC_* values are read here, on first use in the browser. Creating the client when
     // this module is imported made `next build` fail wherever the variables are not set, because
     // pages that are now prerendered import this file on the server.
+    // A deployment without the variables (for example a Vercel Preview where they were only added
+    // for Production) must still open: the pages show a notice and sign-in fails with a clear error.
+    // The library throws on an empty URL or key, which used to crash every page that mounts the
+    // auth provider ("Something went wrong"). With a placeholder it only fails when a request is
+    // actually made, and restoring a session needs no request when none is stored.
     instance = createBrowserClient<Database>(
-      process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
+      process.env.NEXT_PUBLIC_SUPABASE_URL || "https://supabase-not-configured.invalid",
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "not-configured",
       {
         cookieOptions: supabaseCookieOptions(),
         global: { fetch: createTimeoutFetch(BROWSER_REQUEST_TIMEOUT_MS) },

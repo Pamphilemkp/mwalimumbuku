@@ -14,8 +14,10 @@ import { Progress } from '@/src/components/ui/progress';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/src/lib/utils';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 export default function TeacherResults() {
+  const { tr, tx } = useLanguage();
   const { data: courses } = useTeacherCourses();
   const courseIds = courses?.map((c) => c.id) ?? [];
   const [search, setSearch] = useState('');
@@ -124,17 +126,17 @@ export default function TeacherResults() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold text-foreground">Résultats des Élèves</h1>
-        <p className="mt-1 text-muted-foreground">Suivi détaillé de la performance de vos élèves.</p>
+        <h1 className="font-display text-3xl font-bold text-foreground">{tr("Résultats des Élèves", "Student Results")}</h1>
+        <p className="mt-1 text-muted-foreground">{tr("Suivi détaillé de la performance de vos élèves.", "Detailed follow-up of your students' performance.")}</p>
       </div>
 
       {/* Stats */}
       <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
         {[
-          { label: 'Élèves inscrits', value: totalStudents, icon: Users, gradient: 'from-primary/15 to-primary/5' },
+          { label: tx('Élèves inscrits'), value: totalStudents, icon: Users, gradient: 'from-primary/15 to-primary/5' },
           { label: 'Exercices faits', value: totalExercises, icon: BookOpen, gradient: 'from-accent/15 to-accent/5' },
-          { label: 'Réponses correctes', value: overallCorrect, icon: CheckCircle2, gradient: 'from-secondary/15 to-secondary/5' },
-          { label: 'Précision moyenne', value: `${overallAccuracy}%`, icon: TrendingUp, gradient: 'from-primary/15 to-primary/5' },
+          { label: tx('Réponses correctes'), value: overallCorrect, icon: CheckCircle2, gradient: 'from-secondary/15 to-secondary/5' },
+          { label: tx('Précision moyenne'), value: `${overallAccuracy}%`, icon: TrendingUp, gradient: 'from-primary/15 to-primary/5' },
         ].map((s, i) => (
           <motion.div key={s.label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
             className={cn('rounded-xl border border-border bg-gradient-to-br p-4', s.gradient)}>
@@ -148,24 +150,24 @@ export default function TeacherResults() {
       {/* Search */}
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-        <Input placeholder="Rechercher un élève par nom ou code..." className="pl-10" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <Input placeholder={tx("Rechercher un élève par nom ou code...")} className="pl-10" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
 
       {/* Students list */}
       {filteredStudents.length === 0 ? (
-        <p className="text-muted-foreground">Aucun élève inscrit à vos cours.</p>
+        <p className="text-muted-foreground">{tr("Aucun élève inscrit à vos cours.", "No students enrolled in your courses.")}</p>
       ) : (
         <div className="rounded-xl border border-border bg-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Élève</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Code</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Exercices</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Précision</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Points</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Détails</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tx('Élève')}</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tr("Code", "Code")}</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tr("Exercices", "Exercises")}</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tr("Précision", "Accuracy")}</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tr("Points", "Points")}</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tr("Détails", "Details")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -174,7 +176,7 @@ export default function TeacherResults() {
                   const stats = getStudentStats(studentId);
                   return (
                     <tr key={studentId} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
-                      <td className="px-4 py-3 font-medium text-foreground">{profile?.full_name || 'Élève'}</td>
+                      <td className="px-4 py-3 font-medium text-foreground">{profile?.full_name || tx('Élève')}</td>
                       <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{profile?.student_code || '—'}</td>
                       <td className="px-4 py-3 text-muted-foreground">{stats.total}</td>
                       <td className="px-4 py-3">
@@ -203,7 +205,7 @@ export default function TeacherResults() {
         <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              {selectedProfile?.full_name || 'Élève'} — <span className="font-mono text-sm text-muted-foreground">{selectedProfile?.student_code}</span>
+              {selectedProfile?.full_name || tx('Élève')} — <span className="font-mono text-sm text-muted-foreground">{selectedProfile?.student_code}</span>
             </DialogTitle>
           </DialogHeader>
           {selectedStats && (
@@ -211,15 +213,15 @@ export default function TeacherResults() {
               <div className="grid grid-cols-3 gap-3 text-center">
                 <div className="rounded-lg bg-primary/10 p-3">
                   <p className="text-lg font-bold text-foreground">{selectedStats.points}</p>
-                  <p className="text-xs text-muted-foreground">Points</p>
+                  <p className="text-xs text-muted-foreground">{tr("Points", "Points")}</p>
                 </div>
                 <div className="rounded-lg bg-primary/10 p-3">
                   <p className="text-lg font-bold text-foreground">{selectedStats.correct}/{selectedStats.total}</p>
-                  <p className="text-xs text-muted-foreground">Correct</p>
+                  <p className="text-xs text-muted-foreground">{tr("Correct", "Correct")}</p>
                 </div>
                 <div className="rounded-lg bg-primary/10 p-3">
                   <p className="text-lg font-bold text-foreground">{selectedStats.accuracy}%</p>
-                  <p className="text-xs text-muted-foreground">Précision</p>
+                  <p className="text-xs text-muted-foreground">{tr("Précision", "Accuracy")}</p>
                 </div>
               </div>
 
@@ -227,7 +229,7 @@ export default function TeacherResults() {
 
               {selectedEnrollments.length > 0 && (
                 <div>
-                  <h4 className="font-medium text-foreground mb-2">Cours inscrits</h4>
+                  <h4 className="font-medium text-foreground mb-2">{tr("Cours inscrits", "Enrolled courses")}</h4>
                   <div className="space-y-1">
                     {selectedEnrollments.map((e) => (
                       <div key={e.id} className="flex items-center gap-2 rounded-lg bg-muted/40 px-3 py-2 text-sm">
@@ -241,7 +243,7 @@ export default function TeacherResults() {
 
               {selectedStats.results.length > 0 && (
                 <div>
-                  <h4 className="font-medium text-foreground mb-2">Derniers résultats</h4>
+                  <h4 className="font-medium text-foreground mb-2">{tr("Derniers résultats", "Latest results")}</h4>
                   <div className="space-y-1 max-h-48 overflow-y-auto">
                     {selectedStats.results.slice(0, 20).map(r => (
                       <div key={r.id} className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2 text-xs">

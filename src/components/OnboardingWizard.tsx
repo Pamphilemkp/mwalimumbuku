@@ -6,6 +6,7 @@ import { Progress } from '@/src/components/ui/progress';
 import { Button } from '@/src/components/ui/button';
 import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react';
 import Image from 'next/image';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 const logo = "/logo.png";
 
 interface Props {
@@ -26,6 +27,7 @@ export default function OnboardingWizard({
   title, subtitle, currentStep, totalSteps, stepTitle,
   onPrev, onNext, onFinish, isSubmitting, canProceed = true, children,
 }: Props) {
+  const { tx } = useLanguage();
   const pct = Math.round(((currentStep + 1) / totalSteps) * 100);
   const isLast = currentStep === totalSteps - 1;
 
@@ -39,7 +41,7 @@ export default function OnboardingWizard({
             {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
           </div>
           <span className="text-xs font-medium text-muted-foreground">
-            Étape {currentStep + 1}/{totalSteps}
+            {tx('Étape')} {currentStep + 1}/{totalSteps}
           </span>
         </div>
         <div className="mx-auto max-w-3xl px-4 pb-4">
@@ -66,22 +68,22 @@ export default function OnboardingWizard({
             onClick={onPrev}
             disabled={currentStep === 0 || isSubmitting}
           >
-            <ArrowLeft className="mr-2 h-4 w-4" /> Précédent
+            <ArrowLeft className="mr-2 h-4 w-4" /> {tx('Précédent')}
           </Button>
           {isLast ? (
             <Button type="button" onClick={onFinish} disabled={isSubmitting || !canProceed}>
               {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
-              Terminer
+              {tx('Terminer')}
             </Button>
           ) : (
             <Button type="button" onClick={onNext} disabled={isSubmitting || !canProceed}>
               {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Suivant <ArrowRight className="ml-2 h-4 w-4" />
+              {tx('Suivant')} <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           )}
         </div>
         <p className="mt-4 text-center text-xs text-muted-foreground">
-          Vos réponses sont sauvegardées automatiquement.
+          {tx('Vos réponses sont sauvegardées automatiquement.')}
         </p>
       </main>
     </div>

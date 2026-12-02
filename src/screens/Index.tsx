@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { Button } from '@/src/components/ui/button';
 import { GraduationCap, Users, Shield, Sparkles, Globe, ArrowRight, Star, BookOpen, User, Heart, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useLanguage } from '@/src/i18n/LanguageContext';
+import { PageLoader } from '@/src/components/ui/loading';
 import { useAuth } from '@/src/hooks/useAuth';
 import LanguageSwitcher from '@/src/components/LanguageSwitcher';
 const logo = "/logo.png";
@@ -15,7 +16,7 @@ export default function Index() {
   const { t } = useLanguage();
   const { user, loading } = useAuth();
 
-  if (loading) return <div className="flex h-dvh items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" /></div>;
+  if (loading) return <PageLoader />;
   if (!loading && user) return <Navigate to="/dashboard" replace />;
 
   const features = [

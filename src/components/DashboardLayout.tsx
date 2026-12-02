@@ -17,6 +17,7 @@ import {
   HeartHandshake, Megaphone, UserCheck, LifeBuoy, Video, UsersRound, CalendarCheck, Ellipsis,
 } from 'lucide-react';
 import Image from 'next/image';
+import { useDisplayName } from '@/src/hooks/useProfile';
 
 interface NavItem {
   labelKey: string;
@@ -122,6 +123,7 @@ function useIsDesktop() {
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, role, signOut: handleSignOut } = useAuth();
   useApplySignupProfile(user, role);
+  const displayName = useDisplayName('—');
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -235,7 +237,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-foreground">
-                {user?.user_metadata?.full_name || 'User'}
+                {displayName}
               </p>
               <span className={cn('inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium', roleColor[role ?? 'student'])}>
                 {roleLabel}

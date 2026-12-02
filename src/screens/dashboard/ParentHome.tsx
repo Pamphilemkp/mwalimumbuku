@@ -10,10 +10,12 @@ import { Skeleton } from '@/src/components/ui/skeleton';
 import { Progress } from '@/src/components/ui/progress';
 import { motion } from 'framer-motion';
 import { useLanguage } from '@/src/i18n/LanguageContext';
+import { useDisplayName } from '@/src/hooks/useProfile';
 
 export default function ParentHome() {
+  const displayName = useDisplayName('Parent');
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { t, tx } = useLanguage();
 
   const { data: children, isLoading: loadingChildren } = useQuery({
     queryKey: ['parent-children', user?.id],
@@ -67,7 +69,7 @@ export default function ParentHome() {
     <div className="space-y-8">
       <div>
         <h1 className="font-display text-3xl font-bold text-foreground">
-          {t.parentHome.welcome}, {user?.user_metadata?.full_name || 'Parent'} !
+          {t.parentHome.welcome}, {displayName} !
         </h1>
         <p className="mt-1 text-muted-foreground">{t.parentHome.monitorDesc}</p>
       </div>
@@ -115,7 +117,7 @@ export default function ParentHome() {
                     <Users className="h-5 w-5 text-secondary" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-display text-lg font-semibold text-foreground">{child.profiles?.full_name || 'Élève'}</h3>
+                    <h3 className="font-display text-lg font-semibold text-foreground">{child.profiles?.full_name || tx('Élève')}</h3>
                     <p className="text-xs text-muted-foreground">
                       {childEnrollments.length} {t.courses.toLowerCase()} · {total} exercices
                     </p>

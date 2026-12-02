@@ -101,6 +101,7 @@ export type Database = {
           due_date: string
           id: string
           title: string
+          allow_late_submission: boolean
         }
         Insert: {
           allow_resubmit?: boolean
@@ -110,6 +111,7 @@ export type Database = {
           due_date: string
           id?: string
           title: string
+          allow_late_submission?: boolean
         }
         Update: {
           allow_resubmit?: boolean
@@ -119,6 +121,7 @@ export type Database = {
           due_date?: string
           id?: string
           title?: string
+          allow_late_submission?: boolean
         }
         Relationships: [
           {
@@ -537,6 +540,7 @@ export type Database = {
           teacher_comment: string | null
           updated_at: string
           user_id: string
+          is_late: boolean
         }
         Insert: {
           assignment_id: string
@@ -549,6 +553,7 @@ export type Database = {
           teacher_comment?: string | null
           updated_at?: string
           user_id: string
+          is_late?: boolean
         }
         Update: {
           assignment_id?: string
@@ -561,6 +566,7 @@ export type Database = {
           teacher_comment?: string | null
           updated_at?: string
           user_id?: string
+          is_late?: boolean
         }
         Relationships: [
           {

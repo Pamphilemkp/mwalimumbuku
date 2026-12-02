@@ -6,7 +6,8 @@ import { supabase } from '@/src/integrations/supabase/client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
-import { Upload, Loader2 } from 'lucide-react';
+import { Upload } from 'lucide-react';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 import { toast } from '@/src/components/ui/sonner';
 import { validateHomeworkFile } from '@/lib/assessment/files';
 import { errorMessage } from '@/src/lib/errors';
@@ -20,10 +21,11 @@ export default function HomeworkUpload({ assignmentId, onUploaded }: HomeworkUpl
   const { user } = useAuth();
   const qc = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
+  const { t } = useLanguage();
 
   const upload = useMutation({
     mutationFn: async () => {
-      if (!file || !user) throw new Error('No file selected');
+      if (!file || !user) throw new Error(t.homework.chooseFile);
 
       const extension = file.name.split('.').pop()?.toLowerCase() ?? 'pdf';
       const decision = validateHomeworkFile({
@@ -35,12 +37,16 @@ export default function HomeworkUpload({ assignmentId, onUploaded }: HomeworkUpl
         assignmentId,
         objectName: `${Date.now()}.${extension}`,
       });
-      if (!decision.ok) throw new Error('Choose a PDF or image under 5 MB.');
+      if (!decision.ok) throw new Error(t.homework.chooseFile);
 
       const { error: uploadErr } = await supabase.storage
         .from('homework-files')
         .upload(decision.path, file);
-      if (uploadErr) throw uploadErr;
+      if (uploadErr) {
+        // The storage policy refuses uploads for an assignment whose deadline has passed.
+        if (/row-level security|violates|not authorized|403|Unauthorized/i.test(uploadErr.message)) throw new Error(t.homework.closedError);
+        throw uploadErr;
+      }
 
       const { error } = await supabase.from('homework_submissions').insert({
         assignment_id: assignmentId,
@@ -49,6 +55,7 @@ export default function HomeworkUpload({ assignmentId, onUploaded }: HomeworkUpl
         file_name: file.name,
       });
       if (error) {
+        if (/submissions are closed/i.test(error.message)) throw new Error(t.homework.closedError);
         const { data: saved } = await supabase
           .from('homework_submissions')
           .select('id')
@@ -60,7 +67,7 @@ export default function HomeworkUpload({ assignmentId, onUploaded }: HomeworkUpl
       }
     },
     onSuccess: () => {
-      toast.success('Devoir soumis avec succès !');
+      toast.success(t.homework.success);
       setFile(null);
       qc.invalidateQueries({ queryKey: ['homework-submissions'] });
       onUploaded?.();
@@ -69,7 +76,7 @@ export default function HomeworkUpload({ assignmentId, onUploaded }: HomeworkUpl
   });
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
       <div className="relative flex-1">
         <Input
           type="file"
@@ -80,15 +87,12 @@ export default function HomeworkUpload({ assignmentId, onUploaded }: HomeworkUpl
       </div>
       <Button
         onClick={() => upload.mutate()}
-        disabled={!file || upload.isPending}
+        disabled={!file}
+        loading={upload.isPending}
         className="gap-2 shrink-0"
       >
-        {upload.isPending ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : (
-          <Upload className="h-4 w-4" />
-        )}
-        Soumettre
+        {upload.isPending ? null : <Upload className="h-4 w-4" />}
+        {upload.isPending ? t.loadState.uploading : t.homework.send}
       </Button>
     </div>
   );

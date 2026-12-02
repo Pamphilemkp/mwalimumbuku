@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { supabase } from '@/src/integrations/supabase/client';
 import { Plus, LifeBuoy } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 const CATEGORY_LABEL: Record<string, string> = {
   technical_issue: 'Problème technique', learning_difficulty: 'Difficulté d\'apprentissage',
@@ -27,6 +28,7 @@ const PRIORITY_COLOR: Record<string, string> = {
 };
 
 export default function SupportPage() {
+  const { tr, tx } = useLanguage();
   const { role } = useAuth();
   const isStaff = role === 'admin' || role === 'teacher';
   const { tickets } = useTickets(isStaff);
@@ -52,12 +54,12 @@ export default function SupportPage() {
             <LifeBuoy className="h-6 w-6 text-primary" /> Contactez-nous
           </h1>
           <p className="text-sm text-muted-foreground">
-            {isStaff ? 'Les demandes de votre périmètre. La liste se met à jour quand vous revenez sur cette page.' : 'Posez vos questions. La liste se met à jour quand vous revenez sur cette page.'}
+            {tx(isStaff ? 'Les demandes de votre périmètre. La liste se met à jour quand vous revenez sur cette page.' : 'Posez vos questions. La liste se met à jour quand vous revenez sur cette page.')}
           </p>
         </div>
         {!isStaff && (
           <NewTicketDialog onCreated={(id) => setActiveId(id)}>
-            <Button><Plus className="mr-1 h-4 w-4" /> Nouveau ticket</Button>
+            <Button><Plus className="mr-1 h-4 w-4" /> {tr("Nouveau ticket", "New ticket")}</Button>
           </NewTicketDialog>
         )}
       </div>
@@ -68,14 +70,14 @@ export default function SupportPage() {
             <Select value={filter} onValueChange={setFilter}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Tous</SelectItem>
-                {Object.entries(STATUS_LABEL).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
+                <SelectItem value="all">{tr("Tous", "All")}</SelectItem>
+                {Object.entries(STATUS_LABEL).map(([k, v]) => <SelectItem key={k} value={k}>{tx(v)}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
           <div className="max-h-[70vh] overflow-y-auto">
             {filtered.length === 0 && (
-              <p className="p-6 text-center text-sm text-muted-foreground">Aucun ticket</p>
+              <p className="p-6 text-center text-sm text-muted-foreground">{tr("Aucun ticket", "No tickets")}</p>
             )}
             {filtered.map((t) => (
               <button key={t.id} onClick={() => setActiveId(t.id)}
@@ -86,8 +88,8 @@ export default function SupportPage() {
                   <Badge className={cn('text-[10px]', PRIORITY_COLOR[t.priority])} variant="outline">{t.priority}</Badge>
                 </div>
                 <div className="mt-1 flex items-center justify-between text-[11px] text-muted-foreground">
-                  <span>{CATEGORY_LABEL[t.category]}</span>
-                  <span>{STATUS_LABEL[t.status]}</span>
+                  <span>{tx(CATEGORY_LABEL[t.category])}</span>
+                  <span>{tx(STATUS_LABEL[t.status])}</span>
                 </div>
                 <p className="mt-0.5 text-[10px] text-muted-foreground">{new Date(t.last_message_at).toLocaleString()}</p>
               </button>
@@ -102,7 +104,7 @@ export default function SupportPage() {
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{active.subject}</p>
                   <p className="text-xs text-muted-foreground">
-                    {CATEGORY_LABEL[active.category]} · Priorité {active.priority}
+                    {tx(CATEGORY_LABEL[active.category])} · {tx('Priorité')} {active.priority}
                   </p>
                 </div>
                 {isStaff && (
@@ -110,16 +112,16 @@ export default function SupportPage() {
                     <Select value={active.priority} onValueChange={(v) => updateTicket(active.id, { priority: v as SupportPriority })}>
                       <SelectTrigger className="h-8 w-28"><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="low">Faible</SelectItem>
-                        <SelectItem value="normal">Normale</SelectItem>
-                        <SelectItem value="high">Élevée</SelectItem>
-                        <SelectItem value="urgent">Urgente</SelectItem>
+                        <SelectItem value="low">{tr("Faible", "Low")}</SelectItem>
+                        <SelectItem value="normal">{tr("Normale", "Normal")}</SelectItem>
+                        <SelectItem value="high">{tx("Élevée")}</SelectItem>
+                        <SelectItem value="urgent">{tr("Urgente", "Urgent")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <Select value={active.status} onValueChange={(v) => updateTicket(active.id, { status: v as SupportStatus })}>
                       <SelectTrigger className="h-8 w-32"><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        {Object.entries(STATUS_LABEL).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
+                        {Object.entries(STATUS_LABEL).map(([k, v]) => <SelectItem key={k} value={k}>{tx(v)}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   </div>
@@ -131,7 +133,7 @@ export default function SupportPage() {
             </>
           ) : (
             <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
-              Sélectionnez un ticket pour commencer la conversation
+              {tx('Sélectionnez un ticket pour commencer la conversation')}
             </div>
           )}
         </div>

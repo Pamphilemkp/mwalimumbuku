@@ -12,6 +12,7 @@ import {
   HeartHandshake, Sparkles, TrendingUp, MessageSquare, BookOpen,
   Smile, AlertCircle, Lightbulb, ArrowRight,
 } from 'lucide-react';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 const tips = [
   "Établissez une routine quotidienne d'étude calme et régulière.",
@@ -30,6 +31,7 @@ const strategies = [
 ];
 
 export default function ParentRolePage() {
+  const { tr, tx } = useLanguage();
   const { user } = useAuth();
 
   const { data: children } = useQuery({
@@ -60,8 +62,8 @@ export default function ParentRolePage() {
             <HeartHandshake className="h-6 w-6 text-primary" />
           </div>
           <div>
-            <h1 className="font-display text-2xl font-bold text-foreground">Mon rôle en tant que parent</h1>
-            <p className="text-sm text-muted-foreground">Comprendre, accompagner, encourager votre enfant.</p>
+            <h1 className="font-display text-2xl font-bold text-foreground">{tr("Mon rôle en tant que parent", "My role as a parent")}</h1>
+            <p className="text-sm text-muted-foreground">{tr("Comprendre, accompagner, encourager votre enfant.", "Understand, support and encourage your child.")}</p>
           </div>
         </div>
       </motion.div>
@@ -69,7 +71,7 @@ export default function ParentRolePage() {
       {/* Children weaknesses */}
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
-          <AlertCircle className="h-5 w-5 text-accent" /> Ce que votre enfant doit améliorer
+          <AlertCircle className="h-5 w-5 text-accent" /> {tx('Ce que votre enfant doit améliorer')}
         </h2>
         {children && children.length > 0 ? (
           <div className="grid gap-3 sm:grid-cols-2">
@@ -78,15 +80,15 @@ export default function ParentRolePage() {
                 <h3 className="font-medium text-foreground">{c.full_name}</h3>
                 {c.class_level && <p className="text-xs text-muted-foreground">{c.class_level}</p>}
                 {c.weaknesses && (
-                  <div className="mt-2"><Badge variant="secondary">Points faibles</Badge>
+                  <div className="mt-2"><Badge variant="secondary">{tr("Points faibles", "Weak points")}</Badge>
                     <p className="mt-1 text-sm">{c.weaknesses}</p></div>
                 )}
                 {c.learning_difficulties && (
-                  <div className="mt-2"><Badge variant="outline">Difficultés</Badge>
+                  <div className="mt-2"><Badge variant="outline">{tr("Difficultés", "Difficulties")}</Badge>
                     <p className="mt-1 text-sm">{c.learning_difficulties}</p></div>
                 )}
                 {c.goals && (
-                  <div className="mt-2"><Badge>Objectifs</Badge>
+                  <div className="mt-2"><Badge>{tr("Objectifs", "Objectives")}</Badge>
                     <p className="mt-1 text-sm">{c.goals}</p></div>
                 )}
               </Card>
@@ -94,7 +96,7 @@ export default function ParentRolePage() {
           </div>
         ) : (
           <Card className="p-4 text-sm text-muted-foreground">
-            Aucun enfant déclaré. <Link to="/onboarding/parent" className="text-primary underline">Compléter votre profil</Link>
+            Aucun enfant déclaré. <Link to="/onboarding/parent" className="text-primary underline">{tr("Compléter votre profil", "Complete your profile")}</Link>
           </Card>
         )}
       </section>
@@ -107,7 +109,7 @@ export default function ParentRolePage() {
         <div className="grid gap-2 sm:grid-cols-2">
           {tips.map((t, i) => (
             <div key={i} className="flex items-start gap-2 rounded-lg border border-border bg-card p-3 text-sm">
-              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> {t}
+              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> {tx(t)}
             </div>
           ))}
         </div>
@@ -116,13 +118,13 @@ export default function ParentRolePage() {
       {/* Strategies */}
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
-          <Lightbulb className="h-5 w-5 text-accent" /> Stratégies d&apos;apprentissage
+          <Lightbulb className="h-5 w-5 text-accent" /> {tx("Stratégies d'apprentissage")}
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {strategies.map((s, i) => (
             <Card key={i} className="p-4">
-              <h3 className="font-medium">{s.title}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{s.body}</p>
+              <h3 className="font-medium">{tx(s.title)}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{tx(s.body)}</p>
             </Card>
           ))}
         </div>
@@ -131,7 +133,7 @@ export default function ParentRolePage() {
       {/* Teacher messages */}
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
-          <MessageSquare className="h-5 w-5 text-primary" /> Messages récents des enseignants
+          <MessageSquare className="h-5 w-5 text-primary" /> {tx('Messages récents des enseignants')}
         </h2>
         {recentMsgs && recentMsgs.length > 0 ? (
           <div className="space-y-2">
@@ -140,9 +142,9 @@ export default function ParentRolePage() {
             ))}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">Aucun message pour le moment.</p>
+          <p className="text-sm text-muted-foreground">{tr("Aucun message pour le moment.", "No messages yet.")}</p>
         )}
-        <Link to="/dashboard/messages"><Button variant="outline" size="sm">Voir tous les messages <ArrowRight className="ml-1 h-3 w-3" /></Button></Link>
+        <Link to="/dashboard/messages"><Button variant="outline" size="sm">{tr("Voir tous les messages", "See all messages")} <ArrowRight className="ml-1 h-3 w-3" /></Button></Link>
       </section>
 
       {/* Quick links */}
@@ -150,22 +152,22 @@ export default function ParentRolePage() {
         <Link to="/dashboard/child-progress">
           <Card className="p-4 hover:border-primary transition">
             <TrendingUp className="h-5 w-5 text-primary" />
-            <h3 className="mt-2 font-medium">Progrès académiques</h3>
-            <p className="text-xs text-muted-foreground">Suivez les résultats de vos enfants.</p>
+            <h3 className="mt-2 font-medium">{tr("Progrès académiques", "Academic progress")}</h3>
+            <p className="text-xs text-muted-foreground">{tr("Suivez les résultats de vos enfants.", "Follow your children's results.")}</p>
           </Card>
         </Link>
         <Link to="/dashboard/courses">
           <Card className="p-4 hover:border-primary transition">
             <BookOpen className="h-5 w-5 text-primary" />
-            <h3 className="mt-2 font-medium">Cours recommandés</h3>
-            <p className="text-xs text-muted-foreground">Découvrez les ressources pédagogiques.</p>
+            <h3 className="mt-2 font-medium">{tr("Cours recommandés", "Recommended courses")}</h3>
+            <p className="text-xs text-muted-foreground">{tr("Découvrez les ressources pédagogiques.", "Explore the learning resources.")}</p>
           </Card>
         </Link>
         <Link to="/dashboard/children">
           <Card className="p-4 hover:border-primary transition">
             <Smile className="h-5 w-5 text-primary" />
-            <h3 className="mt-2 font-medium">Mes enfants</h3>
-            <p className="text-xs text-muted-foreground">Gérer les comptes et observations.</p>
+            <h3 className="mt-2 font-medium">{tr("Mes enfants", "My children")}</h3>
+            <p className="text-xs text-muted-foreground">{tr("Gérer les comptes et observations.", "Manage accounts and observations.")}</p>
           </Card>
         </Link>
       </section>

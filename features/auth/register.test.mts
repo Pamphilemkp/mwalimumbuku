@@ -94,4 +94,30 @@ describe("runRegister", () => {
     assert.equal(plain.status, "accepted");
     assert.equal(seen, null);
   });
+
+  it("does not say a confirmation e-mail is on its way when Supabase's e-mail rate limit is reached", async () => {
+    const result = await runRegister(
+      {
+        consume: () => ({ allowed: true }),
+        signUp: async () => ({ error: { name: "AuthApiError", status: 429 } }),
+      },
+      { role: "student", email: "a@example.com", password: "correct-horse-1", fullName: "Ada Lovelace", address: "1.1.1.9", redirectTo: "https://staging.example/auth/confirmed" },
+    );
+    assert.equal(result.status, "failed");
+    if (result.status === "failed") assert.equal(result.code, "limited");
+  });
+
+  it("names the cause when Supabase reports that the e-mail or the database step failed", async () => {
+    const run = (detail: string) =>
+      runRegister(
+        { consume: () => ({ allowed: true }), signUp: async () => ({ error: { name: "AuthApiError", status: 500, code: "unexpected_failure", detail } }) },
+        { role: "student", email: "a@example.com", password: "correct-horse-1", fullName: "Ada Lovelace", address: "1.1.1.8", redirectTo: "https://staging.example/auth/confirmed" },
+      );
+    const mail = await run("Error sending confirmation email");
+    const database = await run("Database error saving new user");
+    const other = await run("something else");
+    assert.match(mail.status === "failed" ? mail.message : "", /confirmation e-mail could not be sent/);
+    assert.match(database.status === "failed" ? database.message : "", /server setup problem/);
+    assert.match(other.status === "failed" ? other.message : "", /unavailable right now/);
+  });
 });

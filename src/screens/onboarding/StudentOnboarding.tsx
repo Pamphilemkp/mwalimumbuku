@@ -15,6 +15,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { errorMessage } from '@/src/lib/errors';
 import { mergeKnown } from '@/src/lib/form';
 import { ageInYears } from '@/src/lib/time';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 const STEPS = ['Identité', 'Coordonnées', 'École', 'Objectifs', 'Tuteur'];
 
@@ -29,6 +30,7 @@ const DEFAULTS = {
 type FormState = typeof DEFAULTS;
 
 export default function StudentOnboarding() {
+  const { tr, tx } = useLanguage();
   const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -95,13 +97,13 @@ export default function StudentOnboarding() {
 
       if (complete) {
         await qc.invalidateQueries({ queryKey: ['onboarding-status'] });
-        toast.success('Profil complété !');
+        toast.success(tr("Profil complété !", tr("Profil complété !", "Profile completed!")));
         navigate('/dashboard');
       } else {
         setStep(nextStep);
       }
     } catch (err: unknown) {
-      toast.error(errorMessage(err, 'Erreur lors de la sauvegarde'));
+      toast.error(errorMessage(err, tr("Erreur lors de la sauvegarde", "Error while saving")));
     } finally {
       setSaving(false);
     }
@@ -116,11 +118,11 @@ export default function StudentOnboarding() {
 
   return (
     <OnboardingWizard
-      title="Bienvenue, futur élève"
-      subtitle="Personnalisons ton expérience d'apprentissage"
+      title={tr("Bienvenue, futur élève", "Welcome, future student")}
+      subtitle={tx("Personnalisons ton expérience d'apprentissage")}
       currentStep={step}
       totalSteps={STEPS.length}
-      stepTitle={STEPS[step]}
+      stepTitle={tx(STEPS[step])}
       canProceed={Boolean(validate())}
       isSubmitting={saving}
       onPrev={() => setStep((s) => Math.max(0, s - 1))}
@@ -131,48 +133,48 @@ export default function StudentOnboarding() {
         <>
           <AvatarUpload value={data.avatar_url} onChange={(u) => set('avatar_url', u)} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2"><Label>Nom complet *</Label>
+            <div className="sm:col-span-2"><Label>{tr("Nom complet *", "Full name *")}</Label>
               <Input value={data.full_name} onChange={(e) => set('full_name', e.target.value)} placeholder="Jean Dupont" /></div>
-            <div><Label>Genre</Label>
+            <div><Label>{tr("Genre", "Gender")}</Label>
               <Select value={data.gender} onValueChange={(v) => set('gender', v)}>
-                <SelectTrigger><SelectValue placeholder="Choisir" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder={tr("Choisir", "Choose")} /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="male">Masculin</SelectItem>
-                  <SelectItem value="female">Féminin</SelectItem>
-                  <SelectItem value="other">Autre</SelectItem>
+                  <SelectItem value="male">{tr("Masculin", "Male")}</SelectItem>
+                  <SelectItem value="female">{tr("Féminin", "Female")}</SelectItem>
+                  <SelectItem value="other">{tr("Autre", "Other")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <div><Label>Date de naissance</Label>
+            <div><Label>{tr("Date de naissance", "Date of birth")}</Label>
               <Input type="date" value={data.date_of_birth} onChange={(e) => set('date_of_birth', e.target.value)} />
-              {data.date_of_birth && <p className="mt-1 text-xs text-muted-foreground">Âge : {computeAge(data.date_of_birth)} ans</p>}
+              {data.date_of_birth && <p className="mt-1 text-xs text-muted-foreground">{tx('Âge :')} {computeAge(data.date_of_birth)} {tx('ans')}</p>}
             </div>
           </div>
         </>
       )}
       {step === 1 && (
         <div className="grid gap-4 sm:grid-cols-2">
-          <div><Label>Téléphone *</Label><Input value={data.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+243…" /></div>
-          <div><Label>Pays</Label><Input value={data.country} onChange={(e) => set('country', e.target.value)} /></div>
-          <div><Label>Ville *</Label><Input value={data.city} onChange={(e) => set('city', e.target.value)} /></div>
-          <div className="sm:col-span-2"><Label>Adresse</Label><Input value={data.address} onChange={(e) => set('address', e.target.value)} /></div>
-          <div><Label>Contact d&apos;urgence — nom</Label><Input value={data.emergency_contact_name} onChange={(e) => set('emergency_contact_name', e.target.value)} /></div>
-          <div><Label>Contact d&apos;urgence — téléphone</Label><Input value={data.emergency_contact_phone} onChange={(e) => set('emergency_contact_phone', e.target.value)} /></div>
+          <div><Label>{tr("Téléphone *", "Phone *")}</Label><Input value={data.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+243…" /></div>
+          <div><Label>{tr("Pays", "Country")}</Label><Input value={data.country} onChange={(e) => set('country', e.target.value)} /></div>
+          <div><Label>{tr("Ville *", "City *")}</Label><Input value={data.city} onChange={(e) => set('city', e.target.value)} /></div>
+          <div className="sm:col-span-2"><Label>{tr("Adresse", "Address")}</Label><Input value={data.address} onChange={(e) => set('address', e.target.value)} /></div>
+          <div><Label>{tr("Contact d'urgence — nom", "Emergency contact — name")}</Label><Input value={data.emergency_contact_name} onChange={(e) => set('emergency_contact_name', e.target.value)} /></div>
+          <div><Label>{tr("Contact d'urgence — téléphone", "Emergency contact — phone")}</Label><Input value={data.emergency_contact_phone} onChange={(e) => set('emergency_contact_phone', e.target.value)} /></div>
         </div>
       )}
       {step === 2 && (
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="sm:col-span-2"><Label>Nom de l&apos;école *</Label><Input value={data.school_name} onChange={(e) => set('school_name', e.target.value)} /></div>
-          <div><Label>ID élève (optionnel)</Label><Input value={data.student_id_external} onChange={(e) => set('student_id_external', e.target.value)} /></div>
-          <div><Label>Classe / Niveau *</Label><Input value={data.class_level} onChange={(e) => set('class_level', e.target.value)} placeholder="ex. 5ème" /></div>
-          <div className="sm:col-span-2"><Label>Langue d&apos;apprentissage préférée</Label>
+          <div className="sm:col-span-2"><Label>{tr("Nom de l'école *", "School name *")}</Label><Input value={data.school_name} onChange={(e) => set('school_name', e.target.value)} /></div>
+          <div><Label>{tr("ID élève (optionnel)", "Student ID (optional)")}</Label><Input value={data.student_id_external} onChange={(e) => set('student_id_external', e.target.value)} /></div>
+          <div><Label>{tr("Classe / Niveau *", "Class / Level *")}</Label><Input value={data.class_level} onChange={(e) => set('class_level', e.target.value)} placeholder={tr("ex. 5ème", "e.g. Grade 8")} /></div>
+          <div className="sm:col-span-2"><Label>{tr("Langue d'apprentissage préférée", "Preferred learning language")}</Label>
             <Select value={data.learning_language} onValueChange={(v) => set('learning_language', v)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="fr">Français</SelectItem>
-                <SelectItem value="en">Anglais</SelectItem>
-                <SelectItem value="sw">Swahili</SelectItem>
-                <SelectItem value="ln">Lingala</SelectItem>
+                <SelectItem value="fr">{tr("Français", "French")}</SelectItem>
+                <SelectItem value="en">{tr("Anglais", "English")}</SelectItem>
+                <SelectItem value="sw">{tr("Swahili", "Swahili")}</SelectItem>
+                <SelectItem value="ln">{tr("Lingala", "Lingala")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -180,19 +182,19 @@ export default function StudentOnboarding() {
       )}
       {step === 3 && (
         <div className="space-y-4">
-          <div><Label>Objectifs académiques</Label>
-            <Textarea rows={3} value={data.academic_goals} onChange={(e) => set('academic_goals', e.target.value)} placeholder="Que veux-tu accomplir cette année ?" /></div>
-          <div><Label>Matières d&apos;intérêt (séparées par virgules)</Label>
-            <Input value={data.subjects_of_interest} onChange={(e) => set('subjects_of_interest', e.target.value)} placeholder="Maths, Sciences, Histoire" /></div>
-          <div><Label>Matières à renforcer</Label>
-            <Input value={data.weak_subjects} onChange={(e) => set('weak_subjects', e.target.value)} placeholder="Français, Anglais" /></div>
+          <div><Label>{tr("Objectifs académiques", "Academic goals")}</Label>
+            <Textarea rows={3} value={data.academic_goals} onChange={(e) => set('academic_goals', e.target.value)} placeholder={tr("Que veux-tu accomplir cette année ?", "What do you want to achieve this year?")} /></div>
+          <div><Label>{tr("Matières d'intérêt (séparées par virgules)", "Subjects of interest (comma separated)")}</Label>
+            <Input value={data.subjects_of_interest} onChange={(e) => set('subjects_of_interest', e.target.value)} placeholder={tr("Maths, Sciences, Histoire", "Maths, Sciences, History")} /></div>
+          <div><Label>{tr("Matières à renforcer", "Subjects to strengthen")}</Label>
+            <Input value={data.weak_subjects} onChange={(e) => set('weak_subjects', e.target.value)} placeholder={tr("Français, Anglais", "French, English")} /></div>
         </div>
       )}
       {step === 4 && (
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="sm:col-span-2"><Label>Nom du parent / tuteur</Label><Input value={data.guardian_name} onChange={(e) => set('guardian_name', e.target.value)} /></div>
-          <div><Label>Téléphone tuteur</Label><Input value={data.guardian_phone} onChange={(e) => set('guardian_phone', e.target.value)} /></div>
-          <div><Label>Email tuteur</Label><Input type="email" value={data.guardian_email} onChange={(e) => set('guardian_email', e.target.value)} /></div>
+          <div className="sm:col-span-2"><Label>{tr("Nom du parent / tuteur", "Parent / guardian name")}</Label><Input value={data.guardian_name} onChange={(e) => set('guardian_name', e.target.value)} /></div>
+          <div><Label>{tr("Téléphone tuteur", "Guardian phone")}</Label><Input value={data.guardian_phone} onChange={(e) => set('guardian_phone', e.target.value)} /></div>
+          <div><Label>{tr("Email tuteur", "Guardian email")}</Label><Input type="email" value={data.guardian_email} onChange={(e) => set('guardian_email', e.target.value)} /></div>
         </div>
       )}
     </OnboardingWizard>

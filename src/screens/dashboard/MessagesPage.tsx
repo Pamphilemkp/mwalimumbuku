@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { sendMessageAction } from '@/features/portals/actions';
 import { missingSchema } from '@/lib/portals/schema';
 import { useAuth } from '@/src/hooks/useAuth';
@@ -17,6 +17,8 @@ import { cn } from '@/src/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
 import { fr, enUS } from 'date-fns/locale';
 import { errorMessage } from '@/src/lib/errors';
+import { useRealtime } from '@/src/hooks/useRealtime';
+import { useDelayedFlag } from '@/src/components/ui/loading';
 
 export default function MessagesPage() {
   const { user } = useAuth();
@@ -27,6 +29,19 @@ export default function MessagesPage() {
   const [message, setMessage] = useState('');
   const [search, setSearch] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // New messages arrive through a live channel; the slower poll below is only a safety net.
+  const refreshMessages = useCallback(() => {
+    void qc.invalidateQueries({ queryKey: ['messages'] });
+    void qc.invalidateQueries({ queryKey: ['conversations'] });
+  }, [qc]);
+  const live = useRealtime(
+    'messages',
+    user ? [{ table: 'messages', filter: `receiver_id=eq.${user.id}` }, { table: 'messages', filter: `sender_id=eq.${user.id}` }] : [],
+    refreshMessages,
+    !!user,
+  );
+  const showPaused = useDelayedFlag(!live, 4000);
 
   const { data: conversations, isLoading } = useQuery({
     queryKey: ['conversations', user?.id],
@@ -51,7 +66,7 @@ export default function MessagesPage() {
       }).sort((a, b) => new Date(b.lastAt).getTime() - new Date(a.lastAt).getTime());
     },
     enabled: !!user,
-    refetchInterval: 15000,
+    refetchInterval: live ? 60000 : 15000,
     refetchOnWindowFocus: true,
   });
 
@@ -66,7 +81,7 @@ export default function MessagesPage() {
       return data;
     },
     enabled: !!selectedContact,
-    refetchInterval: 15000,
+    refetchInterval: live ? 60000 : 15000,
     refetchOnWindowFocus: true,
   });
 
@@ -102,7 +117,7 @@ export default function MessagesPage() {
       <div className={cn(selectedContact && 'hidden lg:block')}>
         <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">{t.messages.title}</h1>
         <p className="mt-1 text-muted-foreground">{t.messages.subtitle}</p>
-        <p className="mt-1 text-xs text-muted-foreground">{lang === 'fr' ? 'La conversation se met à jour quand vous revenez sur cette page.' : 'The conversation refreshes when you return to this page.'}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{showPaused ? t.messages.livePaused : t.messages.liveOn}</p>
       </div>
       <div className="grid h-[calc(100dvh-11rem-env(safe-area-inset-bottom))] min-h-[22rem] gap-4 lg:h-[calc(100dvh-15rem)] lg:grid-cols-[300px_1fr]">
         <div className={cn('flex min-h-0 flex-col rounded-xl border border-border bg-card', selectedContact && 'hidden lg:flex')}>

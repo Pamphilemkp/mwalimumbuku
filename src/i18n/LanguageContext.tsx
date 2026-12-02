@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useSyncExternalStore, type ReactNode } from "react";
+import { translatePhrase } from "./phrases";
 import { translations, type Language, type TranslationKeys } from "./translations";
 
 const STORAGE_KEY = "mwalimu-lang";
@@ -24,10 +25,16 @@ const LanguageContext = createContext<{
   lang: Language;
   setLang: (lang: Language) => void;
   t: TranslationKeys;
+  /** Inline pair for short labels: `tr('Enregistrer', 'Save')`. */
+  tr: (fr: string, en: string) => string;
+  /** Looks a fixed French or English phrase up in the shared table. */
+  tx: (text: string) => string;
 }>({
   lang: "fr",
   setLang: () => {},
   t: translations.fr,
+  tr: (fr) => fr,
+  tx: (text) => text,
 });
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -38,7 +45,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     window.dispatchEvent(new Event(CHANGE_EVENT));
   }, []);
 
-  return <LanguageContext.Provider value={{ lang, setLang, t: translations[lang] }}>{children}</LanguageContext.Provider>;
+  const tr = useCallback((fr: string, en: string) => (lang === "fr" ? fr : en), [lang]);
+
+  const tx = useCallback((text: string) => translatePhrase(text, lang), [lang]);
+
+  return <LanguageContext.Provider value={{ lang, setLang, t: translations[lang], tr, tx }}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage() {

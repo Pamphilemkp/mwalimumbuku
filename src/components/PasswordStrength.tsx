@@ -10,14 +10,14 @@ interface Props {
 }
 
 export default function PasswordStrength({ password }: Props) {
-  const { t } = useLanguage();
+  const { t, tx } = useLanguage();
 
   const checks = useMemo(() => [
-    { label: t.auth.pwMin8 ?? '8+ caractères', met: password.length >= 8 },
+    { label: t.auth.pwMin8 ?? tx('8+ caractères'), met: password.length >= 8 },
     { label: t.auth.pwUppercase ?? 'Majuscule (A-Z)', met: /[A-Z]/.test(password) },
     { label: t.auth.pwLowercase ?? 'Minuscule (a-z)', met: /[a-z]/.test(password) },
     { label: t.auth.pwNumber ?? 'Chiffre (0-9)', met: /[0-9]/.test(password) },
-  ], [password, t]);
+  ], [password, t, tx]);
 
   const score = checks.filter(c => c.met).length;
   const strengthLabel = score <= 1 ? (t.auth.pwWeak ?? 'Faible') : score <= 2 ? (t.auth.pwFair ?? 'Moyen') : score <= 3 ? (t.auth.pwGood ?? 'Bon') : (t.auth.pwStrong ?? 'Fort');

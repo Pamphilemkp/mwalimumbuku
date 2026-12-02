@@ -1,7 +1,6 @@
 "use client";
 
 import { Link } from '@/src/lib/next-router';
-import { useAuth } from '@/src/hooks/useAuth';
 import { useTeacherCourses } from '@/src/hooks/useCourses';
 import { supabase } from '@/src/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
@@ -10,9 +9,10 @@ import { motion } from 'framer-motion';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import { cn } from '@/src/lib/utils';
+import { useDisplayName } from '@/src/hooks/useProfile';
 
 export default function TeacherHome() {
-  const { user } = useAuth();
+  const displayName = useDisplayName('Teacher');
   const { data: courses, isLoading } = useTeacherCourses();
   const { t } = useLanguage();
   const courseIds = courses?.map((c) => c.id) ?? [];
@@ -58,7 +58,7 @@ export default function TeacherHome() {
         <div className="relative z-10">
           <p className="text-sm font-medium text-muted-foreground">👋 {t.teacherHome.welcome}</p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground mt-1">
-            {user?.user_metadata?.full_name || 'Teacher'}
+            {displayName}
           </h1>
           <p className="mt-2 text-muted-foreground">{t.teacherHome.manageDesc}</p>
           {(courses?.length ?? 0) > 0 && (

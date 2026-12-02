@@ -18,6 +18,9 @@ copyFileSync(path.join(root, "e2e/games/harness-gamespage.tsx"), path.join(targe
 mkdirSync(path.join(target, "toolbox"), { recursive: true });
 copyFileSync(path.join(root, "e2e/games/harness-toolbox.tsx"), path.join(target, "toolbox/page.tsx"));
 
+mkdirSync(path.join(target, "phase20"), { recursive: true });
+copyFileSync(path.join(root, "e2e/mobile/harness-phase20.tsx"), path.join(target, "phase20/page.tsx"));
+
 const server = spawn("npx", ["next", "dev", "-p", port], {
   cwd: root,
   env: {

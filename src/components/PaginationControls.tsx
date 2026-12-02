@@ -2,6 +2,7 @@
 
 import { Button } from '@/src/components/ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 interface PaginationControlsProps {
   page: number;
@@ -17,6 +18,7 @@ interface PaginationControlsProps {
 export default function PaginationControls({
   page, totalPages, totalItems, canNext, canPrev, nextPage, prevPage, setPage,
 }: PaginationControlsProps) {
+  const { tx } = useLanguage();
   if (totalPages <= 1) return null;
 
   const getPageNumbers = () => {
@@ -36,7 +38,7 @@ export default function PaginationControls({
   return (
     <div className="flex items-center justify-between pt-4">
       <p className="text-xs text-muted-foreground">
-        {totalItems} élément{totalItems > 1 ? 's' : ''} · Page {page}/{totalPages}
+        {totalItems} {tx(totalItems > 1 ? 'éléments' : 'élément')} · Page {page}/{totalPages}
       </p>
       <div className="flex items-center gap-1">
         <Button variant="outline" size="icon" className="h-8 w-8" disabled={!canPrev} onClick={prevPage}>

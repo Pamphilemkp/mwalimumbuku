@@ -3,7 +3,7 @@ import type { RateLimiter } from "../../lib/auth/rate-limit.ts";
 import { destinationAfterLogin } from "../../lib/auth/access.ts";
 import { parseEmail, parsePasswordForSignIn } from "../../lib/auth/validation.ts";
 
-export type AuthFailure = { name?: string; status?: number };
+export type AuthFailure = { name?: string; status?: number; code?: string; detail?: string };
 
 export type SignInResult =
   | { status: "signed-in"; redirectTo: string }

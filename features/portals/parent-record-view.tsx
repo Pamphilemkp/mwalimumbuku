@@ -3,6 +3,7 @@
 import Link from "next/link";
 import PaginationControls from "@/src/components/PaginationControls";
 import { usePagination } from "@/src/hooks/usePagination";
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 export type ParentRecord = {
   homeworkUnavailable: boolean;
@@ -28,15 +29,16 @@ export function ParentRecordView({
   selectedId?: string;
   record: ParentRecord | null;
 }) {
+  const { tr } = useLanguage();
   const homework = usePagination(record?.homework, 6);
   const attendance = usePagination(record?.attendance, 8);
 
   return (
     <section className="space-y-4">
       <div>
-        <h2 className="font-display text-2xl font-bold">Dossier scolaire</h2>
+        <h2 className="font-display text-2xl font-bold">{tr("Dossier scolaire", "School record")}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Cours, devoirs, notes et présences des enfants liés à votre compte. La date de présence est le jour scolaire.
+          {tr("Cours, devoirs, notes et présences des enfants liés à votre compte. La date de présence est le jour scolaire.", "Courses, homework, grades and attendance of the children linked to your account. The attendance date is the school day.")}
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -57,8 +59,8 @@ export function ParentRecordView({
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           <article className="rounded-xl border border-border bg-card p-5">
-            <h3 className="font-display font-semibold">Cours et leçons</h3>
-            {record.courses.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Aucun cours inscrit.</p> : (
+            <h3 className="font-display font-semibold">{tr("Cours et leçons", "Courses and lessons")}</h3>
+            {record.courses.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">{tr("Aucun cours inscrit.", "No courses enrolled.")}</p> : (
               <ul className="mt-3 space-y-2 text-sm">
                 {record.courses.map((course) => (
                   <li key={course.id} className="rounded-lg border border-border px-3 py-2">
@@ -82,9 +84,9 @@ export function ParentRecordView({
             ) : null}
           </article>
           <article className="rounded-xl border border-border bg-card p-5">
-            <h3 className="font-display font-semibold">Devoirs et notes</h3>
-            {record.homeworkUnavailable ? <p className="mt-2 text-sm text-muted-foreground">Les devoirs sont indisponibles pour le moment.</p> : homework.totalItems === 0 ? (
-              <p className="mt-2 text-sm text-muted-foreground">Aucun devoir rendu.</p>
+            <h3 className="font-display font-semibold">{tr("Devoirs et notes", "Homework and grades")}</h3>
+            {record.homeworkUnavailable ? <p className="mt-2 text-sm text-muted-foreground">{tr("Les devoirs sont indisponibles pour le moment.", "Homework is unavailable right now.")}</p> : homework.totalItems === 0 ? (
+              <p className="mt-2 text-sm text-muted-foreground">{tr("Aucun devoir rendu.", "No homework handed in.")}</p>
             ) : (
               <ul className="mt-3 space-y-2 text-sm">
                 {homework.paginatedItems.map((item) => (
@@ -99,9 +101,9 @@ export function ParentRecordView({
             <PaginationControls {...homework} />
           </article>
           <article className="rounded-xl border border-border bg-card p-5">
-            <h3 className="font-display font-semibold">Présences</h3>
-            {record.attendanceUnavailable ? <p className="mt-2 text-sm text-muted-foreground">Le registre est indisponible pour le moment.</p> : attendance.totalItems === 0 ? (
-              <p className="mt-2 text-sm text-muted-foreground">Aucune présence enregistrée.</p>
+            <h3 className="font-display font-semibold">{tr("Présences", "Attendance")}</h3>
+            {record.attendanceUnavailable ? <p className="mt-2 text-sm text-muted-foreground">{tr("Le registre est indisponible pour le moment.", "The register is unavailable right now.")}</p> : attendance.totalItems === 0 ? (
+              <p className="mt-2 text-sm text-muted-foreground">{tr("Aucune présence enregistrée.", "No attendance recorded.")}</p>
             ) : (
               <ul className="mt-3 space-y-2 text-sm">
                 {attendance.paginatedItems.map((item) => (
@@ -114,8 +116,8 @@ export function ParentRecordView({
             <PaginationControls {...attendance} />
           </article>
           <article className="rounded-xl border border-border bg-card p-5">
-            <h3 className="font-display font-semibold">Retour des enseignants</h3>
-            {record.feedback.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Aucun retour enregistré.</p> : (
+            <h3 className="font-display font-semibold">{tr("Retour des enseignants", "Teacher feedback")}</h3>
+            {record.feedback.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">{tr("Aucun retour enregistré.", "No feedback recorded.")}</p> : (
               <ul className="mt-3 space-y-2 text-sm">
                 {record.feedback.map((item) => (
                   <li key={item.id} className="rounded-lg border border-border px-3 py-2">

@@ -17,8 +17,10 @@ import { motion } from 'framer-motion';
 import { usePagination } from '@/src/hooks/usePagination';
 import PaginationControls from '@/src/components/PaginationControls';
 import { errorMessage } from '@/src/lib/errors';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 export default function AdminCourses() {
+  const { tr, tx } = useLanguage();
   const qc = useQueryClient();
   const [assignDialog, setAssignDialog] = useState<string | null>(null);
   const [studentCode, setStudentCode] = useState('');
@@ -66,7 +68,7 @@ export default function AdminCourses() {
       const { error } = await supabase.from('courses').update({ is_published: publish }).eq('id', id);
       if (error) throw error;
     },
-    onSuccess: () => { toast.success('Statut mis à jour.'); qc.invalidateQueries({ queryKey: ['admin-all-courses'] }); },
+    onSuccess: () => { toast.success(tr("Statut mis à jour.", "Status updated.")); qc.invalidateQueries({ queryKey: ['admin-all-courses'] }); },
     onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
@@ -85,7 +87,7 @@ export default function AdminCourses() {
       const { error } = await supabase.from('courses').delete().eq('id', id);
       if (error) throw error;
     },
-    onSuccess: () => { toast.success('Cours supprimé.'); qc.invalidateQueries({ queryKey: ['admin-all-courses'] }); },
+    onSuccess: () => { toast.success(tr("Cours supprimé.", "Course deleted.")); qc.invalidateQueries({ queryKey: ['admin-all-courses'] }); },
     onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
@@ -100,12 +102,12 @@ export default function AdminCourses() {
         const { data: byName } = await supabase.from('profiles').select('user_id').ilike('full_name', `%${code}%`).limit(1).single();
         if (byName) userId = byName.user_id;
       }
-      if (!userId) throw new Error('Élève non trouvé. Utilisez le code STU-XXXX ou le nom.');
+      if (!userId) throw new Error(tx('Élève non trouvé. Utilisez le code STU-XXXX ou le nom.'));
       const { error } = await supabase.from('course_enrollments').insert({ course_id: courseId, user_id: userId });
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success('Élève inscrit au cours !');
+      toast.success(tr("Élève inscrit au cours !", "Student enrolled in the course!"));
       setStudentCode('');
       setAssignDialog(null);
       qc.invalidateQueries({ queryKey: ['admin-course-enrollments'] });
@@ -127,11 +129,11 @@ export default function AdminCourses() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold text-foreground">Gestion des Cours</h1>
+          <h1 className="font-display text-3xl font-bold text-foreground">{tr("Gestion des Cours", "Course management")}</h1>
           <p className="mt-1 text-muted-foreground">{courses?.length ?? 0} cours sur la plateforme.</p>
         </div>
         <Button asChild className="gap-2">
-          <Link to="/dashboard/create-course"><BookOpen className="h-4 w-4" /> Créer un cours</Link>
+          <Link to="/dashboard/create-course"><BookOpen className="h-4 w-4" /> {tr("Créer un cours", "Create a course")}</Link>
         </Button>
       </div>
 
@@ -143,7 +145,7 @@ export default function AdminCourses() {
       {filtered?.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20">
           <BookOpen className="mb-4 h-12 w-12 text-muted-foreground/40" />
-          <p className="text-muted-foreground">Aucun cours trouvé.</p>
+          <p className="text-muted-foreground">{tr("Aucun cours trouvé.", "No courses found.")}</p>
         </div>
       ) : (
         <div className="rounded-xl border border-border bg-card overflow-hidden">
@@ -151,13 +153,13 @@ export default function AdminCourses() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Titre</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Matière</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Niveau</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Enseignant</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Inscrits</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Statut</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Actions</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tr("Titre", "Title")}</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tr("Matière", "Subject")}</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tr("Niveau", "Level")}</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tr("Enseignant", "Teacher")}</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tr("Inscrits", "Enrolled")}</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tr("Statut", "Status")}</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tr("Actions", "Actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -178,7 +180,7 @@ export default function AdminCourses() {
                     </td>
                     <td className="px-4 py-3">
                       <Badge variant={c.is_published ? 'default' : 'outline'} className="text-xs">
-                        {c.is_published ? 'Publié' : 'Brouillon'}
+                        {c.is_published ? tx('Publié') : tx('Brouillon')}
                       </Badge>
                     </td>
                     <td className="px-4 py-3">
@@ -186,7 +188,7 @@ export default function AdminCourses() {
                         <Button asChild size="sm" variant="ghost" className="h-8 w-8 p-0" aria-label="Modifier le cours">
                           <Link to={`/dashboard/courses/${c.id}/edit`}><Edit className="h-3.5 w-3.5" /></Link>
                         </Button>
-                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0" aria-label={c.is_published ? 'Dépublier le cours' : 'Publier le cours'}
+                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0" aria-label={c.is_published ? tx('Dépublier le cours') : tx('Publier le cours')}
                           onClick={() => togglePublish.mutate({ id: c.id, publish: !c.is_published })}>
                           {c.is_published ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                         </Button>
@@ -211,17 +213,17 @@ export default function AdminCourses() {
       {/* Assign Dialog */}
       <Dialog open={!!assignDialog} onOpenChange={(o) => { if (!o) { setAssignDialog(null); setStudentCode(''); } }}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Inscrire un élève</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{tr("Inscrire un élève", "Enrol a student")}</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Code élève ou nom</Label>
+              <Label>{tr("Code élève ou nom", "Student code or name")}</Label>
               <Input value={studentCode} onChange={(e) => setStudentCode(e.target.value)} placeholder="STU-XXXXXX ou nom..." />
             </div>
           </div>
           <DialogFooter>
             <Button onClick={() => assignDialog && assignStudent.mutate({ courseId: assignDialog, code: studentCode })}
               disabled={assignStudent.isPending || !studentCode}>
-              Inscrire
+              {tx('Inscrire')}
             </Button>
           </DialogFooter>
         </DialogContent>

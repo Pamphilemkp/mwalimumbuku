@@ -72,10 +72,37 @@ describe("authEmailOrigin", () => {
     assert.equal(
       authEmailOrigin({
         siteUrl: undefined,
-        requestOrigin: "https://mwalimumbuku-git-preview.vercel.app",
+        requestOrigin: "https://someone-elses-app.vercel.app",
         production: true,
       }),
       VERCEL_SITE_ORIGIN,
+    );
+    assert.equal(
+      authEmailOrigin({
+        siteUrl: "https://mwalimumbuku.vercel.app",
+        requestOrigin: "https://mwalimumbuku-pamphile-musondas-projects.vercel.app",
+        production: true,
+      }),
+      "https://mwalimumbuku.vercel.app",
+      "NEXT_PUBLIC_SITE_URL wins even when the request came from a preview address",
+    );
+    assert.equal(
+      authEmailOrigin({
+        siteUrl: "https://www.my-new-domain.org",
+        requestOrigin: "https://mwalimumbuku.vercel.app",
+        production: true,
+      }),
+      "https://www.my-new-domain.org",
+      "a new custom domain set in NEXT_PUBLIC_SITE_URL is used for every e-mail link",
+    );
+    assert.equal(
+      authEmailOrigin({
+        siteUrl: undefined,
+        requestOrigin: "https://mwalimumbuku-pamphile-musondas-projects.vercel.app",
+        production: true,
+      }),
+      "https://mwalimumbuku-pamphile-musondas-projects.vercel.app",
+      "without NEXT_PUBLIC_SITE_URL a project preview keeps its own address",
     );
     assert.equal(
       authEmailOrigin({

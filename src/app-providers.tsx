@@ -7,6 +7,7 @@ import { Toaster as Sonner } from "@/src/components/ui/sonner";
 import { TooltipProvider } from "@/src/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/src/hooks/useAuth";
 import { LanguageProvider } from "@/src/i18n/LanguageContext";
+import { AppSplash } from "@/src/components/ui/loading";
 
 // The support panel is only needed after sign-in. It is imported at runtime then, so signed-out
 // visitors (landing, sign-in, sign-up) neither download nor preload it.
@@ -54,6 +55,7 @@ export default function AppProviders({ children }: { children: ReactNode }) {
             <Toaster />
             <Sonner />
             <SupportWidgetGate />
+            <AppSplash />
             {children}
           </TooltipProvider>
         </LanguageProvider>

@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import { useProfile } from '@/src/hooks/useProfile';
 import { useAuth } from '@/src/hooks/useAuth';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import { supabase } from '@/src/integrations/supabase/client';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
 import { Label } from '@/src/components/ui/label';
@@ -18,7 +19,7 @@ import { errorMessage } from '@/src/lib/errors';
 
 export default function ProfilePage() {
   const { user, role } = useAuth();
-  const { t } = useLanguage();
+  const { t, tr, tx } = useLanguage();
   const qc = useQueryClient();
   const [nameDraft, setFullName] = useState<string | null>(null);
   const [dyslexiaDraft, setDyslexiaMode] = useState<boolean | null>(null);
@@ -27,15 +28,7 @@ export default function ProfilePage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [changingPassword, setChangingPassword] = useState(false);
 
-  const { data: profile, isLoading, isError } = useQuery({
-    queryKey: ['profile', user?.id],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('profiles').select('*').eq('user_id', user!.id).maybeSingle();
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!user, retry: 1, staleTime: 30000,
-  });
+  const { data: profile, isLoading, isError } = useProfile();
 
   const fullName = nameDraft ?? profile?.full_name ?? '';
   const dyslexiaMode = dyslexiaDraft ?? !!profile?.dyslexia_mode;
@@ -43,27 +36,46 @@ export default function ProfilePage() {
 
   const updateProfile = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from('profiles').update({ full_name: fullName, dyslexia_mode: dyslexiaMode }).eq('user_id', user!.id);
+      const name = fullName.trim().replace(/\s+/g, ' ');
+      if (name.length < 2 || name.length > 80) throw new Error(t.profilePage.nameInvalid);
+      // `select` returns the saved row, so a write that the database refused cannot look like a success.
+      const { data, error } = await supabase
+        .from('profiles')
+        .update({ full_name: name, dyslexia_mode: dyslexiaMode })
+        .eq('user_id', user!.id)
+        .select('full_name')
+        .maybeSingle();
       if (error) throw error;
+      if (!data) throw new Error(t.loadState.error);
+      // Keep the account's own copy of the name (used in e-mails and on first paint) in step.
+      await supabase.auth.updateUser({ data: { full_name: name } }).catch(() => undefined);
+      return name;
     },
-    onSuccess: () => { toast.success(t.profilePage.profileUpdated); qc.invalidateQueries({ queryKey: ['profile'] }); },
+    onSuccess: (name) => {
+      toast.success(t.profilePage.profileUpdated);
+      qc.setQueryData(['profile', user?.id], (old: typeof profile) => (old ? { ...old, full_name: name, dyslexia_mode: dyslexiaMode } : old));
+      setFullName(null);
+      setDyslexiaMode(null);
+      // Every screen that shows a name (messages, forum, lists) reloads it.
+      void qc.invalidateQueries();
+    },
     onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   const handleChangePassword = async () => {
     if (newPassword !== confirmPassword) {
-      toast.error('Les mots de passe ne correspondent pas.');
+      toast.error(tr("Les mots de passe ne correspondent pas.", "Passwords do not match."));
       return;
     }
     if (newPassword.length < 8) {
-      toast.error('Le mot de passe doit contenir au moins 8 caractères.');
+      toast.error(tr("Le mot de passe doit contenir au moins 8 caractères.", "The password must contain at least 8 characters."));
       return;
     }
     setChangingPassword(true);
     try {
       const { error } = await supabase.auth.updateUser({ password: newPassword });
       if (error) throw error;
-      toast.success('Mot de passe mis à jour avec succès !');
+      toast.success(tr("Mot de passe mis à jour avec succès !", "Password updated successfully!"));
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
@@ -76,13 +88,13 @@ export default function ProfilePage() {
 
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
-    toast.success(`${label} copié !`);
+    toast.success(`${label} ${tr('copié !', 'copied!')}`);
   };
 
   if (isLoading) return <Skeleton className="h-40" />;
   if (isError) return <p className="text-muted-foreground">{t.profilePage.errorLoad}</p>;
 
-  const roleLabels: Record<string, string> = { student: 'Élève', parent: 'Parent', teacher: 'Enseignant', admin: 'Administrateur' };
+  const roleLabels: Record<string, string> = { student: tx('Élève'), parent: 'Parent', teacher: tx('Enseignant'), admin: tx('Administrateur') };
 
   return (
     <div className="space-y-8">
@@ -100,7 +112,7 @@ export default function ProfilePage() {
               <IdCard className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <h2 className="font-display text-lg font-semibold text-foreground">Carte d&apos;identité</h2>
+              <h2 className="font-display text-lg font-semibold text-foreground">{tr("Carte d'identité", "ID card")}</h2>
               <Badge variant="secondary" className="capitalize">{roleLabels[role ?? 'student']}</Badge>
             </div>
           </div>
@@ -108,28 +120,28 @@ export default function ProfilePage() {
           <div className="space-y-3">
             <div className="flex items-center justify-between rounded-lg bg-card/80 px-4 py-3">
               <div>
-                <p className="text-xs text-muted-foreground">Code unique</p>
+                <p className="text-xs text-muted-foreground">{tr("Code unique", "Unique code")}</p>
                 <p className="font-mono font-bold text-foreground">{profile?.student_code || '—'}</p>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(profile?.student_code || '', 'Code')} aria-label="Copier le code">
+              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(profile?.student_code || '', 'Code')} aria-label={tr("Copier le code", "Copy code")}>
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
             <div className="flex items-center justify-between rounded-lg bg-card/80 px-4 py-3">
               <div>
-                <p className="text-xs text-muted-foreground">Email</p>
+                <p className="text-xs text-muted-foreground">{tr("E-mail", "Email")}</p>
                 <p className="text-sm text-foreground">{user?.email}</p>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(user?.email || '', 'Email')} aria-label="Copier l'email">
+              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(user?.email || '', 'Email')} aria-label={tr("Copier l'email", "Copy email")}>
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
             <div className="flex items-center justify-between rounded-lg bg-card/80 px-4 py-3">
               <div>
-                <p className="text-xs text-muted-foreground">ID Utilisateur</p>
+                <p className="text-xs text-muted-foreground">{tr("ID Utilisateur", "User ID")}</p>
                 <p className="font-mono text-xs text-foreground truncate max-w-[200px]">{user?.id}</p>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(user?.id || '', 'ID')} aria-label="Copier l'identifiant">
+              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(user?.id || '', 'ID')} aria-label={tr("Copier l'identifiant", "Copy ID")}>
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
@@ -143,7 +155,7 @@ export default function ProfilePage() {
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary/10">
               <User className="h-5 w-5 text-secondary" />
             </div>
-            <h2 className="font-display text-lg font-semibold text-foreground">Informations personnelles</h2>
+            <h2 className="font-display text-lg font-semibold text-foreground">{tr("Informations personnelles", "Personal information")}</h2>
           </div>
 
           <div className="space-y-4">
@@ -155,7 +167,7 @@ export default function ProfilePage() {
               <Switch id="profile-dyslexia" checked={dyslexiaMode} onCheckedChange={setDyslexiaMode} />
               <Label htmlFor="profile-dyslexia">{t.profilePage.dyslexiaMode}</Label>
             </div>
-            <Button onClick={() => updateProfile.mutate()} disabled={updateProfile.isPending} className="w-full">
+            <Button onClick={() => updateProfile.mutate()} loading={updateProfile.isPending} className="w-full">
               {t.profilePage.saveChanges}
             </Button>
           </div>
@@ -168,21 +180,21 @@ export default function ProfilePage() {
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-destructive/10">
               <Key className="h-5 w-5 text-destructive" />
             </div>
-            <h2 className="font-display text-lg font-semibold text-foreground">Changer le mot de passe</h2>
+            <h2 className="font-display text-lg font-semibold text-foreground">{tr("Changer le mot de passe", "Change password")}</h2>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-2">
-              <Label htmlFor="profile-new-password">Nouveau mot de passe</Label>
+              <Label htmlFor="profile-new-password">{tr("Nouveau mot de passe", "New Password")}</Label>
               <Input id="profile-new-password" autoComplete="new-password" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="••••••••" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="profile-confirm-password">Confirmer le mot de passe</Label>
+              <Label htmlFor="profile-confirm-password">{tr("Confirmer le mot de passe", "Confirm password")}</Label>
               <Input id="profile-confirm-password" autoComplete="new-password" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="••••••••" />
             </div>
             <div className="flex items-end">
               <Button onClick={handleChangePassword} disabled={changingPassword || !newPassword || !confirmPassword} variant="destructive" className="w-full">
-                {changingPassword ? 'Mise à jour...' : 'Mettre à jour'}
+                {changingPassword ? tx('Mise à jour...') : tx('Mettre à jour')}
               </Button>
             </div>
           </div>

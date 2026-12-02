@@ -8,3 +8,8 @@ export function getSupabasePublicEnv(): { url: string; publishableKey: string } 
 
   return { url, publishableKey };
 }
+
+/** False when the public Supabase variables are missing (for example a Vercel Preview build without them). */
+export function supabaseConfigured(): boolean {
+  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+}

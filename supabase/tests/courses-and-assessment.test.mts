@@ -7,6 +7,9 @@ import { PGlite } from "@electric-sql/pglite";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const migrationSql = readFileSync(join(here, "../migrations/20261125160000_courses_and_assessment.sql"), "utf8");
+const deadlineSql = readFileSync(join(here, "../migrations/20261201120000_homework_deadlines.sql"), "utf8");
+const capSql = readFileSync(join(here, "../maintenance/cap_duplicate_exercise_points.sql"), "utf8");
+const auditSql = readFileSync(join(here, "../maintenance/audit_exercise_points.sql"), "utf8");
 const pointsOnceSql = readFileSync(join(here, "../migrations/20261129120000_points_once.sql"), "utf8");
 
 const teacher = "00000000-0000-0000-0000-000000000004";
@@ -220,6 +223,7 @@ describe("courses and assessment", { timeout: 120000 }, () => {
     `);
     await db.exec(migrationSql);
     await db.exec(pointsOnceSql);
+    await db.exec(deadlineSql);
     await db.exec(`
       update public.exercises set attempt_limit = 1 where id = '30000000-0000-0000-0000-000000000001';
       update public.exercises set partial_credit = true where id = '30000000-0000-0000-0000-000000000002';
@@ -405,5 +409,99 @@ describe("courses and assessment", { timeout: 120000 }, () => {
     );
     assert.equal(grade.rows[0].grade, null);
     assert.equal(migrationSql.includes("UPDATE public.homework_submissions"), false);
+
+    // Deadlines (Phase 20). Four assignments: open, closed-no-late, late-allowed, and the default.
+    await db.exec(`
+      insert into public.assignments (id, course_id, title, due_date, allow_late_submission)
+      values
+        ('40000000-0000-0000-0000-000000000010', '10000000-0000-0000-0000-000000000001', 'Open', now() + interval '2 days', false),
+        ('40000000-0000-0000-0000-000000000011', '10000000-0000-0000-0000-000000000001', 'Closed', now() - interval '1 day', false),
+        ('40000000-0000-0000-0000-000000000012', '10000000-0000-0000-0000-000000000001', 'Late ok', now() - interval '1 day', true);
+      insert into storage.objects (bucket_id, name)
+      values
+        ('homework-files', '${student}/40000000-0000-0000-0000-000000000010/a.pdf'),
+        ('homework-files', '${student}/40000000-0000-0000-0000-000000000011/a.pdf'),
+        ('homework-files', '${student}/40000000-0000-0000-0000-000000000012/a.pdf');
+    `);
+    const submit = (assignment, extra = "") =>
+      asUser(db, student, () =>
+        db.query(
+          `insert into public.homework_submissions (assignment_id, user_id, file_url, file_name${extra ? ", " + extra.split("=")[0] : ""})
+           values ('${assignment}', '${student}', '${student}/${assignment}/a.pdf', 'a.pdf'${extra ? ", " + extra.split("=")[1] : ""})`,
+        ),
+      );
+
+    await expectMessage(() => submit("40000000-0000-0000-0000-000000000011"), /submissions are closed/);
+    const none = await db.query(`select count(*)::int as n from public.homework_submissions where assignment_id = '40000000-0000-0000-0000-000000000011'`);
+    assert.equal(none.rows[0].n, 0);
+
+    await submit("40000000-0000-0000-0000-000000000010");
+    const onTime = await db.query(`select is_late from public.homework_submissions where assignment_id = '40000000-0000-0000-0000-000000000010'`);
+    assert.equal(onTime.rows[0].is_late, false);
+
+    await submit("40000000-0000-0000-0000-000000000012");
+    const late = await db.query(`select is_late, created_at > now() - interval '1 minute' as stamped_now from public.homework_submissions where assignment_id = '40000000-0000-0000-0000-000000000012'`);
+    assert.equal(late.rows[0].is_late, true);
+    assert.equal(late.rows[0].stamped_now, true);
+
+    // A browser cannot back-date a submission or claim it was on time.
+    await db.exec(`delete from public.homework_submissions where assignment_id = '40000000-0000-0000-0000-000000000010'`);
+    await asUser(db, student, () =>
+      db.query(
+        `insert into public.homework_submissions (assignment_id, user_id, file_url, file_name, created_at, is_late)
+         values ('40000000-0000-0000-0000-000000000012', '${student}', '${student}/40000000-0000-0000-0000-000000000012/a.pdf', 'a.pdf', now() - interval '3 days', false)`,
+      ),
+    ).catch(() => undefined);
+    const forged = await db.query(`select is_late, created_at > now() - interval '1 minute' as stamped_now from public.homework_submissions where assignment_id = '40000000-0000-0000-0000-000000000012' order by created_at desc limit 1`);
+    assert.equal(forged.rows[0].is_late, true);
+    assert.equal(forged.rows[0].stamped_now, true);
+
+    // Stored submissions cannot be edited into on-time ones.
+    await expectMessage(
+      () =>
+        asUser(db, student, () =>
+          db.query(`update public.homework_submissions set is_late = false where assignment_id = '40000000-0000-0000-0000-000000000012'`),
+        ),
+      /cannot be changed/,
+    );
+
+    // The helper the upload policy uses.
+    const open = await db.query(`select public.homework_window_open('40000000-0000-0000-0000-000000000010') as a, public.homework_window_open('40000000-0000-0000-0000-000000000011') as b, public.homework_window_open('40000000-0000-0000-0000-000000000012') as c, public.homework_window_open('00000000-0000-0000-0000-0000000000ff') as d`);
+    assert.deepEqual(open.rows[0], { a: true, b: false, c: true, d: false });
+  });
+
+  it("audits and caps historical duplicate exercise points without losing attempts", async () => {
+    const db = new PGlite();
+    await db.exec(fixture);
+    await db.exec(`
+      insert into auth.users (id) values ('${student}'), ('${other}');
+      insert into public.courses (id, teacher_id, title, subject, is_published) values ('10000000-0000-0000-0000-000000000001', '${student}', 'C', 'M', true);
+      insert into public.lessons (id, course_id, title, content) values ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'L', 'x');
+      insert into public.exercises (id, lesson_id, question, correct_answer, exercise_type, points)
+      values ('30000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', 'Q', 'a', 'short_answer', 10);
+      -- student: three full-credit rows (old bug) -> 30 points for a 10 point exercise
+      insert into public.results (user_id, exercise_id, answer, is_correct, points_earned, created_at) values
+        ('${student}', '30000000-0000-0000-0000-000000000001', 'a', true, 10, now() - interval '3 hours'),
+        ('${student}', '30000000-0000-0000-0000-000000000001', 'a', true, 10, now() - interval '2 hours'),
+        ('${student}', '30000000-0000-0000-0000-000000000001', 'a', true, 10, now() - interval '1 hour'),
+      -- other: legitimate partial credit that adds up to the cap exactly
+        ('${other}', '30000000-0000-0000-0000-000000000001', 'x', false, 4, now() - interval '2 hours'),
+        ('${other}', '30000000-0000-0000-0000-000000000001', 'a', true, 6, now() - interval '1 hour');
+    `);
+    const audit = await db.query(auditSql);
+    assert.equal(audit.rows.length, 1, "only the student is over the cap");
+    assert.equal(audit.rows[0].user_id, student);
+    assert.equal(Number(audit.rows[0].points_over_cap), 20);
+
+    await db.exec(capSql);
+    const total = async (user) => Number((await db.query(`select coalesce(sum(points_earned),0) as n from public.results where user_id = '${user}'`)).rows[0].n);
+    assert.equal(await total(student), 10, "the student keeps the points once");
+    assert.equal(await total(other), 10, "legitimate partial credit is untouched");
+    assert.equal(Number((await db.query(`select count(*) as n from public.results where user_id = '${student}'`)).rows[0].n), 3, "attempts are kept");
+    assert.equal(Number((await db.query(`select count(*) as n from public.results_points_backup`)).rows[0].n), 2, "originals are backed up");
+
+    await db.exec(capSql); // idempotent
+    assert.equal(await total(student), 10);
+    assert.equal((await db.query(auditSql)).rows.length, 0);
   });
 });

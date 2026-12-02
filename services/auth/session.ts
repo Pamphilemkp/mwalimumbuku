@@ -2,6 +2,7 @@ import "server-only";
 import { bindVerifiedUser } from "@/lib/auth/access";
 import { readIdentity, sessionFromClaims } from "@/lib/auth/claims";
 import { createClient } from "@/lib/supabase/server";
+import { supabaseConfigured } from "@/lib/supabase/env";
 import { getRoleForUser, type RoleResolution } from "@/services/auth/get-role";
 
 export type AppSession = {
@@ -21,6 +22,8 @@ const EMPTY_SESSION: AppSession = {
 };
 
 export async function loadAppSession(): Promise<AppSession> {
+  // Without the Supabase variables nobody can be signed in. Say so instead of crashing the page.
+  if (!supabaseConfigured()) return EMPTY_SESSION;
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   const verified = sessionFromClaims(error, data?.claims?.sub);

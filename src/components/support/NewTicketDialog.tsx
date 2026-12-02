@@ -10,6 +10,7 @@ import { Label } from '@/src/components/ui/label';
 import { createTicket, SupportCategory, SupportPriority } from '@/src/hooks/useSupport';
 import { toast } from 'sonner';
 import { errorMessage } from '@/src/lib/errors';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 const CATEGORIES: { value: SupportCategory; label: string }[] = [
   { value: 'technical_issue', label: 'Problème technique' },
@@ -31,6 +32,7 @@ const PRIORITIES: { value: SupportPriority; label: string }[] = [
 ];
 
 export default function NewTicketDialog({ children, onCreated }: { children: React.ReactNode; onCreated?: (id: string) => void }) {
+  const { tr, tx } = useLanguage();
   const [open, setOpen] = useState(false);
   const [subject, setSubject] = useState('');
   const [category, setCategory] = useState<SupportCategory>('general_inquiry');
@@ -43,10 +45,10 @@ export default function NewTicketDialog({ children, onCreated }: { children: Rea
     setBusy(true);
     try {
       const t = await createTicket({ subject: subject.trim(), category, priority, firstMessage: message.trim() });
-      toast.success('Ticket créé');
+      toast.success(tr("Ticket créé", tr("Ticket créé", "Ticket created")));
       setOpen(false); setSubject(''); setMessage(''); setCategory('general_inquiry'); setPriority('normal');
       onCreated?.(t.id);
-    } catch (e: unknown) { toast.error(errorMessage(e, 'Erreur')); }
+    } catch (e: unknown) { toast.error(errorMessage(e, tr("Erreur", "Error"))); }
     finally { setBusy(false); }
   };
 
@@ -54,34 +56,34 @@ export default function NewTicketDialog({ children, onCreated }: { children: Rea
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-lg">
-        <DialogHeader><DialogTitle>Nouvelle demande de support</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{tr("Nouvelle demande de support", "New support request")}</DialogTitle></DialogHeader>
         <div className="space-y-3">
           <div>
-            <Label>Sujet</Label>
+            <Label>{tr("Sujet", "Subject")}</Label>
             <Input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={120} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Catégorie</Label>
+              <Label>{tr("Catégorie", "Category")}</Label>
               <Select value={category} onValueChange={(v) => setCategory(v as SupportCategory)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {CATEGORIES.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
+                  {CATEGORIES.map((c) => <SelectItem key={c.value} value={c.value}>{tx(c.label)}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <div>
-              <Label>Priorité</Label>
+              <Label>{tr("Priorité", "Priority")}</Label>
               <Select value={priority} onValueChange={(v) => setPriority(v as SupportPriority)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {PRIORITIES.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
+                  {PRIORITIES.map((c) => <SelectItem key={c.value} value={c.value}>{tx(c.label)}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
           </div>
           <div>
-            <Label>Message</Label>
+            <Label>{tr("Message", "Message")}</Label>
             <Textarea rows={5} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={2000} />
           </div>
           <Button className="w-full" onClick={submit} disabled={busy || !subject.trim() || !message.trim()}>

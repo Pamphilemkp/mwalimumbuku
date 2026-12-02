@@ -15,7 +15,7 @@ const logo = "/logo.png";
 const PILLAR_ICONS = [Brain, Layers, Ear, Eye, BookOpen, Wifi, HandHeart, ShieldCheck, TrendingUp, Sparkles];
 
 export default function Mission() {
-  const { t } = useLanguage();
+  const { t, tr, tx } = useLanguage();
 
   const pillars = [
     t.landing.whyUsPillar1, t.landing.whyUsPillar2, t.landing.whyUsPillar3, t.landing.whyUsPillar4, t.landing.whyUsPillar5,
@@ -78,17 +78,17 @@ export default function Mission() {
               </div>
               <p className="text-xs font-semibold text-accent uppercase tracking-wider">{t.landing.missionProblemLabel}</p>
               <h2 className="mt-2 font-display text-xl sm:text-2xl font-bold text-foreground">
-                Une réalité trop longtemps négligée
+                {tx('Une réalité trop longtemps négligée')}
               </h2>
             </motion.div>
             <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
               className="md:col-span-3 rounded-2xl border border-border bg-card p-6 sm:p-8">
               <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">{t.landing.missionProblem}</p>
               <div className="mt-5 pt-5 border-t border-border">
-                <p className="text-xs font-semibold text-foreground uppercase tracking-wider mb-3">Troubles & difficultés concernés</p>
+                <p className="text-xs font-semibold text-foreground uppercase tracking-wider mb-3">{tr("Troubles & difficultés concernés", "Disorders & difficulties concerned")}</p>
                 <div className="flex flex-wrap gap-2">
                   {conditions.map((c) => (
-                    <span key={c} className="inline-flex items-center rounded-full bg-primary/10 text-primary px-3 py-1 text-xs font-medium">{c}</span>
+                    <span key={c} className="inline-flex items-center rounded-full bg-primary/10 text-primary px-3 py-1 text-xs font-medium">{tx(c)}</span>
                   ))}
                 </div>
               </div>
@@ -138,8 +138,8 @@ export default function Mission() {
         <div className="container px-4">
           <div className="mx-auto max-w-5xl">
             <div className="text-center mb-8 sm:mb-12">
-              <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-foreground">Pour qui ?</h2>
-              <p className="mt-3 text-sm sm:text-base text-muted-foreground">Une plateforme pensée pour chaque acteur du parcours éducatif.</p>
+              <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-foreground">{tr("Pour qui ?", "Who is it for?")}</h2>
+              <p className="mt-3 text-sm sm:text-base text-muted-foreground">{tr("Une plateforme pensée pour chaque acteur du parcours éducatif.", "A platform designed for every player in the education journey.")}</p>
             </div>
             <div className="grid gap-4 sm:gap-6 md:grid-cols-3">
               {[
@@ -153,8 +153,8 @@ export default function Mission() {
                   <div className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl ${c.color === 'primary' ? 'bg-primary/10' : c.color === 'secondary' ? 'bg-secondary/10' : 'bg-accent/10'}`}>
                     <c.icon className={`h-6 w-6 ${c.color === 'primary' ? 'text-primary' : c.color === 'secondary' ? 'text-secondary' : 'text-accent'}`} />
                   </div>
-                  <h3 className="font-display text-lg font-semibold text-foreground">{c.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{c.desc}</p>
+                  <h3 className="font-display text-lg font-semibold text-foreground">{tx(c.title)}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{tx(c.desc)}</p>
                 </motion.div>
               ))}
             </div>

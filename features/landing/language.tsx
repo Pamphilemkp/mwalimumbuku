@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
+import { translatePhrase } from "@/src/i18n/phrases";
 import { copy, type Language } from "./copy";
 
 const STORAGE_KEY = "mwalimu-lang";
@@ -24,10 +25,15 @@ const LanguageContext = createContext<{
   lang: Language;
   setLang: (lang: Language) => void;
   t: (typeof copy)[Language];
+  tr: (fr: string, en: string) => string;
+  /** Looks a fixed French or English phrase up in the shared table. */
+  tx: (text: string) => string;
 }>({
   lang: "fr",
   setLang: () => {},
   t: copy.fr,
+  tr: (fr) => fr,
+  tx: (text) => text,
 });
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -39,7 +45,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     window.dispatchEvent(new Event(CHANGE_EVENT));
   }
 
-  return <LanguageContext.Provider value={{ lang, setLang, t: copy[lang] }}>{children}</LanguageContext.Provider>;
+  return <LanguageContext.Provider value={{ lang, setLang, t: copy[lang], tr: (fr, en) => (lang === "fr" ? fr : en), tx: (text) => translatePhrase(text, lang) }}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage() {

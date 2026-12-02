@@ -13,6 +13,7 @@ import { toast } from '@/src/components/ui/sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { errorMessage } from '@/src/lib/errors';
 import { mergeKnown } from '@/src/lib/form';
+import { useLanguage } from '@/src/i18n/LanguageContext';
 
 const STEPS = ['Identité', 'Coordonnées', 'Qualifications', 'Enseignement', 'Disponibilités'];
 
@@ -26,6 +27,7 @@ const DEFAULTS = {
 type FormState = typeof DEFAULTS;
 
 export default function TeacherOnboarding() {
+  const { tr, tx } = useLanguage();
   const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -89,13 +91,13 @@ export default function TeacherOnboarding() {
 
       if (complete) {
         await qc.invalidateQueries({ queryKey: ['onboarding-status'] });
-        toast.success('Profil complété !');
+        toast.success(tr("Profil complété !", tr("Profil complété !", "Profile completed!")));
         navigate('/dashboard');
       } else {
         setStep(nextStep);
       }
     } catch (err: unknown) {
-      toast.error(errorMessage(err, 'Erreur'));
+      toast.error(errorMessage(err, tr("Erreur", "Error")));
     } finally {
       setSaving(false);
     }
@@ -110,9 +112,9 @@ export default function TeacherOnboarding() {
 
   return (
     <OnboardingWizard
-      title="Bienvenue, enseignant"
-      subtitle="Configurons votre profil pédagogique"
-      currentStep={step} totalSteps={STEPS.length} stepTitle={STEPS[step]}
+      title={tr("Bienvenue, enseignant", "Welcome, teacher")}
+      subtitle={tx("Configurons votre profil pédagogique")}
+      currentStep={step} totalSteps={STEPS.length} stepTitle={tx(STEPS[step])}
       canProceed={Boolean(validate())} isSubmitting={saving}
       onPrev={() => setStep((s) => Math.max(0, s - 1))}
       onNext={() => saveStep(step + 1)}
@@ -121,37 +123,37 @@ export default function TeacherOnboarding() {
       {step === 0 && (
         <>
           <AvatarUpload value={data.avatar_url} onChange={(u) => set('avatar_url', u)} />
-          <div><Label>Nom complet *</Label><Input value={data.full_name} onChange={(e) => set('full_name', e.target.value)} /></div>
+          <div><Label>{tr("Nom complet *", "Full name *")}</Label><Input value={data.full_name} onChange={(e) => set('full_name', e.target.value)} /></div>
         </>
       )}
       {step === 1 && (
         <div className="grid gap-4 sm:grid-cols-2">
-          <div><Label>Téléphone *</Label><Input value={data.phone} onChange={(e) => set('phone', e.target.value)} /></div>
-          <div><Label>Pays</Label><Input value={data.country} onChange={(e) => set('country', e.target.value)} /></div>
-          <div><Label>Ville *</Label><Input value={data.city} onChange={(e) => set('city', e.target.value)} /></div>
-          <div className="sm:col-span-2"><Label>Adresse</Label><Input value={data.address} onChange={(e) => set('address', e.target.value)} /></div>
+          <div><Label>{tr("Téléphone *", "Phone *")}</Label><Input value={data.phone} onChange={(e) => set('phone', e.target.value)} /></div>
+          <div><Label>{tr("Pays", "Country")}</Label><Input value={data.country} onChange={(e) => set('country', e.target.value)} /></div>
+          <div><Label>{tr("Ville *", "City *")}</Label><Input value={data.city} onChange={(e) => set('city', e.target.value)} /></div>
+          <div className="sm:col-span-2"><Label>{tr("Adresse", "Address")}</Label><Input value={data.address} onChange={(e) => set('address', e.target.value)} /></div>
         </div>
       )}
       {step === 2 && (
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="sm:col-span-2"><Label>Qualification *</Label><Input value={data.qualification} onChange={(e) => set('qualification', e.target.value)} placeholder="ex. Licence en Mathématiques" /></div>
-          <div><Label>Années d&apos;expérience</Label><Input type="number" value={data.years_experience} onChange={(e) => set('years_experience', e.target.value)} /></div>
-          <div className="sm:col-span-2"><Label>Certifications (séparées par virgules)</Label><Input value={data.certifications} onChange={(e) => set('certifications', e.target.value)} /></div>
+          <div className="sm:col-span-2"><Label>{tr("Qualification *", "Qualification *")}</Label><Input value={data.qualification} onChange={(e) => set('qualification', e.target.value)} placeholder={tr("ex. Licence en Mathématiques", "e.g. Bachelor's in Mathematics")} /></div>
+          <div><Label>{tr("Années d'expérience", "Years of experience")}</Label><Input type="number" value={data.years_experience} onChange={(e) => set('years_experience', e.target.value)} /></div>
+          <div className="sm:col-span-2"><Label>{tr("Certifications (séparées par virgules)", "Certifications (comma separated)")}</Label><Input value={data.certifications} onChange={(e) => set('certifications', e.target.value)} /></div>
         </div>
       )}
       {step === 3 && (
         <div className="space-y-4">
-          <div><Label>Matières enseignées (séparées par virgules)</Label>
-            <Input value={data.subjects_taught} onChange={(e) => set('subjects_taught', e.target.value)} placeholder="Maths, Physique" /></div>
-          <div><Label>Niveaux / classes pris en charge</Label>
-            <Input value={data.levels_handled} onChange={(e) => set('levels_handled', e.target.value)} placeholder="6ème, 5ème, 4ème" /></div>
-          <div><Label>Bio / À propos</Label>
-            <Textarea rows={4} value={data.bio} onChange={(e) => set('bio', e.target.value)} placeholder="Parlez-nous de votre approche pédagogique" /></div>
+          <div><Label>{tr("Matières enseignées (séparées par virgules)", "Subjects taught (comma separated)")}</Label>
+            <Input value={data.subjects_taught} onChange={(e) => set('subjects_taught', e.target.value)} placeholder={tr("Maths, Physique", "Maths, Physics")} /></div>
+          <div><Label>{tr("Niveaux / classes pris en charge", "Levels / classes covered")}</Label>
+            <Input value={data.levels_handled} onChange={(e) => set('levels_handled', e.target.value)} placeholder={tr("6ème, 5ème, 4ème", "Grade 7, 8, 9")} /></div>
+          <div><Label>{tr("Bio / À propos", "Bio / About")}</Label>
+            <Textarea rows={4} value={data.bio} onChange={(e) => set('bio', e.target.value)} placeholder={tr("Parlez-nous de votre approche pédagogique", "Tell us about your teaching approach")} /></div>
         </div>
       )}
       {step === 4 && (
         <div className="space-y-3">
-          <p className="text-sm text-muted-foreground">Indiquez vos plages horaires de disponibilité (texte libre).</p>
+          <p className="text-sm text-muted-foreground">{tr("Indiquez vos plages horaires de disponibilité (texte libre).", "Describe the times you are available (free text).")}</p>
           {[
             ['mon', 'Lundi'], ['tue', 'Mardi'], ['wed', 'Mercredi'], ['thu', 'Jeudi'],
             ['fri', 'Vendredi'], ['sat', 'Samedi'], ['sun', 'Dimanche'],

@@ -3,8 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signOutAction } from "@/features/auth/actions";
+import { useLanguage } from "@/features/landing/language";
+import { authCopy, translateAuthMessage } from "@/features/auth/copy";
 
 export function LogoutButton() {
+  const { lang } = useLanguage();
+  const c = authCopy[lang];
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -16,14 +20,14 @@ export function LogoutButton() {
     try {
       const result = await signOutAction();
       if (result.status === "failed") {
-        setError(result.message);
+        setError(translateAuthMessage(result.message, lang));
         setPending(false);
         return;
       }
       router.refresh();
       router.push("/login");
     } catch {
-      setError("Sign-out is unavailable right now. Try again in a few minutes.");
+      setError(translateAuthMessage("Sign-out is unavailable right now. Try again in a few minutes.", lang));
       setPending(false);
     }
   }
@@ -41,7 +45,7 @@ export function LogoutButton() {
         disabled={pending}
         className="rounded-md border border-border bg-card px-3 py-2 text-sm font-medium disabled:opacity-60"
       >
-        {pending ? "Signing out…" : "Sign out"}
+        {pending ? c.signingOut : c.signOut}
       </button>
     </div>
   );

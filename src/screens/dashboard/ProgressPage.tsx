@@ -3,9 +3,10 @@
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import { useUserResults } from '@/src/hooks/useCourses';
 import { Progress } from '@/src/components/ui/progress';
-import { BarChart3, CheckCircle2, XCircle } from 'lucide-react';
+import { BarChart3, CheckCircle2 } from 'lucide-react';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { StudentRewardPanel } from '@/features/rewards/panels';
+import ActivityTimeline from '@/src/components/ActivityTimeline';
 
 export default function ProgressPage() {
   const { t } = useLanguage();
@@ -42,22 +43,7 @@ export default function ProgressPage() {
           <Progress value={accuracy} className="mt-2 h-2" />
         </div>
       </div>
-      <div>
-        <h2 className="mb-4 font-display text-xl font-semibold text-foreground">{t.progress.recentActivity}</h2>
-        {results?.length === 0 ? (
-          <p className="text-muted-foreground">{t.progress.noActivity}</p>
-        ) : (
-          <div className="space-y-2">
-            {results?.slice(0, 20).map((r) => (
-              <div key={r.id} className="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
-                {r.is_correct ? <CheckCircle2 className="h-4 w-4 text-primary shrink-0" /> : <XCircle className="h-4 w-4 text-destructive shrink-0" />}
-                <span className="text-sm text-foreground flex-1">{r.exercises?.question ?? t.studentHome.exercise}</span>
-                <span className="text-xs text-muted-foreground">+{r.points_earned}pts</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <ActivityTimeline />
     </div>
   );
 }
