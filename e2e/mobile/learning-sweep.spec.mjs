@@ -31,7 +31,10 @@ async function answerCorrectly(page) {
   // Ordering exercises share one prompt: identify the exercise by the pieces on screen.
   const pieces = (await page.getByRole("group", { name: /Morceaux à placer/ }).getByRole("button").allInnerTexts()).map((t) => t.trim()).sort();
   const byPieces = pieces.length ? candidates.find((a) => a.kind === "order" && JSON.stringify([...a.answer].sort()) === JSON.stringify(pieces)) : undefined;
-  const item = pieces.length ? byPieces : item0;
+  // Choice exercises can share a prompt too (e.g. "the biggest number"): identify them by the options on screen.
+  const optionTexts = (await page.locator("[role=radio]").allInnerTexts()).map((t) => t.trim()).sort();
+  const byOptions = optionTexts.length ? candidates.find((a) => a.kind === "choice" && JSON.stringify([...a.payload.options].sort()) === JSON.stringify(optionTexts) && (!a.payload.passage || passage.includes(a.payload.passage.slice(0, 30)))) : undefined;
+  const item = pieces.length ? byPieces : optionTexts.length ? byOptions ?? item0 : item0;
   if (!item) throw new Error(`no content item for "${prompt}" ${media}`);
   const kind = (await page.getByLabel("Ton résultat").count()) ? "number" : (await page.getByRole("group", { name: /Morceaux à placer/ }).count()) ? "order" : "choice";
   if (kind === "choice") await page.locator("[role=radio]", { hasText: new RegExp(`^\\s*${String(item.answer).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`) }).first().click();
