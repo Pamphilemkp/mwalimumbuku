@@ -14,7 +14,7 @@ import {
   LogOut, User, Home, Award, Smile,
   Users, BarChart3, MessageSquare, Menu, X,
   PlusCircle, ClipboardList, CreditCard, MessageCircle, BookOpen, FileText, Gamepad2, Wrench, Play, Settings, NotebookPen, GraduationCap,
-  HeartHandshake, Megaphone, UserCheck, LifeBuoy, Video, UsersRound, CalendarCheck, Ellipsis,
+  HeartHandshake, Megaphone, UserCheck, LifeBuoy, Video, UsersRound, CalendarCheck, Ellipsis, Sparkles, LibraryBig,
 } from 'lucide-react';
 import Image from 'next/image';
 import { useDisplayName } from '@/src/hooks/useProfile';
@@ -28,6 +28,7 @@ interface NavItem {
 const roleNavItems: Record<string, NavItem[]> = {
   student: [
     { labelKey: 'dashboard', href: '/dashboard', icon: Home },
+    { labelKey: 'learn', href: '/dashboard/learn', icon: Sparkles },
     { labelKey: 'courses', href: '/dashboard/courses', icon: BookOpen },
     { labelKey: 'assignments', href: '/dashboard/assignments', icon: NotebookPen },
     { labelKey: 'liveSessions', href: '/dashboard/live-sessions', icon: Video },
@@ -48,6 +49,9 @@ const roleNavItems: Record<string, NavItem[]> = {
   ],
   teacher: [
     { labelKey: 'dashboard', href: '/dashboard', icon: Home },
+    { labelKey: 'learn', href: '/dashboard/learn', icon: Sparkles },
+    { labelKey: 'learnManage', href: '/dashboard/learn/manage', icon: LibraryBig },
+    { labelKey: 'learnProgress', href: '/dashboard/learn/progress', icon: Sparkles },
     { labelKey: 'academic', href: '/dashboard/academic', icon: GraduationCap },
     { labelKey: 'myCourses', href: '/dashboard/my-courses', icon: BookOpen },
     { labelKey: 'createCourse', href: '/dashboard/create-course', icon: PlusCircle },
@@ -66,6 +70,7 @@ const roleNavItems: Record<string, NavItem[]> = {
   parent: [
     { labelKey: 'dashboard', href: '/dashboard', icon: Home },
     { labelKey: 'myChildren', href: '/dashboard/children', icon: Users },
+    { labelKey: 'learnProgress', href: '/dashboard/learn/progress', icon: Sparkles },
     { labelKey: 'myRole', href: '/dashboard/my-role', icon: HeartHandshake },
     { labelKey: 'progress', href: '/dashboard/child-progress', icon: BarChart3 },
     { labelKey: 'attendance', href: '/dashboard/attendance', icon: CalendarCheck },
@@ -78,6 +83,8 @@ const roleNavItems: Record<string, NavItem[]> = {
   ],
   admin: [
     { labelKey: 'dashboard', href: '/dashboard', icon: Home },
+    { labelKey: 'learnManage', href: '/dashboard/learn/manage', icon: LibraryBig },
+    { labelKey: 'learnProgress', href: '/dashboard/learn/progress', icon: Sparkles },
     { labelKey: 'users', href: '/dashboard/users', icon: Users },
     { labelKey: 'academic', href: '/dashboard/academic', icon: GraduationCap },
     { labelKey: 'assignTeachers', href: '/dashboard/assign-teachers', icon: UserCheck },
@@ -104,7 +111,7 @@ const roleNavItems: Record<string, NavItem[]> = {
 
 /** The four sections each role uses most. They sit in the bottom bar on phones and tablets. */
 const primaryKeys: Record<string, string[]> = {
-  student: ['dashboard', 'courses', 'games', 'toolbox'],
+  student: ['dashboard', 'learn', 'games', 'toolbox'],
   parent: ['dashboard', 'myChildren', 'progress', 'messages'],
   teacher: ['dashboard', 'myCourses', 'submissions', 'messages'],
   admin: ['dashboard', 'users', 'academic', 'analytics'],

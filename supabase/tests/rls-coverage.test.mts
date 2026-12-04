@@ -32,7 +32,7 @@ describe("row level security coverage (read from the migrations)", () => {
   it("gives every table at least one policy, except tables written only by trusted functions", () => {
     // Tables with RLS and no policy are readable and writable by nobody except SECURITY DEFINER
     // functions and the service role. This list is reviewed: each is written only server-side.
-    const serverOnly = new Set(["payment_events", "email_deliveries", "game_attempts", "stripe_customer_links"]);
+    const serverOnly = new Set(["payment_events", "email_deliveries", "game_attempts", "stripe_customer_links", "lc_activity_keys"]);
     const unprotected = [...created].filter((table) => !policies.has(table) && !serverOnly.has(table)).sort();
     assert.deepEqual(unprotected, []);
   });

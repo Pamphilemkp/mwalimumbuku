@@ -72,6 +72,23 @@ The live site is `https://mwalimumbuku.vercel.app`. Confirmation and password-re
 
 Deploy on `https://mwalimumbuku.vercel.app`.
 
+## Learning center
+
+A level-based library of reading and mathematics exercises, illustrated stories and optional learning preferences, with
+server-side grading, progress tracking and a content review workflow. Students open it from **Learn** (or the "J'apprends"
+card on their dashboard) and can start an exercise in two taps; nothing has to be filled in first.
+
+- Documentation: [`docs/learning-center/overview.md`](docs/learning-center/overview.md) (start here) ·
+  [student guide](docs/learning-center/student-guide.md) · [teacher guide](docs/learning-center/teacher-guide.md) ·
+  [administrator guide](docs/learning-center/administrator-guide.md) · [content catalogue](docs/learning-center/content-catalogue.md) ·
+  [authoring](docs/learning-center/content-authoring.md) · [technical architecture](docs/learning-center/technical-architecture.md) ·
+  [tests](docs/learning-center/testing.md)
+- Content lives in `lib/learning/content/`; `node --experimental-strip-types scripts/generate-learning-seed.mts` regenerates
+  the seed migration and `scripts/generate-learning-docs.mts` the catalogue (`npm test` fails when either is stale).
+- Migrations to apply: `20261204120000_learning_center.sql`, then `20261204120100_learning_center_seed.sql`.
+- Text written for the library is seeded **in review**: an educator approves it and an administrator publishes it
+  (**Learn → Learning content**) before students see it.
+
 ## Roles
 
 The only roles are `student`, `parent`, `teacher`, and `admin`.

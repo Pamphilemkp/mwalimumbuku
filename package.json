@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test features/auth/*.test.mts lib/admin/*.test.mts lib/auth/*.test.mts lib/assessment/*.test.mts lib/email/*.test.mts lib/games/*.test.mts lib/payments/*.test.mts lib/portals/*.test.mts lib/rewards/*.test.mts lib/storage/*.test.mts lib/toolbox/*.test.mts lib/video/*.test.mts lib/progress/*.test.mts features/auth/copy.test.mts lib/i18n/*.test.mts src/lib/*.test.mts lib/supabase/*.test.mts lib/http/*.test.mts services/auth/*.test.mts supabase/tests/*.test.mts",
+    "test": "node --test features/auth/*.test.mts lib/admin/*.test.mts lib/auth/*.test.mts lib/assessment/*.test.mts lib/email/*.test.mts lib/games/*.test.mts lib/payments/*.test.mts lib/portals/*.test.mts lib/rewards/*.test.mts lib/storage/*.test.mts lib/toolbox/*.test.mts lib/video/*.test.mts lib/learning/*.test.mts lib/progress/*.test.mts features/auth/copy.test.mts lib/i18n/*.test.mts src/lib/*.test.mts lib/supabase/*.test.mts lib/http/*.test.mts services/auth/*.test.mts supabase/tests/*.test.mts",
     "test:e2e": "node e2e/run.mjs games/games.spec.mjs && node e2e/run.mjs games/practice.spec.mjs && node e2e/run.mjs games/toolbox.spec.mjs && node e2e/run.mjs mobile/public.spec.mjs && node e2e/run.mjs mobile/signup.spec.mjs && node e2e/run.mjs mobile/responsive.spec.mjs",
     "perf": "node e2e/perf/run.mjs",
     "test:e2e:ci": "node e2e/run.mjs games/games.spec.mjs && node e2e/run.mjs games/practice.spec.mjs && node e2e/run.mjs games/toolbox.spec.mjs && node e2e/run.mjs mobile/public.spec.mjs && node e2e/run.mjs mobile/signup.spec.mjs && node e2e/run.mjs mobile/responsive.spec.mjs --quick"

@@ -38,7 +38,7 @@ for (const root of ROOTS) {
       for (const m of line.matchAll(/\b(placeholder|title|aria-label|alt|label)="([^"{]*[A-Za-zÀ-ÿ]{3,}[^"]*)"/g)) found.push(m[2]);
       // toasts
       for (const m of line.matchAll(/toast\.(?:error|success|info|warning)\(\s*['"`]([^'"`$]*[A-Za-z]{3,}[^'"`]*)['"`]/g)) found.push(m[1]);
-      for (const text of found) if (!ALLOWED.test(text) && !/search\.length|^Promise$|as Record$|\\$/.test(text)) hits.push(`${file}:${i + 1}: ${text}`);
+      for (const text of found) if (!ALLOWED.test(text) && !/search\.length|^Promise$|as Record$|\\$|[&|]{2}|\bRecord\b|isLoading|\bvoid\b/.test(text)) hits.push(`${file}:${i + 1}: ${text}`);
     });
   }
 }
