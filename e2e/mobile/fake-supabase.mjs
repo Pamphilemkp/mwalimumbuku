@@ -3,9 +3,11 @@
 // hang, which is what a slow or unreachable auth service looks like to the browser.
 import http from "node:http";
 import { FIXTURES } from "./mock.mjs";
+import { createLearningState, handleRest, handleRpc } from "./fake-learning.mjs";
 
 const uid = "11111111-1111-4111-8111-111111111111";
 const ROLE = process.env.FAKE_ROLE ?? "student";
+const learning = createLearningState(process.env.FAKE_ROLE ?? "student");
 const HANG_REFRESH = process.env.FAKE_HANG_REFRESH === "1";
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 function makeSession(ttl = 3600) {
@@ -47,6 +49,32 @@ http.createServer((req, res) => {
   if (url.pathname === "/auth/v1/logout") { res.writeHead(204, cors); return res.end(); }
   if (url.pathname === "/auth/v1/token") { hits.token += 1; if (req.headers.origin) return; /* the browser waits forever */ res.writeHead(400, cors); return res.end(JSON.stringify({ error: "invalid_grant" })); /* the server fails fast */ }
   if (url.pathname === "/auth/v1/.well-known/jwks.json") { res.writeHead(200, cors); return res.end(JSON.stringify({ keys: [] })); }
+  if (url.pathname === "/__learning") { res.writeHead(200, cors); return res.end(JSON.stringify({ attempts: learning.attempts.length, publishedStories: learning.stories.filter((x) => x.status === "published").length, publishedProblems: learning.activities.filter((x) => x.module_slug === "math-problems" && x.status === "published").length, notifications: learning.notifications, prefs: learning.prefs })); }
+  const learningTable = url.pathname.startsWith("/rest/v1/") ? url.pathname.split("/")[3] : "";
+  const isLearningRpc = url.pathname.startsWith("/rest/v1/rpc/lc_");
+  if (isLearningRpc || learningTable.startsWith("lc_")) {
+    let raw = "";
+    req.on("data", (c) => { raw += c; });
+    req.on("end", () => {
+      const body = raw ? JSON.parse(raw) : {};
+      if (isLearningRpc) {
+        const out = handleRpc(learning, url.pathname.split("/")[4], body);
+        if (out && typeof out === "object" && out.error) { res.writeHead(400, cors); return res.end(JSON.stringify(out.error)); }
+        res.writeHead(200, cors); return res.end(JSON.stringify(out ?? null));
+      }
+      const out = handleRest(learning, learningTable, url.searchParams, req.method, body, false);
+      if (!out) { res.writeHead(404, cors); return res.end(JSON.stringify({ code: "42P01", message: "unknown table" })); }
+      const object = (req.headers["accept"] ?? "").includes("vnd.pgrst.object");
+      if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(out.status ?? 204, cors); return res.end(); }
+      if (object) {
+        if (!out.rows.length) { res.writeHead(406, cors); return res.end(JSON.stringify({ code: "PGRST116", message: "0 rows", details: "", hint: "" })); }
+        res.writeHead(200, cors); return res.end(JSON.stringify(out.rows[0]));
+      }
+      res.writeHead(200, { ...cors, "content-range": `0-${Math.max(out.rows.length - 1, 0)}/${out.rows.length}` });
+      res.end(JSON.stringify(out.rows));
+    });
+    return;
+  }
   if (url.pathname.startsWith("/rest/v1/user_roles")) { res.writeHead(200, cors); return res.end(JSON.stringify([{ role: ROLE }])); }
   if (url.pathname.startsWith("/rest/v1/")) {
     const table = url.pathname.split("/")[3];

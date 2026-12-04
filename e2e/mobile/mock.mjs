@@ -16,6 +16,7 @@ export const FIXTURES = {
     { id: "a3", course_id: "c1", title: `${LONG} — devoir ouvert`, description: LONG, due_date: FUTURE, allow_resubmit: true, allow_late_submission: false, created_at: NOW, courses: { title: LONG, subject: "Mathématiques", teacher_id: uid } },
   ],
   homework_submissions: [{ id: "h1", assignment_id: "a3", user_id: uid, file_url: "x", file_name: "devoir-de-mathematiques-tres-long-nom-de-fichier.pdf", status: "pending", is_late: false, grade: null, created_at: NOW, assignments: { title: LONG, due_date: FUTURE, course_id: "c1", allow_resubmit: true, courses: { title: LONG, subject: "Math", teacher_id: uid } } }],
+  profile_labels: [{ user_id: uid, full_name: "Élève Exemple" }],
   lesson_progress: [{ id: "lp1", user_id: uid, lesson_id: "l9", completed_at: NOW }],
   lessons: [{ id: "l9", title: "Les fractions décimales", course_id: "c1" }],
   reward_ledger: [{ id: "rl1", user_id: uid, kind: "game_xp", amount: 12, created_at: NOW }],

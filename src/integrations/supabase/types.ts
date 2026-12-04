@@ -14,6 +14,411 @@ export type Database = {
   }
   public: {
     Tables: {
+      lc_subjects: {
+        Row: {
+          code: string
+          name_fr: string
+          name_en: string
+          icon: string
+          sort_order: number
+          has_content: boolean
+        }
+        Insert: {
+          code?: string
+          name_fr?: string
+          name_en?: string
+          icon?: string
+          sort_order?: number
+          has_content?: boolean
+        }
+        Update: {
+          code?: string
+          name_fr?: string
+          name_en?: string
+          icon?: string
+          sort_order?: number
+          has_content?: boolean
+        }
+        Relationships: []
+      }
+      lc_levels: {
+        Row: {
+          code: string
+          name_fr: string
+          name_en: string
+          description_fr: string
+          description_en: string
+          sort_order: number
+          grade_sort_min: number | null
+          grade_sort_max: number | null
+        }
+        Insert: {
+          code?: string
+          name_fr?: string
+          name_en?: string
+          description_fr?: string
+          description_en?: string
+          sort_order?: number
+          grade_sort_min?: number | null
+          grade_sort_max?: number | null
+        }
+        Update: {
+          code?: string
+          name_fr?: string
+          name_en?: string
+          description_fr?: string
+          description_en?: string
+          sort_order?: number
+          grade_sort_min?: number | null
+          grade_sort_max?: number | null
+        }
+        Relationships: []
+      }
+      lc_modules: {
+        Row: {
+          slug: string
+          subject_code: string
+          title_fr: string
+          title_en: string
+          objective_fr: string
+          objective_en: string
+          skill: string
+          icon: string
+          level_min: string
+          level_max: string
+          sort_order: number
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          slug?: string
+          subject_code?: string
+          title_fr?: string
+          title_en?: string
+          objective_fr?: string
+          objective_en?: string
+          skill?: string
+          icon?: string
+          level_min?: string
+          level_max?: string
+          sort_order?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          slug?: string
+          subject_code?: string
+          title_fr?: string
+          title_en?: string
+          objective_fr?: string
+          objective_en?: string
+          skill?: string
+          icon?: string
+          level_min?: string
+          level_max?: string
+          sort_order?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      lc_activities: {
+        Row: {
+          id: string
+          external_key: string | null
+          module_slug: string
+          kind: string
+          level_code: string
+          difficulty: number
+          topic: string
+          objective: string
+          instructions: string
+          prompt: string
+          media: string | null
+          payload: Json
+          explanation: string
+          language: string
+          est_seconds: number
+          status: string
+          origin: string
+          author_id: string | null
+          reviewed_by: string | null
+          reviewed_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          external_key?: string | null
+          module_slug?: string
+          kind?: string
+          level_code?: string
+          difficulty?: number
+          topic?: string
+          objective?: string
+          instructions?: string
+          prompt?: string
+          media?: string | null
+          payload?: Json
+          explanation?: string
+          language?: string
+          est_seconds?: number
+          status?: string
+          origin?: string
+          author_id?: string | null
+          reviewed_by?: string | null
+          reviewed_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          external_key?: string | null
+          module_slug?: string
+          kind?: string
+          level_code?: string
+          difficulty?: number
+          topic?: string
+          objective?: string
+          instructions?: string
+          prompt?: string
+          media?: string | null
+          payload?: Json
+          explanation?: string
+          language?: string
+          est_seconds?: number
+          status?: string
+          origin?: string
+          author_id?: string | null
+          reviewed_by?: string | null
+          reviewed_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      lc_stories: {
+        Row: {
+          slug: string
+          title_fr: string
+          summary_fr: string
+          cover: string
+          reading_level: number
+          level_code: string
+          language: string
+          status: string
+          origin: string
+          author_id: string | null
+          reviewed_by: string | null
+          reviewed_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          slug?: string
+          title_fr?: string
+          summary_fr?: string
+          cover?: string
+          reading_level?: number
+          level_code?: string
+          language?: string
+          status?: string
+          origin?: string
+          author_id?: string | null
+          reviewed_by?: string | null
+          reviewed_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          slug?: string
+          title_fr?: string
+          summary_fr?: string
+          cover?: string
+          reading_level?: number
+          level_code?: string
+          language?: string
+          status?: string
+          origin?: string
+          author_id?: string | null
+          reviewed_by?: string | null
+          reviewed_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      lc_story_pages: {
+        Row: {
+          story_slug: string
+          page_no: number
+          body: string
+          illustration: string
+        }
+        Insert: {
+          story_slug?: string
+          page_no?: number
+          body?: string
+          illustration?: string
+        }
+        Update: {
+          story_slug?: string
+          page_no?: number
+          body?: string
+          illustration?: string
+        }
+        Relationships: []
+      }
+      lc_attempts: {
+        Row: {
+          id: string
+          user_id: string
+          activity_id: string
+          attempt_no: number
+          answer: Json
+          is_correct: boolean
+          stars: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id?: string
+          activity_id?: string
+          attempt_no?: number
+          answer?: Json
+          is_correct?: boolean
+          stars?: number
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          activity_id?: string
+          attempt_no?: number
+          answer?: Json
+          is_correct?: boolean
+          stars?: number
+          created_at?: string
+        }
+        Relationships: []
+      }
+      lc_progress: {
+        Row: {
+          user_id: string
+          activity_id: string
+          attempts: number
+          correct_attempts: number
+          best_stars: number
+          first_correct_at: string | null
+          last_attempt_at: string
+        }
+        Insert: {
+          user_id?: string
+          activity_id?: string
+          attempts?: number
+          correct_attempts?: number
+          best_stars?: number
+          first_correct_at?: string | null
+          last_attempt_at?: string
+        }
+        Update: {
+          user_id?: string
+          activity_id?: string
+          attempts?: number
+          correct_attempts?: number
+          best_stars?: number
+          first_correct_at?: string | null
+          last_attempt_at?: string
+        }
+        Relationships: []
+      }
+      lc_story_progress: {
+        Row: {
+          user_id: string
+          story_slug: string
+          last_page: number
+          completed_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          user_id?: string
+          story_slug?: string
+          last_page?: number
+          completed_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          user_id?: string
+          story_slug?: string
+          last_page?: number
+          completed_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      lc_preferences: {
+        Row: {
+          user_id: string
+          level_code: string | null
+          subjects: string[]
+          goals: string[]
+          formats: string[]
+          intro_dismissed: boolean
+          updated_at: string
+        }
+        Insert: {
+          user_id?: string
+          level_code?: string | null
+          subjects?: string[]
+          goals?: string[]
+          formats?: string[]
+          intro_dismissed?: boolean
+          updated_at?: string
+        }
+        Update: {
+          user_id?: string
+          level_code?: string | null
+          subjects?: string[]
+          goals?: string[]
+          formats?: string[]
+          intro_dismissed?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      lc_review_events: {
+        Row: {
+          id: string
+          item_kind: string
+          item_ref: string
+          from_status: string
+          to_status: string
+          actor_id: string | null
+          note: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          item_kind?: string
+          item_ref?: string
+          from_status?: string
+          to_status?: string
+          actor_id?: string | null
+          note?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          item_kind?: string
+          item_ref?: string
+          from_status?: string
+          to_status?: string
+          actor_id?: string | null
+          note?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       admin_audit_log: {
         Row: {
           action: string
@@ -1398,6 +1803,15 @@ export type Database = {
       }
     }
     Views: {
+      lc_module_counts: {
+        Row: {
+          module_slug: string | null
+          level_code: string | null
+          kind: string | null
+          activities: number | null
+        }
+        Relationships: []
+      }
       profile_labels: {
         Row: {
           avatar_url: string | null
@@ -1428,6 +1842,54 @@ export type Database = {
       }
     }
     Functions: {
+      lc_recommend_module: {
+        Args: { _student: string; _module: string; _message?: string }
+        Returns: string
+      }
+      lc_submit_answer: {
+        Args: { _activity_id: string; _answer: Json }
+        Returns: Json
+      }
+      lc_save_story_progress: {
+        Args: { _story: string; _page: number }
+        Returns: Json
+      }
+      lc_set_status: {
+        Args: { _kind: string; _ref: string; _to: string; _note?: string }
+        Returns: string
+      }
+      lc_publish_reviewed: {
+        Args: { _module: string; _note?: string }
+        Returns: number
+      }
+      lc_publish_stories: {
+        Args: { _note?: string }
+        Returns: number
+      }
+      lc_create_activity: {
+        Args: { _module: string; _kind: string; _level: string; _difficulty: number; _topic: string; _objective: string; _instructions: string; _prompt: string; _media: string; _payload: Json; _answer: Json; _explanation: string }
+        Returns: string
+      }
+      lc_create_story: {
+        Args: { _slug: string; _title: string; _summary: string; _cover: string; _reading_level: number; _level: string; _pages: Json }
+        Returns: string
+      }
+      lc_get_key: {
+        Args: { _activity_id: string }
+        Returns: Json
+      }
+      lc_student_level: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      lc_progress_for: {
+        Args: { _student: string }
+        Returns: { module_slug: string; attempted: number; correct: number; stars: number; mastered: number; last_at: string | null }[]
+      }
+      lc_stories_progress_for: {
+        Args: { _student: string }
+        Returns: { story_slug: string; last_page: number; completed_at: string | null }[]
+      }
       award_badge_if_eligible: {
         Args: { _badge_id: string }
         Returns: undefined

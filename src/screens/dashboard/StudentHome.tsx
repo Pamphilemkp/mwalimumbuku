@@ -8,6 +8,7 @@ import { useUserResults, useUserBadges, usePublishedCourses } from '@/src/hooks/
 import { supabase } from '@/src/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { Progress } from '@/src/components/ui/progress';
+import LearningHomeCard from '@/src/components/learning/LearningHomeCard';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import { cn } from '@/src/lib/utils';
 import { Badge } from '@/src/components/ui/badge';
@@ -79,6 +80,9 @@ export default function StudentHome() {
         <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-primary/5 blur-2xl" />
         <div className="absolute -bottom-4 -left-4 h-24 w-24 rounded-full bg-accent/5 blur-2xl" />
       </motion.div>
+
+      {/* Learning center: reading and mathematics one tap away, nothing to fill in first */}
+      <LearningHomeCard />
 
       {/* Stats grid */}
       <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
