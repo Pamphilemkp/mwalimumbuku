@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { allActivities, allStories, MODULES, type SeedActivity } from "./content/index.ts";
+import { allActivities, allStories, MODULES } from "./content/index.ts";
 import { PROBLEM_FACTS } from "./content/math.ts";
 import { PASSAGES } from "./content/passages.ts";
 import { SOUNDS } from "./content/reading.ts";

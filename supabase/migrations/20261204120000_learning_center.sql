@@ -533,6 +533,26 @@ GRANT EXECUTE ON FUNCTION public.lc_is_admin(), public.lc_is_educator(), public.
   public.lc_create_story(text, text, text, text, integer, text, jsonb), public.lc_get_key(uuid),
   public.lc_progress_for(uuid), public.lc_stories_progress_for(uuid) TO authenticated;
 
+
+-- A teacher or administrator recommends a module to a student they may see. The student gets an in-app
+-- notification; nothing is assigned or graded. (Parents can view progress but do not recommend.)
+CREATE OR REPLACE FUNCTION public.lc_recommend_module(_student uuid, _module text, _message text DEFAULT '')
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+AS $$
+DECLARE _title text; _id uuid;
+BEGIN
+  IF NOT public.lc_is_educator() THEN RAISE EXCEPTION 'only a teacher or an administrator can recommend activities'; END IF;
+  IF NOT public.lc_can_view_student(_student) THEN RAISE EXCEPTION 'not allowed'; END IF;
+  SELECT title_fr INTO _title FROM public.lc_modules WHERE slug = _module;
+  IF _title IS NULL THEN RAISE EXCEPTION 'unknown module'; END IF;
+  INSERT INTO public.notifications (user_id, title, message, type)
+  VALUES (_student, 'Activité recommandée', left('Ton enseignant te recommande : « ' || _title || ' ». ' || COALESCE(_message, ''), 400), 'recommendation')
+  RETURNING id INTO _id;
+  RETURN _id;
+END $$;
+REVOKE ALL ON FUNCTION public.lc_recommend_module(uuid, text, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.lc_recommend_module(uuid, text, text) TO authenticated;
+
 -- Reference data: subjects and the configurable level ladder. Levels are a neutral ladder, not an official curriculum.
 INSERT INTO public.lc_subjects (code, name_fr, name_en, icon, sort_order, has_content) VALUES
   ('reading', 'Lecture', 'Reading', '📖', 1, true),

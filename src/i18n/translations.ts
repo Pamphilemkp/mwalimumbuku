@@ -28,6 +28,9 @@ export const translations = {
     // Nav labels
     nav: {
       dashboard: 'Tableau de bord',
+      learn: 'Apprendre',
+      learnManage: 'Contenus éducatifs',
+      learnProgress: 'Apprentissage des élèves',
       more: 'Plus',
       home: 'Accueil',
       openMenu: 'Ouvrir le menu',
@@ -808,6 +811,9 @@ export const translations = {
 
     nav: {
       dashboard: 'Dashboard',
+      learn: 'Learn',
+      learnManage: 'Learning content',
+      learnProgress: 'Student learning',
       more: 'More',
       home: 'Home',
       openMenu: 'Open menu',
