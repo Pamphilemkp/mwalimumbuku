@@ -39,7 +39,12 @@ async function answerCorrectly(page) {
   const media = (await page.locator("[role=img]").first().innerText().catch(() => "")).trim();
   const passage = await page.locator("article").first().innerText().catch(() => "");
   const candidates = content.filter((a) => a.prompt === prompt && (!media || a.media === media || (a.media ?? "").startsWith(media)));
-  const item = candidates.find((a) => !a.payload.passage || passage.includes(a.payload.passage.slice(0, 30))) ?? candidates[0];
+  const item0 = candidates.find((a) => !a.payload.passage || passage.includes(a.payload.passage.slice(0, 30))) ?? candidates[0];
+  if (!candidates.length) throw new Error(`no content item for "${prompt}" ${media}`);
+  // Ordering exercises share one prompt: identify the exercise by the pieces on screen.
+  const pieces = (await page.getByRole("group", { name: /Morceaux à placer/ }).getByRole("button").allInnerTexts()).map((t) => t.trim()).sort();
+  const byPieces = pieces.length ? candidates.find((a) => a.kind === "order" && JSON.stringify([...a.answer].sort()) === JSON.stringify(pieces)) : undefined;
+  const item = pieces.length ? byPieces : item0;
   if (!item) throw new Error(`no content item for "${prompt}" ${media}`);
   // The kind is read from the screen itself (the same prompt can exist as a choice and as a typed answer).
   const kind = (await page.getByLabel("Ton résultat").count()) ? "number" : (await page.getByRole("group", { name: /Morceaux à placer/ }).count()) ? "order" : "choice";
