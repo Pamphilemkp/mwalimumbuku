@@ -69,6 +69,11 @@ describe("learning center database", { timeout: 300000 }, () => {
     await fails(() => asUser(db, U.student, () => rows("select * from public.lc_activity_keys")), /permission denied/);
     const sampleId = (await key("math-tables:6:7")).id;
     assert.equal(await asUser(db, U.student, async () => (await one(`select public.lc_get_key('${sampleId}') as k`)).k), null, "lc_get_key refuses students");
+    const reviewed = await asUser(db, U.teacher, async () => (await one(`select public.lc_get_key('${sampleId}') as k`)).k as Record<string, unknown>);
+    assert.deepEqual(Object.keys(reviewed).sort(), ["answer", "explanation"], "educators see the key and the explanation");
+    await fails(() => asUser(db, U.student, () => rows("select explanation from public.lc_activities limit 1")), /permission denied/);
+    await fails(() => asUser(db, U.student, () => rows("select * from public.lc_activities limit 1")), /permission denied/);
+    assert.ok((await asUser(db, U.student, () => rows("select id, prompt, payload from public.lc_activities limit 1"))).length === 1, "the columns students need are readable");
     // the payload that students receive has no answer inside it
     const payload = await asUser(db, U.student, async () => (await one("select payload::text as p from public.lc_activities where external_key = 'reading-syllables:banane'")).p);
     assert.ok(!payload.includes("answer"));

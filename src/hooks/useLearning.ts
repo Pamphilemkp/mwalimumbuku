@@ -19,6 +19,7 @@ export const PREFERENCE_OPTIONS = {
 } as const;
 
 const LIST_STALE = 10 * 60 * 1000;
+const ACTIVITY_COLUMNS = 'id, external_key, module_slug, kind, level_code, difficulty, topic, objective, instructions, prompt, media, payload, language, est_seconds, status, origin';
 
 /** Subjects, levels, modules and how many published activities each module has per level. Cached for ten minutes. */
 export function useLearningCatalog() {
@@ -102,9 +103,10 @@ export function useModuleActivities(module: string | null) {
     enabled: !!module,
     staleTime: LIST_STALE,
     queryFn: async () => {
-      const { data, error } = await supabase.from('lc_activities').select('*').eq('module_slug', module!).eq('status', 'published').limit(400);
+      // Columns are listed on purpose: `explanation` is not readable by students (it would give the answer away).
+      const { data, error } = await supabase.from('lc_activities').select(ACTIVITY_COLUMNS).eq('module_slug', module!).eq('status', 'published').limit(400);
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []) as unknown as LcActivity[];
     },
   });
 }

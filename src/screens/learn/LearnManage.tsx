@@ -46,7 +46,7 @@ export default function LearnManage() {
   const [status, setStatus] = useState<string>("in_review");
   const [tab, setTab] = useState<"exercises" | "stories" | "levels">("exercises");
   const [dialog, setDialog] = useState<"exercise" | "story" | null>(null);
-  const [key, setKey] = useState<{ id: string; value: string } | null>(null);
+  const [key, setKey] = useState<{ id: string; value: string; explanation: string } | null>(null);
 
   const activities = useQuery({
     queryKey: ["lc-manage-activities", module],
@@ -100,7 +100,8 @@ export default function LearnManage() {
   async function showKey(id: string) {
     const { data, error } = await supabase.rpc("lc_get_key", { _activity_id: id });
     if (error) { toast.error(errorMessage(error)); return; }
-    setKey({ id, value: Array.isArray(data) ? (data as string[]).join(" ") : String(data) });
+    const info = (data ?? {}) as { answer?: unknown; explanation?: string };
+    setKey({ id, value: Array.isArray(info.answer) ? (info.answer as string[]).join(" ") : String(info.answer ?? ""), explanation: info.explanation ?? "" });
   }
 
   return (
@@ -111,13 +112,13 @@ export default function LearnManage() {
           <h1 className="font-display text-3xl font-bold">{tr("Gérer les contenus", "Manage content")}</h1>
           <p className="mt-1 max-w-2xl text-muted-foreground">{tr("Relire, approuver et publier. Seul un administrateur publie : les élèves ne voient que les contenus publiés.", "Review, approve and publish. Only an administrator publishes: students only see published content.")}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button className="gap-2" onClick={() => setDialog("exercise")}><Plus className="h-4 w-4" /> {tr("Nouvel exercice", "New exercise")}</Button>
           <Button variant="outline" className="gap-2" onClick={() => setDialog("story")}><Plus className="h-4 w-4" /> {tr("Nouvelle histoire", "New story")}</Button>
         </div>
       </header>
 
-      <div className="flex gap-2" role="tablist">
+      <div className="flex flex-wrap gap-2" role="tablist">
         {(["exercises", "stories", ...(admin ? ["levels"] : [])] as const).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t as typeof tab)} className={cn("min-h-11 rounded-full border-2 px-4 font-medium", tab === t ? "border-primary bg-primary/10" : "border-border")}>
             {t === "exercises" ? tr("Exercices", "Exercises") : t === "stories" ? tr("Histoires", "Stories") : tr("Niveaux", "Levels")}
@@ -151,7 +152,7 @@ export default function LearnManage() {
                       {moves(a.status, admin).map((m) => <Button key={m.to} size="sm" variant={m.to === "published" || m.to === "approved" ? "default" : "outline"} disabled={move.isPending} onClick={() => move.mutate({ kind: "activity", ref: a.id, to: m.to })}>{m.label(tr)}</Button>)}
                     </div>
                   </div>
-                  {key?.id === a.id ? <p className="mt-2 rounded bg-muted px-2 py-1 text-sm">{tr("Bonne réponse :", "Correct answer:")} <strong>{key.value}</strong></p> : null}
+                  {key?.id === a.id ? <p className="mt-2 rounded bg-muted px-2 py-1 text-sm">{tr("Bonne réponse :", "Correct answer:")} <strong>{key.value}</strong>{key.explanation ? <span className="block text-muted-foreground">{key.explanation}</span> : null}</p> : null}
                 </li>
               ))}
               {items.length > 100 ? <li className="text-center text-sm text-muted-foreground">{tr(`${items.length - 100} autres éléments : filtrez par module pour les voir.`, `${items.length - 100} more items: filter by module to see them.`)}</li> : null}

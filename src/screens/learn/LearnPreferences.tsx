@@ -94,7 +94,7 @@ function Form({ initial, levels, detected, lang, tr }: { initial: LcPreferences 
       </fieldset>
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button className="h-12 px-8 text-base" onClick={() => void onSave()} loading={save.isPending}>{tr("Enregistrer", "Save")}</Button>
-        <Link to="/dashboard/learn"><Button variant="outline" className="h-12 w-full px-8 text-base">{tr("Passer, aller aux exercices", "Skip, go to the exercises")}</Button></Link>
+        <Button asChild variant="outline" className="h-12 w-full px-8 text-base"><Link to="/dashboard/learn">{tr("Passer, aller aux exercices", "Skip, go to the exercises")}</Link></Button>
       </div>
     </div>
   );

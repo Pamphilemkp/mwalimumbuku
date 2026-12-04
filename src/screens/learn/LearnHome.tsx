@@ -75,7 +75,7 @@ export default function LearnHome() {
       </section>
 
       {progress.isError || level.isError ? <p className="text-sm text-muted-foreground">{tr("Ta progression n'a pas pu être chargée. Les exercices restent disponibles.", "Your progress could not be loaded. The exercises are still available.")}</p> : null}
-      <p className="text-center"><Link to="/dashboard/learn/preferences"><Button variant="ghost" className="min-h-11">{tr("Choisir mes matières et mes objectifs", "Choose my subjects and goals")}</Button></Link></p>
+      <p className="text-center"><Button asChild variant="ghost" className="min-h-11"><Link to="/dashboard/learn/preferences">{tr("Choisir mes matières et mes objectifs", "Choose my subjects and goals")}</Link></Button></p>
     </div>
   );
 }

@@ -90,8 +90,8 @@ function Reader({ story, pages, start }: { story: { slug: string; title_fr: stri
         <h1 className="font-display text-2xl font-bold">{tr("Tu as fini l'histoire !", "You finished the story!")}</h1>
         <p className="text-lg">{story.cover} {story.title_fr}</p>
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
-          <Link to="/dashboard/learn/play?m=reading-comprehension"><Button className="h-12 w-full gap-2 text-base"><BookOpen className="h-4 w-4" /> {tr("Exercices de compréhension", "Comprehension exercises")}</Button></Link>
-          <Link to="/dashboard/learn/library"><Button variant="outline" className="h-12 w-full text-base">{tr("Une autre histoire", "Another story")}</Button></Link>
+          <Button asChild className="h-12 w-full gap-2 text-base"><Link to="/dashboard/learn/play?m=reading-comprehension"><BookOpen className="h-4 w-4" /> {tr("Exercices de compréhension", "Comprehension exercises")}</Link></Button>
+          <Button asChild variant="outline" className="h-12 w-full text-base"><Link to="/dashboard/learn/library">{tr("Une autre histoire", "Another story")}</Link></Button>
         </div>
       </div>
     );

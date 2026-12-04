@@ -48,7 +48,7 @@ export default function SessionRunner({ activities, title, backHref, nextHref, n
       <div className="rounded-2xl border border-dashed border-border p-8 text-center">
         <p className="text-lg font-medium">{tr("Il n'y a pas encore d'exercice ici.", "There are no exercises here yet.")}</p>
         <p className="mt-1 text-sm text-muted-foreground">{tr("Choisis une autre activité : de nouveaux exercices arrivent bientôt.", "Pick another activity: new exercises are coming soon.")}</p>
-        <Link to={backHref}><Button className="mt-4 h-12">{tr("Retour au centre d'apprentissage", "Back to the learning center")}</Button></Link>
+        <Button asChild className="mt-4 h-12"><Link to={backHref}>{tr("Retour au centre d'apprentissage", "Back to the learning center")}</Link></Button>
       </div>
     );
   }
@@ -66,8 +66,8 @@ export default function SessionRunner({ activities, title, backHref, nextHref, n
         <p className="text-sm text-muted-foreground">{solved < total ? tr("Les exercices difficiles reviendront pour t'entraîner encore. Tu progresses à chaque essai !", "The harder exercises will come back so you can practise more. You improve with every try!") : tr("Continue comme ça !", "Keep it up!")}</p>
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Button className="h-12 gap-2 text-base" onClick={onAgain}><RotateCcw className="h-4 w-4" /> {tr("Encore des exercices", "More exercises")}</Button>
-          {nextHref ? <Link to={nextHref}><Button variant="outline" className="h-12 w-full gap-2 text-base">{nextLabel ?? tr("Activité suivante", "Next activity")} <ArrowRight className="h-4 w-4" /></Button></Link> : null}
-          <Link to={backHref}><Button variant="ghost" className="h-12 w-full gap-2 text-base"><Home className="h-4 w-4" /> {tr("Centre d'apprentissage", "Learning center")}</Button></Link>
+          {nextHref ? <Button asChild variant="outline" className="h-12 w-full gap-2 text-base"><Link to={nextHref}>{nextLabel ?? tr("Activité suivante", "Next activity")} <ArrowRight className="h-4 w-4" /></Link></Button> : null}
+          <Button asChild variant="ghost" className="h-12 w-full gap-2 text-base"><Link to={backHref}><Home className="h-4 w-4" /> {tr("Centre d'apprentissage", "Learning center")}</Link></Button>
         </div>
       </div>
     );

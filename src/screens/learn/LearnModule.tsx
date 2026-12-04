@@ -46,7 +46,7 @@ export default function LearnModule() {
         <p className="rounded-2xl border border-dashed border-border p-6 text-center text-muted-foreground">{tr("Les exercices de cette activité sont en cours de relecture. Reviens bientôt !", "The exercises for this activity are being reviewed. Come back soon!")}</p>
       ) : (
         <>
-          <Link to={`/dashboard/learn/play?m=${module.slug}`}><Button className="h-14 w-full gap-2 text-lg sm:w-auto sm:px-10"><Play className="h-5 w-5" /> {tr("Commencer", "Start")}</Button></Link>
+          <Button asChild className="h-14 w-full gap-2 text-lg sm:w-auto sm:px-10"><Link to={`/dashboard/learn/play?m=${module.slug}`}><Play className="h-5 w-5" /> {tr("Commencer", "Start")}</Link></Button>
           {view.usable === 0 ? <p className="text-sm text-muted-foreground">{tr("Ces exercices sont pour un autre niveau : tu peux quand même les essayer.", "These exercises are for another level: you can still try them.")}</p> : null}
           {showTopics ? (
             <section aria-labelledby="topics" className="space-y-3">

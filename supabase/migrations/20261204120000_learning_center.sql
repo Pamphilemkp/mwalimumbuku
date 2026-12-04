@@ -436,10 +436,10 @@ BEGIN
   RETURN _slug;
 END $$;
 
--- Educators may see an item's answer key (to review it); students never can.
+-- Educators may see an item's answer key and explanation (to review it); students never can.
 CREATE OR REPLACE FUNCTION public.lc_get_key(_activity_id uuid)
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public
-AS $$ SELECT CASE WHEN public.lc_is_educator() THEN (SELECT answer FROM public.lc_activity_keys WHERE activity_id = _activity_id) END $$;
+AS $$ SELECT CASE WHEN public.lc_is_educator() THEN (SELECT jsonb_build_object('answer', k.answer, 'explanation', a.explanation) FROM public.lc_activity_keys k JOIN public.lc_activities a ON a.id = k.activity_id WHERE k.activity_id = _activity_id) END $$;
 
 -- ---------------------------------------------------------------- progress reports
 CREATE OR REPLACE FUNCTION public.lc_progress_for(_student uuid)
@@ -514,8 +514,14 @@ CREATE POLICY "Educators read review history" ON public.lc_review_events FOR SEL
 REVOKE ALL ON public.lc_subjects, public.lc_levels, public.lc_modules, public.lc_activities, public.lc_activity_keys,
   public.lc_stories, public.lc_story_pages, public.lc_attempts, public.lc_progress, public.lc_story_progress,
   public.lc_preferences, public.lc_review_events FROM PUBLIC, anon, authenticated;
-GRANT SELECT ON public.lc_subjects, public.lc_levels, public.lc_modules, public.lc_activities, public.lc_stories,
+GRANT SELECT ON public.lc_subjects, public.lc_levels, public.lc_modules, public.lc_stories,
   public.lc_story_pages, public.lc_attempts, public.lc_progress, public.lc_story_progress, public.lc_review_events TO authenticated;
+-- `explanation` is deliberately NOT readable: explanations usually spell out the answer, so showing them before the
+-- student answers would give the answer away. lc_submit_answer returns it after a correct answer or the second
+-- mistake, and educators read it through lc_get_key. (Because of this, clients must list columns instead of `select *`.)
+GRANT SELECT (id, external_key, module_slug, kind, level_code, difficulty, topic, objective, instructions, prompt, media,
+  payload, language, est_seconds, status, origin, author_id, reviewed_by, reviewed_at, created_at, updated_at)
+  ON public.lc_activities TO authenticated;
 GRANT UPDATE (name_fr, name_en, description_fr, description_en, grade_sort_min, grade_sort_max) ON public.lc_levels TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.lc_preferences TO authenticated;
 GRANT SELECT ON public.lc_module_counts TO authenticated;
